@@ -70,6 +70,17 @@ to a folder you choose, for example in iCloud Drive. It runs at most once a day 
 Back up now; the last 5 files are kept. Not included: attachments, Sends, items in the trash and items of
 organizations. Without the backup password the files cannot be opened.
 
+### iCloud offline copy
+
+Settings > Vault > iCloud offline copy keeps your encrypted vault in your iCloud and on this device and updates it after
+each sync. There is no extra password and nothing to pick: when your server cannot be reached, tap Open iCloud offline
+copy on the login or unlock screen and enter your master password. The copy opens read-only (search, details, copy
+values, verification codes) without contacting the server and without signing you in; it also opens after logging
+out, after a reinstall and on a new device with the same iCloud account. Use the master password the account had when
+the copy was saved. Logging out keeps the copy; turning the switch off, Delete copy in the viewer or deleting your
+account deletes it from iCloud and the device. Not included: attachments, Sends, the trash and organization items. It
+is not available for accounts without a master password or when an organization policy disables vault export.
+
 ### Restore from a backup
 
 Pass-Y has no import. Open your server's web vault (a new or rebuilt server works too), go to Tools > Import data,
@@ -126,6 +137,10 @@ Fragen und Probleme: **support@aiity.de**. Sende nie Passwörter, Wiederherstell
 - AutoFill: in den iOS-Einstellungen unter Allgemein > Automatisches Ausfüllen & Passwörter aktivieren.
 - Verschlüsselte Sicherung: Einstellungen > Tresor > Verschlüsselte Sicherung. Wiederherstellen im Web-Tresor des
   Servers unter Tools > Daten importieren, Format „Bitwarden (json)“, Datei wählen, Sicherungspasswort eingeben.
+- iCloud-Offline-Kopie: Einstellungen > Tresor > iCloud-Offline-Kopie. Ist der Server nicht erreichbar, auf dem
+  Anmelde- oder Entsperrbildschirm „iCloud-Offline-Kopie öffnen" tippen und das Master-Passwort eingeben (nur lesen,
+  ohne Server, auch nach Abmelden, Neuinstallation oder auf einem neuen Gerät). Abmelden behält die Kopie;
+  Ausschalten, „Kopie löschen" oder Konto löschen entfernt sie.
 - Konto löschen: Einstellungen > Kontosicherheit > Konto löschen.
 - Master-Passwort vergessen: Es kann nicht wiederhergestellt werden.
 - Weitere Themen (AutoFill, Send, Website-Symbole, Flugschreiber, ...) stehen oben unter „Topics“ (englisch).

@@ -4,6 +4,24 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - v1.30.0 (build 6) - iCloud offline copy
+
+- Settings > Vault > iCloud offline copy, off by default, per account, no extra password and no folder to pick: Pass-Y
+  keeps the vault as the ciphertext the server already holds (personal items and folders without attachments, the
+  master-password-wrapped user key, KDF settings and account key state, e-mail, server URL, date) in the app's own
+  iCloud Documents container `iCloud.de.aiity.passy` (not visible in Files) and in a local cache. Written right away
+  when switched on and after each successful sync when something changed (main app only).
+- "Open iCloud offline copy" on the login and unlock screens when a copy exists: enter the master password, then browse,
+  search, view details, copy values (clipboard settings apply) and see verification codes, read-only, without server
+  contact, account or tokens (own in-memory SDK client). Closes on Close, Lock and after the vault timeout in the
+  background. Works after logout, a reinstall or on a new device with the same iCloud account.
+- Logout keeps the copy; switching off, "Delete copy" in the viewer and deleting the account delete it in iCloud and on
+  the device. Not available without a master password or when the organization policy disables the personal export
+  (an existing copy is deleted then). Organization items are not included.
+- iCloud signed out or unavailable: the copy stays on the device and the status under the switch says so.
+- PRIVACY.md and SUPPORT.md describe the copy (they no longer say that no vault data goes to iCloud). DEBUG only:
+  `-PassYOfflineCopyDirectory <path>` for Simulator tests.
+
 ## v1.29.0 (2026-11-27) - Encrypted backup
 Version 1.29.0 (build 5), tag `v1.29.0`, submitted to App Review on 2026-11-28 in place of 1.28.0; no validator verdict
 yet.

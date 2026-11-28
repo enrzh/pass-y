@@ -311,6 +311,37 @@ coordinated delete) runs on its own queue; rotation keeps the newest 5 files nam
 stored as `EncryptedBackupFailure` and shown on the page and as a badge on the Vault settings row. The setup sheet
 (turn on, change password, change folder) asks for the export's user verification (master password or OTP).
 
+#### iCloud offline copy (Settings > Vault)
+
+`DefaultOfflineCopyService` (actor, `Core/Vault/Services/OfflineCopy`) mirrors the active account's vault as the
+ciphertext the server already holds (`OfflineVaultCopy`, JSON, `formatVersion` 1): the items of the export filter
+(`ExportVaultService.fetchAllCiphersToExport(includeArchivedItems: true)`: no trash, no organization items, no
+restricted item types) as `CipherDetailsResponseModel` without attachments, the folders, `masterPasswordUnlock`
+(master-key-wrapped user key, KDF, salt), the `WrappedAccountCryptographicState`, user ID, e-mail, server URL and the
+date. No tokens, PIN envelopes, master password hash, plaintext or extra key. One file per account,
+`vault-<16 hex of SHA-256(user id)>.passycopy`, written atomically and coordinated by `DefaultOfflineCopyStore` into the
+iCloud Documents container `iCloud.de.aiity.passy` (main app entitlement; folder `OfflineCopy` outside `Documents`, no
+`NSUbiquitousContainers`, so not in Files) and into Application Support/OfflineCopy (file protection until first
+unlock), on its own queue. The switch is per account (`OfflineCopySettings` in `AppSettingsStore`, status only); turning
+it on writes at once from the local data (no unlock or sync needed); afterwards `AppProcessor` schedules an update after
+each successful sync (5 s delay, coalesced, main app only) that writes only when the SHA-256 of the copy without its
+date changed (so a changed master password, KDF or key state also rewrites it). iCloud signed out or not ready: the local
+copy is written and the status says so; the next update retries. Accounts without a master password and the
+`disablePersonalVaultExport` policy make it unavailable (an existing copy is deleted at the next update). Switching off,
+"Delete copy" in the viewer and a successful account deletion (`DeleteAccountProcessor`) delete both files; logout
+keeps them (`StateService.logoutAccount` does not touch them). Reading lists both places, starts downloads of iCloud
+placeholders and uses the newer copy (by date), refreshing the local cache. DEBUG only:
+`-PassYOfflineCopyDirectory <path>` replaces the iCloud container with a folder (Simulator).
+
+The viewer (`UI/Vault/OfflineCopy`, `OfflineCopyProcessor` / `OfflineCopyView`, route `AuthRoute.offlineCopy`, presented
+modally with its own `NavigationStack`) is reachable from the landing and unlock screens when a copy exists (main app
+only; the landing page then skips the automatic server prompt). `DefaultOfflineCopyVaultOpener` opens a copy with its
+own SDK `Client` (no settings, a token provider without tokens, `OfflineCopyMemoryStateBridge` in memory, no
+repositories): `initializeUserCrypto(.masterPasswordUnlock)`, then `ciphers().decrypt` / `folders().decrypt`; TOTP codes
+via the same client. It creates no account and writes no state; everything decrypted lives in the processor state and
+is dropped on close, Lock, and when the app returns from the background after the account's vault timeout (15 minutes
+when the account is not on the device or never times out). Copying uses `PasteboardService` (its clipboard settings).
+
 #### Pass-Y diagnostics (DEBUG only)
 
 Signposts, counters and startup / navigation marks (`PassYPerf`, `PassYNavigationProbe`) and the XCUITest idle-stall

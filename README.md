@@ -44,7 +44,8 @@ Login with two-step verification, vault with category tiles, lists, folders and 
 view (tap a row to copy, reveal, favorites), add/edit for login, card, identity, secure note, SSH key and (server flag
 `pm-32009-new-item-types`) bank account, passport and driver's license, TOTP, attachments, Send, password generator, import and
 export, automatic encrypted backup to a folder you choose (password-protected Bitwarden JSON, importable into any
-Bitwarden/Vaultwarden web vault), organizations and collections, Face ID/PIN unlock, offline cache, AutoFill, passkeys, Action and Share extensions, pending
+Bitwarden/Vaultwarden web vault), iCloud offline copy (the encrypted vault in your iCloud, opens read-only with the
+master password when the server is down, also after logout or on a new device), organizations and collections, Face ID/PIN unlock, offline cache, AutoFill, passkeys, Action and Share extensions, pending
 login requests, Dynamic Type up to AX-XXXL, light and dark mode.
 
 <p align="center">
