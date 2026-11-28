@@ -120,6 +120,8 @@ struct VaultUnlockView: View {
                     }
                 }
                 .padding(.horizontal, PassYDesign.Spacing.large)
+                // The row has no insets and clips: leave room for the symbol of a last button.
+                .padding(.bottom, PassYDesign.Spacing.small)
             }
             .passYPlainListRow()
         }
