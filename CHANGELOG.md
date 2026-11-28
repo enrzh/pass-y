@@ -6,7 +6,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 
 ## Unreleased - v1.30.0 (build 6) - iCloud offline copy, Bitwarden cloud sign-in
 
-- Login and unlock screens: the symbol of the last button ("App settings" gear) is no longer cut off at the bottom.
+- Login screen: the "App settings" gear is no longer cut off at the bottom.
 - Sign in to Bitwarden's cloud: the first screen offers bitwarden.com, bitwarden.eu or a self-hosted server (no
   default). Cloud regions use the `bitwarden://` callback and the web WebAuthn connector (no associated domain), show
   no "Create account", and keep Premium purchases off. Not tested with a real cloud account.
