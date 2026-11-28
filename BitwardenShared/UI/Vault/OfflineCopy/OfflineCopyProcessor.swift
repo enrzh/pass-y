@@ -268,7 +268,14 @@ final class OfflineCopyProcessor: StateProcessor<OfflineCopyState, OfflineCopyAc
         let now = services.timeProvider.presentTime
         var codes = [String: TOTPCodeModel]()
         for field in state.items.flatMap(\.fields) where field.kind == .totp {
-            codes[field.value] = try? vault.totpCode(for: field.value, date: now)
+            let code = try? vault.totpCode(for: field.value, date: now)
+            // Keep the stored model while the code is the same: a new generation date every second would redraw the
+            // whole viewer (and disturb typing in the search field).
+            if let existing = state.totpCodes[field.value], existing.code == code?.code {
+                codes[field.value] = existing
+            } else {
+                codes[field.value] = code
+            }
         }
         if codes != state.totpCodes {
             state.totpCodes = codes
