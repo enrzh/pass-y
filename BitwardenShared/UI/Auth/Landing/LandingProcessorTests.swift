@@ -190,6 +190,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         await subject.perform(.appeared)
         XCTAssertTrue(subject.state.hasOfflineCopy)
         XCTAssertNil(coordinator.routes.last)
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
 
         subject.receive(.openOfflineCopy)
         XCTAssertEqual(coordinator.routes.last, .offlineCopy)
