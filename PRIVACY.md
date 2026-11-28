@@ -15,7 +15,10 @@ reporting. The developer receives no data from the app.
 Your account data and vault are sent to the server whose address you enter (for example your own Vaultwarden
 server) and are stored there and, for offline use, on your device. Vault contents are encrypted on your device before
 they are uploaded. Whoever runs the server is responsible for the data held there. If your server shows website icons,
-the app asks your server for them, and your server may ask an external icon service.
+the app asks your server for them, and your server may ask an external icon service. If you choose bitwarden.com or
+bitwarden.eu, your data goes to Bitwarden, Inc. under their privacy policy, including a device identifier (and the
+push token if you allow notifications), and website icons are requested from Bitwarden's icon service (you can switch
+website icons off).
 
 ## Optional connections to other services
 
@@ -87,7 +90,10 @@ Tracking und keine Absturzberichte. Der Entwickler erhält keine Daten aus der A
 **Tresor und Server:** Konto- und Tresordaten gehen an den Server, dessen Adresse du eingibst (zum Beispiel dein
 eigener Vaultwarden-Server), und liegen dort sowie für die Offline-Nutzung auf deinem Gerät. Tresorinhalte werden vor
 dem Hochladen auf deinem Gerät verschlüsselt. Verantwortlich für die Daten auf dem Server ist, wer ihn betreibt.
-Website-Symbole fragt die App bei deinem Server an; dieser kann dafür einen externen Dienst nutzen.
+Website-Symbole fragt die App bei deinem Server an; dieser kann dafür einen externen Dienst nutzen. Wählst du
+bitwarden.com oder bitwarden.eu, gehen deine Daten nach deren Datenschutzbestimmungen an Bitwarden, Inc., samt
+Gerätekennung (und Push-Token, wenn du Mitteilungen erlaubst); Website-Symbole kommen dann vom Symboldienst von
+Bitwarden (abschaltbar).
 
 **Optionale Verbindungen,** nur wenn du die Funktion nutzt:
 

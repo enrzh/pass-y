@@ -7,8 +7,10 @@ Questions, problems or suggestions: **support@aiity.de**. You can also open an
 
 ## Getting started
 
-Pass-Y needs an account on a Vaultwarden or another Bitwarden-compatible server. On the first screen choose your
-server, enter its HTTPS address, then your email address and master password. Pass-Y does not host accounts.
+Pass-Y needs an account on Bitwarden's cloud, a Vaultwarden or another Bitwarden-compatible server. On the first
+screen choose bitwarden.com, bitwarden.eu or "Self-hosted" (then enter its HTTPS address), then your email address and
+master password. Pass-Y does not host accounts and is not affiliated with Bitwarden, Inc. Create Bitwarden cloud
+accounts on their website.
 
 ## Common questions
 
@@ -131,8 +133,9 @@ and its terms are those of the server you sign in to and its operator.
 
 Fragen und Probleme: **support@aiity.de**. Sende nie Passwörter, Wiederherstellungscodes oder Exporte.
 
-- Du brauchst ein Konto auf einem Vaultwarden- oder Bitwarden-kompatiblen Server. Auf dem ersten Bildschirm den
-  Server wählen, die HTTPS-Adresse eingeben, dann E-Mail und Master-Passwort.
+- Erste Schritte: Konto bei Bitwarden (Cloud), Vaultwarden oder einem kompatiblen Server. Auf dem ersten Bildschirm
+  bitwarden.com, bitwarden.eu oder „Selbst gehostet“ wählen (dann die HTTPS-Adresse eingeben), danach E-Mail und
+  Master-Passwort. Bitwarden-Konten werden auf deren Website erstellt.
 - Anmeldung klappt nicht: Serveradresse samt Pfad, gültiges Zertifikat und Uhrzeit prüfen.
 - AutoFill: in den iOS-Einstellungen unter Allgemein > Automatisches Ausfüllen & Passwörter aktivieren.
 - Verschlüsselte Sicherung: Einstellungen > Tresor > Verschlüsselte Sicherung. Wiederherstellen im Web-Tresor des

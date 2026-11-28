@@ -4,8 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased - v1.30.0 (build 6) - iCloud offline copy
+## Unreleased - v1.30.0 (build 6) - iCloud offline copy, Bitwarden cloud sign-in
 
+- Sign in to Bitwarden's cloud: the first screen offers bitwarden.com, bitwarden.eu or a self-hosted server (no
+  default). Cloud regions use the `bitwarden://` callback and the web WebAuthn connector (no associated domain), show
+  no "Create account", and keep Premium purchases off. Not tested with a real cloud account.
 - Settings > Vault > iCloud offline copy, off by default, per account, no extra password and no folder to pick: Pass-Y
   keeps the vault as the ciphertext the server already holds (personal items and folders without attachments, the
   master-password-wrapped user key, KDF settings and account key state, e-mail, server URL, date) in the app's own
