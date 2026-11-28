@@ -160,6 +160,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The service used by the application to handle notifications.
     let notificationService: NotificationService
 
+    /// The service writing and reading the iCloud offline copy of the vault.
+    let offlineCopyService: OfflineCopyService
+
     /// The service used by the application for sharing data with other apps.
     let pasteboardService: PasteboardService
 
@@ -299,6 +302,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - nfcReaderService: The service used by the application to read NFC tags.
     ///   - notificationCenterService: The service used by the application to access the system's notification center.
     ///   - notificationService: The service used by the application to handle notifications.
+    ///   - offlineCopyService: The service writing and reading the iCloud offline copy of the vault.
     ///   - pasteboardService: The service used by the application for sharing data with other apps.
     ///   - rehydrationHelper: The helper used for app rehydration.
     ///   - reviewPromptService: The service used by the application to manage app review prompts related data.
@@ -374,6 +378,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         nfcReaderService: NFCReaderService,
         notificationCenterService: NotificationCenterService,
         notificationService: NotificationService,
+        offlineCopyService: OfflineCopyService,
         pasteboardService: PasteboardService,
         pendingAppIntentActionMediator: PendingAppIntentActionMediator,
         policyService: PolicyService,
@@ -446,6 +451,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.nfcReaderService = nfcReaderService
         self.notificationCenterService = notificationCenterService
         self.notificationService = notificationService
+        self.offlineCopyService = offlineCopyService
         self.pasteboardService = pasteboardService
         self.pendingAppIntentActionMediator = pendingAppIntentActionMediator
         self.policyService = policyService
@@ -1197,6 +1203,18 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultTimeoutService: vaultTimeoutService,
         )
 
+        let offlineCopyService = DefaultOfflineCopyService(
+            appContextHelper: appContextHelper,
+            appSettingsStore: appSettingsStore,
+            errorReporter: errorReporter,
+            exportVaultService: exportVaultService,
+            folderService: folderService,
+            policyService: policyService,
+            stateService: stateService,
+            store: DefaultOfflineCopyStore(),
+            timeProvider: timeProvider,
+        )
+
         self.init(
             apiService: apiService,
             appContextHelper: appContextHelper,
@@ -1243,6 +1261,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             nfcReaderService: nfcReaderService ?? NoopNFCReaderService(),
             notificationCenterService: notificationCenterService,
             notificationService: notificationService,
+            offlineCopyService: offlineCopyService,
             pasteboardService: pasteboardService,
             pendingAppIntentActionMediator: pendingAppIntentActionMediator,
             policyService: policyService,

@@ -12,6 +12,7 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
     var encryptedBackupService: MockEncryptedBackupService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var offlineCopyService: MockOfflineCopyService!
     var stateService: MockStateService!
     var subject: VaultSettingsProcessor!
 
@@ -24,6 +25,7 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
         encryptedBackupService = MockEncryptedBackupService()
         environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
+        offlineCopyService = MockOfflineCopyService()
         stateService = MockStateService()
 
         subject = VaultSettingsProcessor(
@@ -32,6 +34,7 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
                 encryptedBackupService: encryptedBackupService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
+                offlineCopyService: offlineCopyService,
                 stateService: stateService,
             ),
             state: VaultSettingsState(),
@@ -157,5 +160,67 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
         subject.receive(.showImportLogins)
 
         XCTAssertEqual(coordinator.routes.last, .importLogins)
+    }
+
+    // MARK: iCloud offline copy
+
+    /// Sets the active account of the offline copy tests.
+    func setActiveAccount() {
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+    }
+
+    /// Switching on enables the copy right away (no extra password) and loads the status.
+    @MainActor
+    func test_perform_offlineCopyToggled_on() async {
+        setActiveAccount()
+        offlineCopyService.statusByUserId["1"] = OfflineCopyStatus(isEnabled: true)
+
+        await subject.perform(.offlineCopyToggled(true))
+
+        XCTAssertEqual(offlineCopyService.setEnabledCalls.map(\.isEnabled), [true])
+        XCTAssertEqual(offlineCopyService.setEnabledCalls.map(\.userId), ["1"])
+        XCTAssertTrue(subject.state.offlineCopyStatus.isEnabled)
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+    }
+
+    /// Switching off asks first (the copy is deleted), then switches off.
+    @MainActor
+    func test_perform_offlineCopyToggled_off_confirms() async throws {
+        setActiveAccount()
+        subject.state.offlineCopyStatus = OfflineCopyStatus(isEnabled: true)
+
+        await subject.perform(.offlineCopyToggled(false))
+        XCTAssertTrue(offlineCopyService.setEnabledCalls.isEmpty)
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert.title, Localizations.turnOffICloudOfflineCopyQuestion)
+
+        try await alert.tapAction(title: Localizations.turnOff)
+        XCTAssertEqual(offlineCopyService.setEnabledCalls.map(\.isEnabled), [false])
+        XCTAssertFalse(subject.state.offlineCopyStatus.isEnabled)
+    }
+
+    /// An ineligible account gets the error and the switch stays off.
+    @MainActor
+    func test_perform_offlineCopyToggled_error() async {
+        setActiveAccount()
+        offlineCopyService.setEnabledError = OfflineCopyError.ineligible(.noMasterPassword)
+
+        await subject.perform(.offlineCopyToggled(true))
+
+        XCTAssertFalse(subject.state.offlineCopyStatus.isEnabled)
+        XCTAssertEqual(errorReporter.errors.count, 1)
+    }
+
+    /// The status follows the service's changes.
+    @MainActor
+    func test_perform_streamOfflineCopyStatus() async throws {
+        setActiveAccount()
+        let task = Task { await subject.perform(.streamOfflineCopyStatus) }
+        defer { task.cancel() }
+        offlineCopyService.statusByUserId["1"] = OfflineCopyStatus(isEnabled: true, lastFailure: .iCloudSignedOut)
+        try await waitForAsync {
+            self.offlineCopyService.statusSubject.send("1")
+            return self.subject.state.offlineCopyStatus.lastFailure == .iCloudSignedOut
+        }
     }
 }

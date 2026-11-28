@@ -80,6 +80,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasConfigService
         & HasDeviceAPIService
         & HasEncryptedBackupService
+        & HasOfflineCopyService
         & HasEnvironmentService
         & HasErrorAlertServices.ErrorAlertServices
         & HasErrorReporter

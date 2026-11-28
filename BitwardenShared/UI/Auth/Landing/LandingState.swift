@@ -18,6 +18,9 @@ struct LandingState: Equatable {
     /// A flag indicating if the create account button should be hidden.
     var isCreateAccountButtonHidden: Bool
 
+    /// Whether an iCloud offline copy exists (shows "Open iCloud offline copy").
+    var hasOfflineCopy = false
+
     /// A flag indicating if the "Remember Me" toggle is on.
     var isRememberMeOn: Bool
 

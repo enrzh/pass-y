@@ -15,6 +15,7 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
         & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
+        & HasOfflineCopyService
         & HasStateService
 
     // MARK: Private Properties
@@ -96,7 +97,9 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
                 .settings?.disableUserRegistration == true
             await regionHelper.loadRegion()
             await refreshProfileState()
-            if state.serverHost == nil, !hasPromptedForServer {
+            state.hasOfflineCopy = await services.offlineCopyService.hasCopies()
+            // With an offline copy (reinstall, new device, server down) the page stays so the copy can be opened.
+            if state.serverHost == nil, !hasPromptedForServer, !state.hasOfflineCopy {
                 // First launch: Pass-Y has no cloud default, so ask for the server straight away.
                 hasPromptedForServer = true
                 coordinator.navigate(to: .selfHosted(currentRegion: .selfHosted), context: self)
@@ -124,6 +127,8 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
             coordinator.navigate(to: .startRegistration, context: self)
         case let .emailChanged(newValue):
             state.email = newValue
+        case .openOfflineCopy:
+            coordinator.navigate(to: .offlineCopy)
         case let .profileSwitcher(profileAction):
             handleProfileSwitcherAction(profileAction)
         case let .rememberMeChanged(newValue):

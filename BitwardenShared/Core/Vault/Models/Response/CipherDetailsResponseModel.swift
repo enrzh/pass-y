@@ -11,7 +11,7 @@ struct CipherDetailsResponseModel: JSONResponse, Equatable {
     let archivedDate: Date?
 
     /// The cipher's list of attachments.
-    let attachments: [AttachmentResponseModel]?
+    var attachments: [AttachmentResponseModel]?
 
     /// Bank account data if the cipher is a bank account.
     let bankAccount: CipherBankAccountModel?

@@ -28,6 +28,9 @@ struct VaultUnlockState: Equatable {
     /// Whether the view is being displayed in the app extension.
     var isInAppExtension = false
 
+    /// Whether an iCloud offline copy exists (shows "Open iCloud offline copy"; main app only).
+    var hasOfflineCopy = false
+
     /// A flag indicating if the master password should be revealed or not.
     var isMasterPasswordRevealed = false
 

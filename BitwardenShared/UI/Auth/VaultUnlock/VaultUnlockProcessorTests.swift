@@ -17,6 +17,7 @@ class VaultUnlockProcessorTests: BitwardenTestCase { // swiftlint:disable:this t
     var biometricsRepository: MockBiometricsRepository!
     var coordinator: MockCoordinator<AuthRoute, AuthEvent>!
     var errorReporter: MockErrorReporter!
+    var offlineCopyService: MockOfflineCopyService!
     var stateService: MockStateService!
     var subject: VaultUnlockProcessor!
     var userSessionStateService: MockUserSessionStateService!
@@ -42,6 +43,7 @@ class VaultUnlockProcessorTests: BitwardenTestCase { // swiftlint:disable:this t
             self?.userSessionStateService.getUnsuccessfulUnlockAttemptsReturnValue = attempts
         }
 
+        offlineCopyService = MockOfflineCopyService()
         subject = VaultUnlockProcessor(
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
@@ -50,6 +52,7 @@ class VaultUnlockProcessorTests: BitwardenTestCase { // swiftlint:disable:this t
                 authRepository: authRepository,
                 biometricsRepository: biometricsRepository,
                 errorReporter: errorReporter,
+                offlineCopyService: offlineCopyService,
                 stateService: stateService,
                 userSessionStateService: userSessionStateService,
             ),
@@ -96,6 +99,20 @@ class VaultUnlockProcessorTests: BitwardenTestCase { // swiftlint:disable:this t
         XCTAssertEqual([], subject.state.profileSwitcherState.alternateAccounts)
         XCTAssertTrue(subject.state.profileSwitcherState.showsAddAccount)
         XCTAssertEqual(subject.state.biometricUnlockStatus, expectedStatus)
+    }
+
+    /// `perform(.appeared)` shows "Open iCloud offline copy" when a copy exists; the button opens the viewer.
+    @MainActor
+    func test_perform_appeared_offlineCopy() async {
+        await subject.perform(.appeared)
+        XCTAssertFalse(subject.state.hasOfflineCopy)
+
+        offlineCopyService.hasCopiesResult = true
+        await subject.perform(.appeared)
+        XCTAssertTrue(subject.state.hasOfflineCopy)
+
+        subject.receive(.openOfflineCopy)
+        XCTAssertEqual(coordinator.routes.last, .offlineCopy)
     }
 
     /// `perform(.appeared)` without profiles for the profile switcher.

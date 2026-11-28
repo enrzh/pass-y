@@ -15,6 +15,7 @@ class VaultUnlockProcessor: StateProcessor<
         & HasAuthRepository
         & HasBiometricsRepository
         & HasErrorReporter
+        & HasOfflineCopyService
         & HasStateService
         & HasUserSessionStateService
         & HasVaultRepository
@@ -64,6 +65,7 @@ class VaultUnlockProcessor: StateProcessor<
             await checkIfPinUnlockIsAvailable()
             await checkIfShouldShowPasswordOrPinFields()
             await loadData()
+            state.hasOfflineCopy = await services.offlineCopyService.hasCopies()
         case let .profileSwitcher(profileEffect):
             await handleProfileSwitcherEffect(profileEffect)
         case .unlockVault:
@@ -83,6 +85,8 @@ class VaultUnlockProcessor: StateProcessor<
             appExtensionDelegate?.didCancel()
         case .logOut:
             showLogoutConfirmation()
+        case .openOfflineCopy:
+            coordinator.navigate(to: .offlineCopy)
         case let .masterPasswordChanged(masterPassword):
             state.masterPassword = masterPassword
         case let .pinChanged(pin):

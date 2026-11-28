@@ -1479,3 +1479,67 @@
 "BackupErrorWriteFailedX" = "Die Sicherung konnte nicht gespeichert werden (%1$@). Prüfe den Ordner und sichere dann erneut.";
 "NoEntries" = "Keine Einträge";
 "Select" = "Auswählen";
+/* Settings > Vault: title of the iCloud offline copy switch. */
+"ICloudOfflineCopy" = "iCloud-Offline-Kopie";
+/* iCloud offline copy: line below the switch. */
+"ICloudOfflineCopyDescription" = "Lässt sich mit deinem Master-Passwort schreibgeschützt öffnen, wenn der Server nicht erreichbar ist.";
+/* iCloud offline copy: footer of the switch. */
+"ICloudOfflineCopyFooter" = "Pass-Y legt deinen verschlüsselten Tresor in deiner iCloud und auf diesem Gerät ab und aktualisiert ihn nach jeder Synchronisierung. Kein zusätzliches Passwort: Die Kopie öffnet sich mit deinem Master-Passwort, auch nach dem Abmelden, einer Neuinstallation oder auf einem neuen Gerät. Beim Abmelden bleibt sie erhalten; Ausschalten oder das Löschen deines Kontos löscht sie. Nicht enthalten: Anhänge, Sends, Papierkorb und Einträge von Organisationen.";
+/* iCloud offline copy: status, last write. Parameter: date and time. */
+"ICloudOfflineCopyLastSavedX" = "Zuletzt in iCloud gesichert: %1$@.";
+/* iCloud offline copy: status before the first write. */
+"ICloudOfflineCopyNotSavedYet" = "Noch nicht in iCloud gesichert.";
+/* iCloud offline copy: status, no iCloud account. */
+"ICloudOfflineCopySignedOut" = "Melde dich bei iCloud an, damit die Kopie dort liegt. Bis dahin ist sie nur auf diesem Gerät gespeichert.";
+/* iCloud offline copy: status, iCloud container not available. */
+"ICloudOfflineCopyUnavailable" = "iCloud ist gerade nicht verfügbar. Bis dahin ist die Kopie auf diesem Gerät gespeichert.";
+/* iCloud offline copy: status, the copy could not be made. */
+"ICloudOfflineCopyBuildFailed" = "Die Kopie konnte nicht erstellt werden. Synchronisiere deinen Tresor und versuche es erneut.";
+/* iCloud offline copy: status, writing failed. Parameter: the system error. */
+"ICloudOfflineCopyWriteFailedX" = "Die Kopie konnte nicht gespeichert werden (%1$@).";
+/* iCloud offline copy: an organization policy disables the vault export. */
+"ICloudOfflineCopyPolicyDisabled" = "Deine Organisation erlaubt keinen Tresor-Export, daher ist die Offline-Kopie nicht verfügbar.";
+/* iCloud offline copy: the account has no master password. */
+"ICloudOfflineCopyNoMasterPassword" = "Nur für Konten mit Master-Passwort verfügbar.";
+/* iCloud offline copy: confirmation title when turning it off. */
+"TurnOffICloudOfflineCopyQuestion" = "iCloud-Offline-Kopie ausschalten?";
+/* iCloud offline copy: confirmation message when turning it off. */
+"TurnOffICloudOfflineCopyMessage" = "Die Kopie wird aus iCloud und von diesem Gerät gelöscht.";
+/* Landing and unlock screen: button that opens the offline copy viewer. */
+"OpenICloudOfflineCopy" = "iCloud-Offline-Kopie öffnen";
+/* Offline copy viewer: title. */
+"OfflineCopy" = "Offline-Kopie";
+/* Offline copy viewer: message above the master password field. */
+"OfflineCopyUnlockMessage" = "Gib dein Master-Passwort ein, um die Kopie schreibgeschützt zu öffnen. Pass-Y kontaktiert dabei keinen Server und meldet dich nicht an.";
+/* Offline copy viewer: label of the date the copy was saved. */
+"OfflineCopySaved" = "Gesichert";
+/* Offline copy viewer: footer below the master password field. */
+"OfflineCopyReadOnlyFooter" = "Verwende das Master-Passwort, das das Konto beim Sichern der Kopie hatte.";
+/* Offline copy viewer: open button. */
+"OpenCopy" = "Kopie öffnen";
+/* Offline copy viewer: delete button. */
+"DeleteCopy" = "Kopie löschen";
+/* Offline copy viewer: confirmation title when deleting. */
+"DeleteOfflineCopyQuestion" = "Diese Offline-Kopie löschen?";
+/* Offline copy viewer: confirmation message when deleting. */
+"DeleteOfflineCopyMessage" = "Die Kopie wird aus iCloud und von diesem Gerät gelöscht. Dein Tresor auf dem Server bleibt unverändert.";
+/* Offline copy viewer: toast after deleting. */
+"OfflineCopyDeleted" = "Kopie gelöscht";
+/* Offline copy viewer: wrong master password. */
+"OfflineCopyWrongPassword" = "Dieses Master-Passwort öffnet die Kopie nicht. Falls du es nach dem Sichern geändert hast, verwende das vorherige.";
+/* Offline copy viewer: the copy was made by a newer app version. */
+"OfflineCopyNewerVersion" = "Diese Kopie wurde von einer neueren Pass-Y-Version gesichert. Aktualisiere die App, um sie zu öffnen.";
+/* Offline copy viewer: the copy cannot be read. */
+"OfflineCopyUnreadable" = "Die Kopie kann nicht gelesen werden.";
+/* Offline copy viewer: empty state title. */
+"NoOfflineCopyFound" = "Keine Offline-Kopie";
+/* Offline copy viewer: empty state message. */
+"NoOfflineCopyFoundMessage" = "Schalte Einstellungen > Tresor > iCloud-Offline-Kopie ein, solange du angemeldet bist.";
+/* Offline copy viewer: empty state while iCloud downloads. */
+"OfflineCopyDownloading" = "Die Kopie wird aus iCloud geladen. Versuche es gleich noch einmal.";
+/* Offline copy viewer: header of the list of copies, and the button to pick another one. */
+"ChooseOfflineCopy" = "Kopie auswählen";
+/* Offline copy viewer: items that could not be decrypted. Parameter: the number. */
+"OfflineCopyUndecryptableX" = "%1$@ Einträge konnten nicht geöffnet werden.";
+/* Offline copy viewer: footer of the item list. Parameter: date and time. */
+"OfflineCopyReadOnlyX" = "Schreibgeschützte Kopie vom %1$@. Änderungen sind hier nicht möglich.";

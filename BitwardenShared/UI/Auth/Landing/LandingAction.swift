@@ -10,6 +10,9 @@ enum LandingAction: Equatable {
     /// The value for the email was changed.
     case emailChanged(String)
 
+    /// The "Open iCloud offline copy" button was pressed.
+    case openOfflineCopy
+
     /// A forwarded profile switcher action.
     case profileSwitcher(ProfileSwitcherAction)
 

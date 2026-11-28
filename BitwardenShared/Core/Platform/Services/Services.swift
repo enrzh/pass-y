@@ -49,6 +49,7 @@ typealias Services = HasAPIService
     & HasNFCReaderService
     & HasNotificationCenterService
     & HasNotificationService
+    & HasOfflineCopyService
     & HasOrganizationAPIService
     & HasPasteboardService
     & HasPendingAppIntentActionMediator
@@ -334,6 +335,13 @@ protocol HasNFCReaderService {
 protocol HasNotificationService {
     /// The service used by the application to handle notifications.
     var notificationService: NotificationService { get }
+}
+
+/// Protocol for an object that provides an `OfflineCopyService`.
+///
+protocol HasOfflineCopyService {
+    /// The service writing and reading the iCloud offline copy of the vault (Settings > Vault).
+    var offlineCopyService: OfflineCopyService { get }
 }
 
 /// Protocol for an object that provides a `PasteboardService`.

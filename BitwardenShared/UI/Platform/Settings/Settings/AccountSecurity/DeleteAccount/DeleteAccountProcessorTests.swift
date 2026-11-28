@@ -13,6 +13,7 @@ class DeleteAccountProcessorTests: BitwardenTestCase {
     var authRepository: MockAuthRepository!
     var coordinator: MockCoordinator<SettingsRoute, SettingsEvent>!
     var errorReporter: MockErrorReporter!
+    var offlineCopyService: MockOfflineCopyService!
     var stateService: MockStateService!
     var subject: DeleteAccountProcessor!
 
@@ -24,12 +25,14 @@ class DeleteAccountProcessorTests: BitwardenTestCase {
         authRepository = MockAuthRepository()
         coordinator = MockCoordinator<SettingsRoute, SettingsEvent>()
         errorReporter = MockErrorReporter()
+        offlineCopyService = MockOfflineCopyService()
         stateService = MockStateService()
         subject = DeleteAccountProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
                 errorReporter: errorReporter,
+                offlineCopyService: offlineCopyService,
                 stateService: stateService,
             ),
             state: DeleteAccountState(),
@@ -89,6 +92,25 @@ class DeleteAccountProcessorTests: BitwardenTestCase {
         await errorAlertWithRetry.retry()
         XCTAssertTrue(authRepository.deleteAccountCalled)
         XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// A successful account deletion deletes the iCloud offline copy of the account; a failed one does not.
+    @MainActor
+    func test_perform_deleteAccount_deletesOfflineCopy() async throws {
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+        authRepository.deleteAccountResult = .failure(URLError(.timedOut))
+        await subject.perform(.deleteAccount)
+        var passwordAlert = try XCTUnwrap(coordinator.alertShown.last)
+        try passwordAlert.setText("password", forTextFieldWithId: "password")
+        try await passwordAlert.tapAction(title: Localizations.submit)
+        XCTAssertTrue(offlineCopyService.deleteCopyUserIds.isEmpty)
+
+        authRepository.deleteAccountResult = .success(())
+        await subject.perform(.deleteAccount)
+        passwordAlert = try XCTUnwrap(coordinator.alertShown.last)
+        try passwordAlert.setText("password", forTextFieldWithId: "password")
+        try await passwordAlert.tapAction(title: Localizations.submit)
+        XCTAssertEqual(offlineCopyService.deleteCopyUserIds, ["1"])
     }
 
     /// Perform with `.deleteAccount` presents the OTP code verification alert.

@@ -197,6 +197,13 @@ protocol AppSettingsStore: AnyObject {
     ///
     func encryptedBackupSettings(userId: String) -> EncryptedBackupSettings?
 
+    /// Gets the iCloud offline copy configuration of the user ID (status only, no vault data).
+    ///
+    /// - Parameter userId: The user ID associated with the configuration.
+    /// - Returns: The configuration, or `nil` while the copy is off.
+    ///
+    func offlineCopySettings(userId: String) -> OfflineCopySettings?
+
     /// Gets the cached Fill-Assist rules data for the user ID.
     ///
     /// - Parameter userId: The user ID associated with the cached data.
@@ -511,6 +518,14 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the configuration.
     ///
     func setEncryptedBackupSettings(_ settings: EncryptedBackupSettings?, userId: String)
+
+    /// Sets the iCloud offline copy configuration of the user ID.
+    ///
+    /// - Parameters:
+    ///   - settings: The configuration, or `nil` to remove it (copy off).
+    ///   - userId: The user ID associated with the configuration.
+    ///
+    func setOfflineCopySettings(_ settings: OfflineCopySettings?, userId: String)
 
     /// Sets whether the Fill Assist feature is enabled for the user ID.
     ///
@@ -979,6 +994,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case disableAutoTotpCopy(userId: String)
         case disableWebIcons
         case encryptedBackupSettings(userId: String)
+        case offlineCopySettings(userId: String)
         case encryptedPin(userId: String)
         case events(userId: String)
         case fillAssistCachedData(userId: String)
@@ -1079,6 +1095,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "disableFavicon"
             case let .encryptedBackupSettings(userId):
                 "encryptedBackupSettings_\(userId)"
+            case let .offlineCopySettings(userId):
+                "offlineCopySettings_\(userId)"
             case let .encryptedPin(userId):
                 "protectedPin_\(userId)"
             case let .events(userId):
@@ -1375,6 +1393,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .encryptedBackupSettings(userId: userId))
     }
 
+    func offlineCopySettings(userId: String) -> OfflineCopySettings? {
+        fetch(for: .offlineCopySettings(userId: userId))
+    }
+
     func fillAssistCachedData(userId: String) -> FillAssistCachedData? {
         fetch(for: .fillAssistCachedData(userId: userId))
     }
@@ -1541,6 +1563,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setEncryptedBackupSettings(_ settings: EncryptedBackupSettings?, userId: String) {
         store(settings, for: .encryptedBackupSettings(userId: userId))
+    }
+
+    func setOfflineCopySettings(_ settings: OfflineCopySettings?, userId: String) {
+        store(settings, for: .offlineCopySettings(userId: userId))
     }
 
     func setFillAssistCachedData(_ data: FillAssistCachedData?, userId: String) {
