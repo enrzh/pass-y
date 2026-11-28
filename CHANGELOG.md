@@ -21,6 +21,9 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 - iCloud signed out or unavailable: the copy stays on the device and the status under the switch says so.
 - PRIVACY.md and SUPPORT.md describe the copy (they no longer say that no vault data goes to iCloud). DEBUG only:
   `-PassYOfflineCopyDirectory <path>` for Simulator tests.
+- End to end in the Simulator (`PassYUITests/Full/OfflineCopyTests`, not in the regular chain): sync with a local
+  Vaultwarden, switch on, log out, stop the server, reinstall, open the copy (wrong password fails), items and codes in
+  English and German.
 
 ## v1.29.0 (2026-11-27) - Encrypted backup
 Version 1.29.0 (build 5), tag `v1.29.0`, submitted to App Review on 2026-11-28 in place of 1.28.0; no validator verdict
