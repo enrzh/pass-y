@@ -41,5 +41,12 @@ final class AuthLandingTests: PassYUITestCase {
         XCTAssertTrue(waitUntil(10) { selector.label.contains("bitwarden.eu") }, selector.label)
         XCTAssertFalse(app.buttons["CreateAccountButton"].exists, "no registration for Bitwarden's cloud")
         attach(app, "02-landing-eu")
+        // The app stays configured for the following tests: put the local test server back.
+        selector.tap()
+        XCTAssertTrue(chooseSelfHostedServer(app, timeout: 5))
+        let server = app.textFields["ServerUrlEntry"]
+        server.replaceText(TestAccount.server)
+        app.buttons["SaveButton"].firstMatch.tap()
+        XCTAssertTrue(waitUntil(10) { !server.exists && !needsTestServer(app) }, selector.label)
     }
 }

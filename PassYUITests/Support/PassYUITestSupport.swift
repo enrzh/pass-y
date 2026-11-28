@@ -408,7 +408,7 @@ extension XCTestCase {
             if leaveScreenOverLanding(app) { continue }
             let email = app.textFields["LoginEmailAddressEntry"]
             if email.exists {
-                if app.buttons["RegionSelectorDropdown"].firstMatch.label.contains("Not set") {
+                if needsTestServer(app) {
                     // The server sheet is presented automatically; wait until the selector is tappable.
                     if app.buttons["RegionSelectorDropdown"].firstMatch.isHittable {
                         selectorTaps += 1
@@ -505,7 +505,7 @@ extension XCTestCase {
             }
             if leaveScreenOverLanding(app) { continue }
             if emailField.exists {
-                if app.buttons["RegionSelectorDropdown"].firstMatch.label.contains("Not set") {
+                if needsTestServer(app) {
                     if app.buttons["RegionSelectorDropdown"].firstMatch.isHittable {
                         app.buttons["RegionSelectorDropdown"].firstMatch.tap()
                         chooseSelfHostedServer(app, timeout: 5)
@@ -592,6 +592,12 @@ func leaveScreenOverLanding(_ app: XCUIApplication) -> Bool {
     _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
                                                          object: app.textFields["EmailAddressEntry"])], timeout: 5)
     return true
+}
+
+/// Whether the landing has no server yet or shows Bitwarden's cloud: a test must never send its account there.
+func needsTestServer(_ app: XCUIApplication) -> Bool {
+    let label = app.buttons["RegionSelectorDropdown"].firstMatch.label
+    return label.contains("Not set") || label.contains("bitwarden.")
 }
 
 /// Picks "Self-hosted" in the region picker (shown on first launch and from the server row) and waits for the server
