@@ -102,6 +102,7 @@ class StartRegistrationProcessor: StateProcessor<
             await regionHelper.presentRegionSelectorAlert(
                 title: Localizations.creatingOn,
                 currentRegion: state.region,
+                excludingRegions: RegionType.userSelectableCases.filter(\.isBitwardenCloud),
             )
         case .startRegistration:
             await startRegistration()
@@ -133,6 +134,14 @@ class StartRegistrationProcessor: StateProcessor<
 
         guard state.serverHost != nil else {
             coordinator.navigate(to: .selfHosted(currentRegion: .selfHosted), context: self)
+            return
+        }
+
+        guard !state.region.isBitwardenCloud else {
+            coordinator.showAlert(.defaultAlert(
+                title: Localizations.createAccount,
+                message: Localizations.createYourAccountOnX(state.region.baseURLDescription),
+            ))
             return
         }
 

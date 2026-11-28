@@ -311,32 +311,17 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
         XCTAssertEqual(actualConnectorData, connectorData)
     }
 
-    /// `perform(_:)` with `.beginWebAuthn` initiates the WebAuthn auth flow.
+    /// `perform(_:)` with `.beginWebAuthn` uses the web connector for Bitwarden's cloud too.
     @MainActor
-    func test_perform_beginWebAuthn_success() async throws {
+    func test_perform_beginWebAuthn_cloudUsesWebConnector() async throws {
         environmentService.region = .unitedStates
-        let testData = AuthMethodsData.fixtureWebAuthn()
-        let rpIdExpected = try XCTUnwrap(testData.webAuthn?.rpId)
-        let userVerificationPreferenceExpected = try XCTUnwrap(testData.webAuthn?.userVerification)
-        let challengeExpected = try XCTUnwrap(
-            Data(base64Encoded: XCTUnwrap(testData.webAuthn?.challenge?.urlDecoded())),
-        )
-        let allowCredentials = try testData.webAuthn?.allowCredentials?.map { credential in
-            try XCTUnwrap(Data(base64Encoded: XCTUnwrap(credential.id!.urlDecoded())))
-        }
         subject.state.authMethod = .webAuthn
         subject.state.authMethodsData = AuthMethodsData.fixtureWebAuthn()
         await subject.perform(.beginWebAuthn)
 
-        XCTAssertEqual(
-            coordinator.routes.last,
-            .webAuthn(
-                rpid: rpIdExpected,
-                challenge: challengeExpected,
-                allowCredentialIDs: allowCredentials!,
-                userVerificationPreference: userVerificationPreferenceExpected,
-            ),
-        )
+        guard case .webAuthnSelfHosted = coordinator.routes.last else {
+            return XCTFail("expected the web connector route, got \(String(describing: coordinator.routes.last))")
+        }
     }
 
     /// `perform(_:)` with `.beginWebAuthnAuth`  does nothing if WebAuthn is not configured.

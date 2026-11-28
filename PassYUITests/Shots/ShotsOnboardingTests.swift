@@ -7,6 +7,7 @@ final class ShotsOnboardingTests: PassYUITestCase {
         let app = launchApp()
         XCTAssertTrue(waitFor(app.buttons["Log in"]))
         app.buttons["Log in"].tap()
+        XCTAssertTrue(chooseSelfHostedServer(app, timeout: 10))
         XCTAssertTrue(waitFor(app.textFields["ServerUrlEntry"]))
         attach(app, "\(tag)-server")
         app.buttons["CancelButton"].firstMatch.tap()
@@ -32,6 +33,7 @@ final class ShotsOnboardingTests: PassYUITestCase {
                 }
             }
             app.buttons["Log in"].tap()
+            chooseSelfHostedServer(app, timeout: 10)
             if waitFor(app.textFields["ServerUrlEntry"], timeout: 10) {
                 shot(app, mode, 2, "server-setup")
                 app.buttons["CancelButton"].firstMatch.tap()
@@ -40,6 +42,7 @@ final class ShotsOnboardingTests: PassYUITestCase {
                 // Set the server once, then show the e-mail and password screens.
                 let dropdown = app.buttons["RegionSelectorDropdown"]
                 if waitFor(dropdown, timeout: 10) { dropdown.tap() }
+                chooseSelfHostedServer(app, timeout: 5)
                 let server = app.textFields["ServerUrlEntry"]
                 if waitFor(server, timeout: 10) {
                     server.tap(); server.typeText(TestAccount.server)
@@ -73,6 +76,7 @@ final class ShotsOnboardingTests: PassYUITestCase {
             let dropdown = app.buttons["RegionSelectorDropdown"]
             if waitFor(dropdown, timeout: 10), dropdown.label.contains("Not set") {
                 dropdown.tap()
+                chooseSelfHostedServer(app, timeout: 5)
                 let server = app.textFields["ServerUrlEntry"]
                 if waitFor(server, timeout: 10) {
                     server.tap(); server.typeText(TestAccount.server)

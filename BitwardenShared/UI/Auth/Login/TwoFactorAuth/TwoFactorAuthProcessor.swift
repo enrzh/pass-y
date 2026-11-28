@@ -431,7 +431,8 @@ extension TwoFactorAuthProcessor: WebAuthnFlowDelegate {
                let challengeUrlDecode = try? challenge.urlDecoded(),
                let challengeData = Data(base64Encoded: challengeUrlDecode),
                let allowCredentials = webAuthnProvider.allowCredentials {
-                if services.environmentService.region == .selfHosted {
+                // Native WebAuthn needs an associated domain for the server, which Pass-Y does not have.
+                if services.environmentService.region.authCallbackHost == nil {
                     try coordinator.navigate(
                         to: .webAuthnSelfHosted(
                             webAuthnUrl(

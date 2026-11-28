@@ -100,13 +100,13 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
             state.hasOfflineCopy = await services.offlineCopyService.hasCopies()
             // With an offline copy (reinstall, new device, server down) the page stays so the copy can be opened.
             if state.serverHost == nil, !hasPromptedForServer, !state.hasOfflineCopy {
-                // First launch: Pass-Y has no cloud default, so ask for the server straight away.
+                // First launch: Pass-Y has no default server, so ask for it straight away.
                 hasPromptedForServer = true
-                coordinator.navigate(to: .selfHosted(currentRegion: .selfHosted), context: self)
+                await presentRegionSelector()
             }
         case .continuePressed:
             guard state.serverHost != nil else {
-                coordinator.navigate(to: .selfHosted(currentRegion: .selfHosted), context: self)
+                await presentRegionSelector()
                 return
             }
             updateRememberedEmail()
@@ -114,10 +114,7 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
         case let .profileSwitcher(profileEffect):
             await handleProfileSwitcherEffect(profileEffect)
         case .regionPressed:
-            await regionHelper.presentRegionSelectorAlert(
-                title: Localizations.loggingInOn,
-                currentRegion: state.region,
-            )
+            await presentRegionSelector()
         }
     }
 
@@ -144,6 +141,15 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
     }
 
     // MARK: Private Methods
+
+    /// Lets the user choose between the Bitwarden cloud regions and their own server.
+    ///
+    private func presentRegionSelector() async {
+        await regionHelper.presentRegionSelectorAlert(
+            title: Localizations.loggingInOn,
+            currentRegion: state.region,
+        )
+    }
 
     /// Returns the cached pre-auth server config when its vault host matches the current pre-auth
     /// environment URLs, or `nil` when no config is available or the config belongs to a different region.

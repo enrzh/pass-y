@@ -33,7 +33,8 @@ class RegionHelper {
         self.stateService = stateService
     }
 
-    /// Builds an alert for region selection and navigates to the alert.
+    /// Builds an alert for region selection and navigates to the alert. With a single choice left, goes straight to
+    /// the self-hosted settings.
     ///
     /// - Parameters:
     ///   - title: The title of the alert.
@@ -45,11 +46,34 @@ class RegionHelper {
         currentRegion: RegionType?,
         excludingRegions: [RegionType] = [],
     ) async {
-        // Pass-Y only supports self-hosted (Vaultwarden) servers, so go straight to the server settings.
-        await coordinator.navigate(
-            to: .selfHosted(currentRegion: currentRegion ?? .selfHosted),
-            context: delegate,
+        let regions = RegionType.userSelectableCases.filter { !excludingRegions.contains($0) }
+        guard regions.count > 1 else {
+            await coordinator.navigate(
+                to: .selfHosted(currentRegion: currentRegion ?? .selfHosted),
+                context: delegate,
+            )
+            return
+        }
+
+        let actions = regions.map { region in
+            AlertAction(title: region.baseURLDescription, style: .default) { _ in
+                if let urls = region.defaultURLs {
+                    await self.delegate?.setRegion(region, urls)
+                } else {
+                    await self.coordinator.navigate(
+                        to: .selfHosted(currentRegion: currentRegion ?? .selfHosted),
+                        context: self.delegate,
+                    )
+                }
+            }
+        }
+        let alert = Alert(
+            title: title,
+            message: nil,
+            preferredStyle: .actionSheet,
+            alertActions: actions + [AlertAction(title: Localizations.cancel, style: .cancel)],
         )
+        await coordinator.showAlert(alert)
     }
 
     /// Sets the region to the last used region.

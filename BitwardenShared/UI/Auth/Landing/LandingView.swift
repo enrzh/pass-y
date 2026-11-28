@@ -128,7 +128,7 @@ struct LandingView: View {
                     .accessibilityIdentifier("ContinueButton")
                     .disabled(!store.state.isContinueButtonEnabled)
 
-                    if !store.state.isCreateAccountButtonHidden {
+                    if store.state.showsCreateAccountButton {
                         Button(Localizations.createAccount) {
                             store.send(.createAccountPressed)
                         }

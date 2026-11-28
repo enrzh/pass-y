@@ -276,59 +276,19 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual("PASSWORD", result.1)
     }
 
-    /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the region's apex host as the
-    /// `redirect_uri` for Cloud (US) users on iOS 17.4+, and the `bitwarden://` custom scheme on
-    /// earlier OS versions.
-    func test_generateSingleSignOnUrl_unitedStatesUsesHttpsCallback() async throws {
+    /// `generateSingleSignOnUrl(from:)` uses the `bitwarden://` custom scheme for every Bitwarden region: Pass-Y
+    /// has no associated domain for an HTTPS callback.
+    func test_generateSingleSignOnUrl_cloudUsesCustomScheme() async throws {
         client.result = .httpSuccess(testData: .preValidateSingleSignOn)
         clientService.mockGenerators.passwordReturnValue = "PASSWORD"
-        environmentService.region = .unitedStates
+        for region in [RegionType.unitedStates, .europe, .internal] {
+            environmentService.region = region
+            client.result = .httpSuccess(testData: .preValidateSingleSignOn)
 
-        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
+            let result = try await subject.generateSingleSignOnUrl(from: "Org123")
 
-        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "redirect_uri" }?.value
-        if #available(iOS 17.4, *) {
-            XCTAssertEqual(redirectUri, "https://bitwarden.com/sso-callback")
-        } else {
-            XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
-        }
-    }
-
-    /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the region's apex host as the
-    /// `redirect_uri` for Cloud (EU) users on iOS 17.4+, and the `bitwarden://` custom scheme on
-    /// earlier OS versions.
-    func test_generateSingleSignOnUrl_europeUsesHttpsCallback() async throws {
-        client.result = .httpSuccess(testData: .preValidateSingleSignOn)
-        clientService.mockGenerators.passwordReturnValue = "PASSWORD"
-        environmentService.region = .europe
-
-        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
-
-        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "redirect_uri" }?.value
-        if #available(iOS 17.4, *) {
-            XCTAssertEqual(redirectUri, "https://bitwarden.eu/sso-callback")
-        } else {
-            XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
-        }
-    }
-
-    /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the `bitwarden.pw` apex for
-    /// Internal (`bitwarden.pw`) environments on iOS 17.4+, and the `bitwarden://` custom scheme
-    /// on earlier OS versions.
-    func test_generateSingleSignOnUrl_internalUsesHttpsCallback() async throws {
-        client.result = .httpSuccess(testData: .preValidateSingleSignOn)
-        clientService.mockGenerators.passwordReturnValue = "PASSWORD"
-        environmentService.region = .internal
-
-        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
-
-        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "redirect_uri" }?.value
-        if #available(iOS 17.4, *) {
-            XCTAssertEqual(redirectUri, "https://bitwarden.pw/sso-callback")
-        } else {
+            let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first { $0.name == "redirect_uri" }?.value
             XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
         }
     }

@@ -179,7 +179,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(subject.state.region, .selfHosted)
         XCTAssertNil(subject.state.serverHost)
         XCTAssertNil(environmentService.setPreAuthEnvironmentURLsData)
-        XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
     /// `perform(.appeared)` with an iCloud offline copy (reinstall, new device) shows its button and does not cover
@@ -195,13 +195,13 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(coordinator.routes.last, .offlineCopy)
     }
 
-    /// `perform(.continuePressed)` without a configured server opens the server settings.
+    /// `perform(.continuePressed)` without a configured server asks for one.
     @MainActor
     func test_perform_continuePressed_noServer() async {
         subject.state.serverHost = nil
         subject.state.email = "email@example.com"
         await subject.perform(.continuePressed)
-        XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
     /// `perform(.appeared)` with EU pre-auth URLs sets the state to the EU region and sets the
@@ -654,12 +654,11 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertTrue(subject.state.isContinueButtonEnabled)
     }
 
-    /// `perform(_:)` with `.regionPressed` goes straight to the self-hosted server settings.
+    /// `perform(_:)` with `.regionPressed` shows the region picker.
     @MainActor
     func test_perform_regionPressed() async {
         await subject.perform(.regionPressed)
-        XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
-        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
     /// `receive(_:)` with `.rememberMeChanged(true)` updates the state to reflect the changes.

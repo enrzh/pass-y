@@ -9,7 +9,8 @@ final class IPadLandingTests: PassYUITestCase {
         XCTAssertTrue(waitFor(logIn), "intro screen shows 'Log in'")
         logIn.tap()
         let server = app.textFields["ServerUrlEntry"]
-        XCTAssertTrue(waitFor(server), "server settings appear automatically")
+        XCTAssertTrue(chooseSelfHostedServer(app, timeout: 10), "region picker appears automatically")
+        XCTAssertTrue(waitFor(server), "server settings open")
         app.buttons["CancelButton"].firstMatch.tap()
         XCTAssertTrue(waitForDisappearance(of: server, timeout: 10), "Cancel closes the server sheet")
         let selector = app.buttons["RegionSelectorDropdown"]
@@ -18,6 +19,7 @@ final class IPadLandingTests: PassYUITestCase {
         for attempt in 1 ... 2 {
             XCTAssertTrue(waitUntil(5) { selector.isHittable }, "selector tappable (attempt \(attempt))")
             selector.tap()
+            XCTAssertTrue(chooseSelfHostedServer(app, timeout: 5), "the selector opens the picker (attempt \(attempt))")
             XCTAssertTrue(server.waitForExistence(timeout: 5), "the selector opens the server sheet (attempt \(attempt))")
             attach(app, "ipad-server-sheet-reopened-\(attempt)")
             app.buttons["CancelButton"].firstMatch.tap()

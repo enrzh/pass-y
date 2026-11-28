@@ -7,13 +7,20 @@ import BitwardenResources
 class RegionTypeTests: BitwardenTestCase {
     // MARK: Tests
 
-    /// `authCallbackHost` returns the apex host for Cloud regions and `nil` for self-hosted.
+    /// `authCallbackHost` is `nil` for every region: Pass-Y has no associated domain for Bitwarden's hosts.
     func test_authCallbackHost() {
-        XCTAssertEqual(RegionType.europe.authCallbackHost, "bitwarden.eu")
-        XCTAssertEqual(RegionType.gov.authCallbackHost, "bitwarden-gov.com")
-        XCTAssertEqual(RegionType.internal.authCallbackHost, "bitwarden.pw")
-        XCTAssertNil(RegionType.selfHosted.authCallbackHost)
-        XCTAssertEqual(RegionType.unitedStates.authCallbackHost, "bitwarden.com")
+        for region in RegionType.allCases {
+            XCTAssertNil(region.authCallbackHost)
+        }
+    }
+
+    /// `isBitwardenCloud` is true only for the regions Bitwarden operates.
+    func test_isBitwardenCloud() {
+        XCTAssertTrue(RegionType.europe.isBitwardenCloud)
+        XCTAssertTrue(RegionType.gov.isBitwardenCloud)
+        XCTAssertTrue(RegionType.unitedStates.isBitwardenCloud)
+        XCTAssertFalse(RegionType.internal.isBitwardenCloud)
+        XCTAssertFalse(RegionType.selfHosted.isBitwardenCloud)
     }
 
     /// `getter:localizedName` returns the correct values.
@@ -52,17 +59,17 @@ class RegionTypeTests: BitwardenTestCase {
         XCTAssertEqual(RegionType.unitedStates.errorReporterName, "US")
     }
 
-    /// `getter:isUserSelectable` is only true for self-hosted (Pass-Y has no cloud regions).
+    /// `getter:isUserSelectable` is true for the US and EU clouds and self-hosted.
     func test_isUserSelectable() {
-        XCTAssertFalse(RegionType.europe.isUserSelectable)
+        XCTAssertTrue(RegionType.europe.isUserSelectable)
         XCTAssertFalse(RegionType.gov.isUserSelectable)
         XCTAssertFalse(RegionType.internal.isUserSelectable)
         XCTAssertTrue(RegionType.selfHosted.isUserSelectable)
-        XCTAssertFalse(RegionType.unitedStates.isUserSelectable)
+        XCTAssertTrue(RegionType.unitedStates.isUserSelectable)
     }
 
-    /// `userSelectableCases` returns the user-facing regions in display order, excluding internal.
+    /// `userSelectableCases` returns the user-facing regions in display order.
     func test_userSelectableCases() {
-        XCTAssertEqual(RegionType.userSelectableCases, [.selfHosted])
+        XCTAssertEqual(RegionType.userSelectableCases, [.unitedStates, .europe, .selfHosted])
     }
 }

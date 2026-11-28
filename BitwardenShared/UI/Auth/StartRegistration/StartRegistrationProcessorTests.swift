@@ -82,6 +82,16 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
     }
 
+    /// `perform(.startRegistration)` for a Bitwarden cloud region sends nothing and points to the website.
+    @MainActor
+    func test_startRegistration_cloudRegion() async {
+        subject.state = .fixture(region: .europe, serverHost: "vault.bitwarden.eu")
+        await subject.perform(.startRegistration)
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.createYourAccountOnX("bitwarden.eu"))
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertTrue(coordinator.routes.isEmpty)
+    }
+
     /// `perform(.startRegistration)` skips the restricted alert when `environment.vault` is nil —
     /// the host comparison cannot be made, so registration proceeds normally.
     @MainActor

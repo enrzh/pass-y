@@ -18,6 +18,12 @@ struct LandingState: Equatable {
     /// A flag indicating if the create account button should be hidden.
     var isCreateAccountButtonHidden: Bool
 
+    /// Whether "Create account" is offered. Accounts on Bitwarden's cloud are created on Bitwarden's website:
+    /// the confirmation e-mail links cannot return to Pass-Y.
+    var showsCreateAccountButton: Bool {
+        !isCreateAccountButtonHidden && !region.isBitwardenCloud
+    }
+
     /// Whether an iCloud offline copy exists (shows "Open iCloud offline copy").
     var hasOfflineCopy = false
 

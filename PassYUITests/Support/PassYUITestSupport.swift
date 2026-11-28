@@ -397,6 +397,7 @@ extension XCTestCase {
                 continue
             }
             if app.buttons["Log in"].exists { app.buttons["Log in"].tap() }
+            if chooseSelfHostedServer(app) { continue }
             let server = app.textFields["ServerUrlEntry"]
             if server.exists {
                 server.replaceText(TestAccount.server, file: file, line: line)
@@ -416,7 +417,7 @@ extension XCTestCase {
                             return
                         }
                         app.buttons["RegionSelectorDropdown"].firstMatch.tap()
-                        _ = app.textFields["ServerUrlEntry"].waitForExistence(timeout: 5)
+                        chooseSelfHostedServer(app, timeout: 5)
                     }
                 } else if email.isHittable {
                     // The landing remembers the last e-mail: replace it, never append.
@@ -494,6 +495,7 @@ extension XCTestCase {
                 continue
             }
             if app.buttons["Log in"].exists { app.buttons["Log in"].tap() }
+            if chooseSelfHostedServer(app) { continue }
             let server = app.textFields["ServerUrlEntry"]
             if server.waitForExistence(timeout: 2) {
                 server.replaceText(TestAccount.server, file: file, line: line)
@@ -506,7 +508,7 @@ extension XCTestCase {
                 if app.buttons["RegionSelectorDropdown"].firstMatch.label.contains("Not set") {
                     if app.buttons["RegionSelectorDropdown"].firstMatch.isHittable {
                         app.buttons["RegionSelectorDropdown"].firstMatch.tap()
-                        _ = app.textFields["ServerUrlEntry"].waitForExistence(timeout: 5)
+                        chooseSelfHostedServer(app, timeout: 5)
                     }
                     continue
                 }
@@ -589,6 +591,17 @@ func leaveScreenOverLanding(_ app: XCUIApplication) -> Bool {
     close.tap()
     _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
                                                          object: app.textFields["EmailAddressEntry"])], timeout: 5)
+    return true
+}
+
+/// Picks "Self-hosted" in the region picker (shown on first launch and from the server row) and waits for the server
+/// settings. Returns whether the picker was there.
+@discardableResult
+func chooseSelfHostedServer(_ app: XCUIApplication, timeout: TimeInterval = 0) -> Bool {
+    let option = app.buttons["Self-hosted"].firstMatch
+    guard timeout > 0 ? option.waitForExistence(timeout: timeout) : option.exists, option.isHittable else { return false }
+    option.tap()
+    _ = app.textFields["ServerUrlEntry"].waitForExistence(timeout: 5)
     return true
 }
 

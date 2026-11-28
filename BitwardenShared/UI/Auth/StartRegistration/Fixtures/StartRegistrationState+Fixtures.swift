@@ -9,7 +9,7 @@ extension StartRegistrationState {
         emailText: String = "example@email.com",
         isReceiveMarketingToggleOn: Bool = true,
         nameText: String = "name",
-        region: RegionType = .unitedStates,
+        region: RegionType = .selfHosted,
         serverHost: String? = "vault.example.com",
     ) -> Self {
         var state = StartRegistrationState(
