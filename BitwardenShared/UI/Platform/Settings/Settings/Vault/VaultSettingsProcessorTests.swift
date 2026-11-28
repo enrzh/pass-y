@@ -211,6 +211,18 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
         XCTAssertEqual(errorReporter.errors.count, 1)
     }
 
+    /// Switching off without iCloud shows that the iCloud copy may remain.
+    @MainActor
+    func test_perform_offlineCopyToggled_off_iCloudNotDeleted() async throws {
+        setActiveAccount()
+        offlineCopyService.setEnabledError = OfflineCopyError.iCloudCopyNotDeleted
+        await subject.perform(.offlineCopyToggled(false))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.turnOff)
+
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.offlineCopyICloudNotDeleted)
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
     /// The status follows the service's changes.
     @MainActor
     func test_perform_streamOfflineCopyStatus() async throws {

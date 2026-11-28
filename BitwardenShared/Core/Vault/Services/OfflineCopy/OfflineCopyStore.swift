@@ -41,7 +41,11 @@ protocol OfflineCopyStore: AnyObject {
     func writeCloud(_ data: Data, fileName: String) throws
 
     /// Deletes a copy in both places (coordinated in iCloud, also a not-downloaded placeholder).
-    func remove(fileName: String) throws
+    ///
+    /// - Returns: `false` when the iCloud container could not be reached, so a copy there may remain.
+    ///
+    @discardableResult
+    func remove(fileName: String) throws -> Bool
 }
 
 // MARK: - DefaultOfflineCopyStore
@@ -91,7 +95,8 @@ final class DefaultOfflineCopyStore: OfflineCopyStore {
     /// DEBUG only: `-PassYOfflineCopyDirectory <path>` stores the "iCloud" copy in a plain folder (the Simulator has no
     /// iCloud account). Compiled out of Release.
     private static var debugCloudFolderOverride: URL? {
-        UserDefaults.standard.string(forKey: "PassYOfflineCopyDirectory").map { URL(fileURLWithPath: $0, isDirectory: true) }
+        UserDefaults.standard.string(forKey: "PassYOfflineCopyDirectory")
+            .map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
     #else
     private static var debugCloudFolderOverride: URL? { nil }
@@ -153,14 +158,15 @@ final class DefaultOfflineCopyStore: OfflineCopyStore {
         }
     }
 
-    func remove(fileName: String) throws {
+    @discardableResult
+    func remove(fileName: String) throws -> Bool {
         if let localFolder {
             let url = localFolder.appendingPathComponent(fileName, isDirectory: false)
             if fileManager.fileExists(atPath: url.path) {
                 try fileManager.removeItem(at: url)
             }
         }
-        guard let cloudFolder = cloudFolder() else { return }
+        guard availability() == .available, let cloudFolder = cloudFolder() else { return false }
         let url = cloudFolder.appendingPathComponent(fileName, isDirectory: false)
         let placeholder = cloudFolder.appendingPathComponent(".\(fileName).icloud", isDirectory: false)
         for target in [url, placeholder] where fileManager.fileExists(atPath: target.path) {
@@ -170,6 +176,7 @@ final class DefaultOfflineCopyStore: OfflineCopyStore {
                 }
             }
         }
+        return true
     }
 
     // MARK: Private

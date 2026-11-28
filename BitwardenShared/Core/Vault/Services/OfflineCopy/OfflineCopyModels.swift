@@ -199,4 +199,7 @@ enum OfflineCopyError: Error, Equatable {
 
     /// The account cannot use the offline copy.
     case ineligible(OfflineCopyIneligibility)
+
+    /// The copy on this device was deleted, but iCloud could not be reached, so the copy in iCloud may remain.
+    case iCloudCopyNotDeleted
 }

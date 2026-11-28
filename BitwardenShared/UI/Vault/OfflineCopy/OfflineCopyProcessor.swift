@@ -156,6 +156,11 @@ final class OfflineCopyProcessor: StateProcessor<OfflineCopyState, OfflineCopyAc
             state.selectedCopy = nil
             state.toast = Toast(title: Localizations.offlineCopyDeleted)
             await loadCopies()
+        } catch OfflineCopyError.iCloudCopyNotDeleted {
+            closeCopy()
+            state.selectedCopy = nil
+            coordinator.showAlert(.defaultAlert(message: Localizations.offlineCopyICloudNotDeleted))
+            await loadCopies()
         } catch {
             services.errorReporter.log(error: error)
             await coordinator.showErrorAlert(error: error)

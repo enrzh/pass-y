@@ -329,7 +329,8 @@ date changed (so a changed master password, KDF or key state also rewrites it). 
 copy is written and the status says so; the next update retries. Accounts without a master password and the
 `disablePersonalVaultExport` policy make it unavailable (an existing copy is deleted at the next update). Switching off,
 "Delete copy" in the viewer and a successful account deletion (`DeleteAccountProcessor`) delete both files; logout
-keeps them (`StateService.logoutAccount` does not touch them). Reading lists both places, starts downloads of iCloud
+keeps them (`StateService.logoutAccount` does not touch them). With iCloud unreachable a delete removes the local copy
+and the configuration and throws `OfflineCopyError.iCloudCopyNotDeleted`; the page says the iCloud copy may remain. Reading lists both places, starts downloads of iCloud
 placeholders and uses the newer copy (by date), refreshing the local cache. DEBUG only:
 `-PassYOfflineCopyDirectory <path>` replaces the iCloud container with a folder (Simulator).
 

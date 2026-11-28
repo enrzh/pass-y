@@ -112,6 +112,8 @@ final class VaultSettingsProcessor: StateProcessor<VaultSettingsState, VaultSett
         state.offlineCopyStatus.isEnabled = isOn
         do {
             try await services.offlineCopyService.setEnabled(isOn, userId: userId)
+        } catch OfflineCopyError.iCloudCopyNotDeleted {
+            coordinator.showAlert(.defaultAlert(message: Localizations.offlineCopyICloudNotDeleted))
         } catch {
             services.errorReporter.log(error: error)
             await coordinator.showErrorAlert(error: error)

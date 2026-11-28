@@ -1,15 +1,17 @@
 import XCTest
 
-/// End to end: the iCloud offline copy against the throwaway Vaultwarden (not part of the regular chain). The Simulator
+/// End to end: the iCloud offline copy against the throwaway Vaultwarden. In `Manual/`, so `ui_chain.sh` (Core, Full) does
+/// not run it: it needs a stopped server between the steps. The Simulator
 /// has no iCloud account, so the app runs with the DEBUG argument `-PassYOfflineCopyDirectory <dir>` (a host folder,
 /// `TEST_RUNNER_PASSY_OFFLINE_COPY_DIR`; it survives an uninstall of the app).
 ///
 /// Run in order, each with `-only-testing`:
 /// 1. `test_offlineCopy_1_turnOn`: log in, create an item in the app, Settings > Vault > iCloud offline copy on, wait for
-///    "Last saved to iCloud", log out. The copy file must be in the folder afterwards.
+///    "Last saved to iCloud" (stays signed in). The copy file must be in the folder afterwards.
+/// 1b. `test_offlineCopy_1b_germanSettings`: the switch and its footer in German.
 /// 2. Stop the Vaultwarden.
-/// 3. `test_offlineCopy_2_openOffline`: landing > Open iCloud offline copy, a wrong password fails, the master password
-///    opens the copy, the seeded and the app-created items are listed, a detail page shows a code.
+/// 3. `test_offlineCopy_2_openOffline`: lock (the unlock screen offers the copy), log out, landing > Open iCloud
+///    offline copy, a wrong password fails, the master password opens the copy, the seeded and the app-created items are listed, a detail page shows a code.
 /// 4. `test_offlineCopy_3_german` (any time after 1, also after an uninstall and reinstall): the same pages in German.
 final class OfflineCopyTests: PassYUITestCase {
     /// The folder used instead of the iCloud container.
@@ -60,16 +62,44 @@ final class OfflineCopyTests: PassYUITestCase {
         attach(app, "offline-settings-on-en")
 
         XCTAssertTrue(returnToRoot(app), "back to the vault")
-        logOutIfLoggedIn(app)
-        let open = app.buttons["OpenOfflineCopyButton"]
-        if !open.waitForExistence(timeout: 5), app.buttons["Log in"].exists { app.buttons["Log in"].tap() }
-        XCTAssertTrue(waitFor(open, timeout: 20), "landing offers the copy after logout\n\(app.debugDescription)")
-        attach(app, "offline-landing-en")
+    }
+
+    func test_offlineCopy_1b_germanSettings() throws {
+        let app = launch(["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"])
+        ensureUnlockedVault(app)
+        // `goTo` detects the open avatar menu by English labels: open it and pick the localized entry directly.
+        let avatar = app.buttons["CurrentActiveAccount"]
+        XCTAssertTrue(waitFor(avatar, timeout: 15)); avatar.tap()
+        let entry = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == 'ProfileMenuSettingsButton' OR label == 'Einstellungen'")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 15), "avatar menu\n\(app.debugDescription)"); entry.tap()
+        let vault = app.buttons["VaultSettingsButton"]
+        XCTAssertTrue(waitFor(vault, timeout: 15)); vault.tap()
+        XCTAssertTrue(waitFor(app.switches["ICloudOfflineCopyToggle"], timeout: 15))
+        app.swipeUp()
+        attach(app, "offline-settings-on-de")
+        XCTAssertTrue(returnToRoot(app))
     }
 
     func test_offlineCopy_2_openOffline() throws {
         let app = launch()
         let open = app.buttons["OpenOfflineCopyButton"]
+
+        // Still signed in from step 1 (the server is stopped now): lock, check the unlock screen offers the copy, then
+        // log out (works without the server).
+        if app.buttons["AddItemFloatingActionButton"].waitForExistence(timeout: 10) {
+            goTo(app, "Settings")
+            let row = app.buttons["SettingsAccountRow"]
+            XCTAssertTrue(waitFor(row, timeout: 10)); row.tap()
+            let lock = app.buttons["Lock now"]
+            XCTAssertTrue(lock.waitForExistence(timeout: 5), "account menu offers Lock"); lock.tap()
+        }
+        if app.buttons["UnlockVaultButton"].waitForExistence(timeout: 10) {
+            XCTAssertTrue(waitFor(open, timeout: 10), "unlock screen offers the copy\n\(app.debugDescription)")
+            attach(app, "offline-unlock-en")
+            logOutIfLoggedIn(app)
+        }
+
         if !open.waitForExistence(timeout: 10), app.buttons["Log in"].exists { app.buttons["Log in"].tap() }
         XCTAssertTrue(waitFor(open, timeout: 20), "landing offers the copy\n\(app.debugDescription)")
         open.tap()

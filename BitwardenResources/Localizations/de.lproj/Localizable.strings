@@ -1543,3 +1543,5 @@
 "OfflineCopyUndecryptableX" = "%1$@ Einträge konnten nicht geöffnet werden.";
 /* Offline copy viewer: footer of the item list. Parameter: date and time. */
 "OfflineCopyReadOnlyX" = "Schreibgeschützte Kopie vom %1$@. Änderungen sind hier nicht möglich.";
+/* iCloud offline copy: deleting reached only the local copy (iCloud not available). */
+"OfflineCopyICloudNotDeleted" = "Die Kopie auf diesem Gerät wurde gelöscht. iCloud war nicht erreichbar, daher kann die Kopie in iCloud noch vorhanden sein. Lösche sie später in der Offline-Kopie-Ansicht oder in den iOS-Einstellungen unter deinem Namen > iCloud > Speicher verwalten.";

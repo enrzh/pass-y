@@ -54,10 +54,13 @@ final class FakeOfflineCopyStore: OfflineCopyStore {
         cloud[fileName] = data
     }
 
-    func remove(fileName: String) throws {
+    @discardableResult
+    func remove(fileName: String) throws -> Bool {
         if let removeError { throw removeError }
         local[fileName] = nil
+        guard cloudAvailability == .available else { return false }
         cloud[fileName] = nil
         pendingCloud.remove(fileName)
+        return true
     }
 }

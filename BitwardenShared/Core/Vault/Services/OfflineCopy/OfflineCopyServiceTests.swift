@@ -345,6 +345,19 @@ class OfflineCopyServiceTests: BitwardenTestCase {
         XCTAssertNil(appSettingsStore.offlineCopySettingsByUserId["1"])
     }
 
+    /// Without iCloud, deleting removes the local copy and the configuration but says that the iCloud copy may remain.
+    func test_deleteCopy_iCloudUnavailable_throws() async throws {
+        try await subject.setEnabled(true, userId: "1")
+        store.cloudAvailability = .signedOut
+
+        await assertAsyncThrows(error: OfflineCopyError.iCloudCopyNotDeleted) {
+            try await subject.setEnabled(false, userId: "1")
+        }
+        XCTAssertTrue(store.local.isEmpty)
+        XCTAssertNotNil(store.cloud[fileName], "still in iCloud")
+        XCTAssertNil(appSettingsStore.offlineCopySettingsByUserId["1"])
+    }
+
     /// The file name is per account and does not contain the e-mail address.
     func test_fileName() {
         XCTAssertEqual(DefaultOfflineCopyService.fileName(userId: "1"), "vault-6b86b273ff34fce1.passycopy")

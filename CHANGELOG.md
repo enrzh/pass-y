@@ -18,10 +18,11 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 - Logout keeps the copy; switching off, "Delete copy" in the viewer and deleting the account delete it in iCloud and on
   the device. Not available without a master password or when the organization policy disables the personal export
   (an existing copy is deleted then). Organization items are not included.
-- iCloud signed out or unavailable: the copy stays on the device and the status under the switch says so.
+- iCloud signed out or unavailable: the copy stays on the device and the status under the switch says so; deleting
+  then removes the local copy and says that the copy in iCloud may remain.
 - PRIVACY.md and SUPPORT.md describe the copy (they no longer say that no vault data goes to iCloud). DEBUG only:
   `-PassYOfflineCopyDirectory <path>` for Simulator tests.
-- End to end in the Simulator (`PassYUITests/Full/OfflineCopyTests`, not in the regular chain): sync with a local
+- End to end in the Simulator (`PassYUITests/Manual/OfflineCopyTests`, outside the UI chain): sync with a local
   Vaultwarden, switch on, log out, stop the server, reinstall, open the copy (wrong password fails), items and codes in
   English and German.
 

@@ -98,7 +98,8 @@ extension OfflineCopyItem {
             fields.append((Localizations.number, cipher.card?.number, .secret))
             fields.append((Localizations.brand, cipher.card?.brand, .text))
             let expiration = [cipher.card?.expMonth, cipher.card?.expYear].compactMap { $0?.nilIfEmpty }
-            fields.append((Localizations.expiration, expiration.isEmpty ? nil : expiration.joined(separator: "/"), .text))
+            let expirationText = expiration.isEmpty ? nil : expiration.joined(separator: "/")
+            fields.append((Localizations.expiration, expirationText, .text))
             fields.append((Localizations.securityCode, cipher.card?.code, .secret))
         case .identity:
             let identity = cipher.identity
@@ -125,8 +126,10 @@ extension OfflineCopyItem {
             break
         }
         for field in cipher.fields ?? [] where field.type != .linked {
-            let value = field.type == .boolean ? (field.value == "true" ? Localizations.on : Localizations.off) : field.value
-            fields.append((field.name?.nilIfEmpty ?? Localizations.customFields, value, field.type == .hidden ? .secret : .text))
+            let booleanText = field.value == "true" ? Localizations.on : Localizations.off
+            let value = field.type == .boolean ? booleanText : field.value
+            let title = field.name?.nilIfEmpty ?? Localizations.customFields
+            fields.append((title, value, field.type == .hidden ? .secret : .text))
         }
 
         self.init(

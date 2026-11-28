@@ -28,6 +28,8 @@ protocol OfflineCopyService: AnyObject {
     /// Deletes the copy of an account in both places and switches it off for that account.
     ///
     /// - Parameter userId: The account.
+    /// - Throws: `OfflineCopyError.iCloudCopyNotDeleted` when iCloud could not be reached (the local copy and the
+    ///   configuration are gone, the iCloud copy may remain).
     ///
     func deleteCopy(userId: String) async throws
 
@@ -195,9 +197,12 @@ actor DefaultOfflineCopyService: OfflineCopyService {
 
     func deleteCopy(userId: String) async throws {
         let fileName = Self.fileName(userId: userId)
-        try await onFileQueue { [store] in try store.remove(fileName: fileName) }
+        let cloudRemoved = try await onFileQueue { [store] in try store.remove(fileName: fileName) }
         appSettingsStore.setOfflineCopySettings(nil, userId: userId)
         statusSubject.send(userId)
+        if !cloudRemoved {
+            throw OfflineCopyError.iCloudCopyNotDeleted
+        }
     }
 
     // MARK: Reading

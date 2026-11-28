@@ -173,7 +173,6 @@ struct OfflineCopyView: View {
                 .accessibilityIdentifier("OfflineCopyDeleteButton")
             }
         }
-        .onAppear { isPasswordFocused = true }
     }
 
     /// The items of the open copy.
