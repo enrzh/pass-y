@@ -74,7 +74,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var serverConfig = [String: ServerConfig]()
     var shouldTrustDevice = [String: Bool?]()
     var siriAndShortcutsAccess = [String: Bool]()
-    var syncToAuthenticatorByUserId = [String: Bool]()
     var timeoutAction = [String: Int]()
     var twoFactorTokens = [String: String]()
     var userKeyIdByUserId = [String: String]()
@@ -427,10 +426,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
         self.siriAndShortcutsAccess[userId] = siriAndShortcutsAccess
     }
 
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String) {
-        syncToAuthenticatorByUserId[userId] = syncToAuthenticator
-    }
-
     func setTimeoutAction(key: SessionTimeoutAction, userId: String) {
         timeoutAction[userId] = key.rawValue
     }
@@ -481,10 +476,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func siriAndShortcutsAccess(userId: String) -> Bool {
         siriAndShortcutsAccess[userId] ?? false
-    }
-
-    func syncToAuthenticator(userId: String) -> Bool {
-        syncToAuthenticatorByUserId[userId] ?? false
     }
 
     func timeoutAction(userId: String) -> Int? {

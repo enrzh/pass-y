@@ -1,5 +1,3 @@
-import AuthenticatorBridgeKit
-import AuthenticatorBridgeKitMocks
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenSdk
@@ -21,7 +19,6 @@ extension ServiceContainer {
         asSettingsMediator: ASSettingsMediator = MockASSettingsMediator(),
         authRepository: AuthRepository = MockAuthRepository(),
         authService: AuthService = MockAuthService(),
-        authenticatorSyncService: AuthenticatorSyncService = MockAuthenticatorSyncService(),
         autofillCredentialService: AutofillCredentialService = MockAutofillCredentialService(),
         biometricsRepository: BiometricsRepository = MockBiometricsRepository(),
         biometricsService: BiometricsService = MockBiometricsService(),
@@ -69,7 +66,6 @@ extension ServiceContainer {
         // swiftlint:disable:next line_length
         serverCommunicationConfigClientSingleton: ServerCommunicationConfigClientSingleton = MockServerCommunicationConfigClientSingleton(),
         settingsRepository: SettingsRepository = MockSettingsRepository(),
-        sharedTimeoutService: SharedTimeoutService = MockSharedTimeoutService(),
         stateService: StateService = MockStateService(),
         syncService: SyncService = MockSyncService(),
         systemDevice: SystemDevice = MockSystemDevice(),
@@ -110,7 +106,6 @@ extension ServiceContainer {
             asSettingsMediator: asSettingsMediator,
             authRepository: authRepository,
             authService: authService,
-            authenticatorSyncService: authenticatorSyncService,
             autofillCredentialService: autofillCredentialService,
             biometricsRepository: biometricsRepository,
             biometricsService: biometricsService,
@@ -155,7 +150,6 @@ extension ServiceContainer {
             serverCommunicationConfigAPIService: serverCommunicationConfigAPIService,
             serverCommunicationConfigClientSingleton: serverCommunicationConfigClientSingleton,
             settingsRepository: settingsRepository,
-            sharedTimeoutService: sharedTimeoutService,
             stateService: stateService,
             syncService: syncService,
             systemDevice: systemDevice,

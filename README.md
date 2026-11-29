@@ -39,8 +39,8 @@ is not affiliated with Bitwarden, Inc. Pass-Y is a fork of the [Bitwarden iOS cl
   `+` menu, soft fades instead of blur blocks, no splash screen. Navigation between screens is still UIKit coordinators.
 - **No pull-to-refresh on the vault home, by design.** Apple Passwords has none. Use **Sync now** in the avatar menu; sync also
   runs when the home appears. Send, device and pending-request pages keep pull-to-refresh.
-- Removed from upstream: the Authenticator app, TestHarness, Bitwarden CI workflows, fastlane release automation, the
-  "web vault" links in the app.
+- Removed from upstream: the Authenticator app and the sync of TOTP codes to it (AuthenticatorBridgeKit), TestHarness,
+  Bitwarden CI workflows, fastlane release automation, the "web vault" links in the app.
 - Cryptography is **not** reimplemented: it stays in the Bitwarden SDK (`sdk-swift`).
 
 ## Features

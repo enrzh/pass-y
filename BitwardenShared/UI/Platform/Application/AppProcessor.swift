@@ -531,16 +531,6 @@ extension AppProcessor {
         switch url.absoluteString {
         case BitwardenDeepLinkConstants.accountSecurity:
             return AppRoute.tab(.settings(.accountSecurity))
-        case BitwardenDeepLinkConstants.authenticatorNewItem:
-            guard let item = await services.authenticatorSyncService?.getTemporaryTotpItem(),
-                  let totpKey = item.totpKey else {
-                coordinator?.showAlert(.defaultAlert(title: Localizations.somethingWentWrong,
-                                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
-                return nil
-            }
-
-            let totpKeyModel = TOTPKeyModel(authenticatorKey: totpKey)
-            return AppRoute.tab(.vault(.vaultItemSelection(totpKeyModel)))
         default:
             return nil
         }
