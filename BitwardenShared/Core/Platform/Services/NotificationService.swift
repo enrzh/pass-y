@@ -16,6 +16,13 @@ protocol NotificationService {
     ///
     func didRegister(withToken tokenData: Data) async
 
+    /// Turns push notifications about login requests on or off for the active account. Turning them off first
+    /// removes the device's token from the server.
+    ///
+    /// - Parameter enabled: Whether the notifications are wanted.
+    ///
+    func setLoginRequestPush(_ enabled: Bool) async throws
+
     /// Processes any messages received by the application.
     ///
     /// - Parameters:
@@ -170,6 +177,9 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
             // Don't proceed unless the user is authenticated.
             guard try await stateService.isAuthenticated() else { return }
 
+            // Pass-Y: the token only goes to the server of an account that asked for notifications.
+            guard await stateService.getLoginPushEnabled() else { return }
+
             // Get the app ID.
             let appId = await appIDService.getOrCreateAppID()
 
@@ -182,6 +192,13 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
         } catch {
             errorReporter.log(error: error)
         }
+    }
+
+    func setLoginRequestPush(_ enabled: Bool) async throws {
+        if !enabled {
+            try await notificationAPIService.clearPushNotificationToken(for: appIDService.getOrCreateAppID())
+        }
+        try await stateService.setLoginPushEnabled(enabled)
     }
 
     func messageReceived( // swiftlint:disable:this function_body_length cyclomatic_complexity

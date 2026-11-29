@@ -508,9 +508,9 @@ extension VaultListProcessor {
 
     /// Entry point to handling things around push notifications.
     private func handleNotifications() async {
-        // Pass-Y has no push relay (Vaultwarden push depends on Bitwarden's own cloud service), so it never
-        // asks for notification permission and never registers for remote notifications.
-        guard Constants.isPushRegistrationEnabled else { return }
+        // Pass-Y: only a server wired to Pass-Y's own push relay can reach the app, so notifications are
+        // opt-in (Settings > Account security) and nobody else is asked or registered.
+        guard await services.stateService.getLoginPushEnabled() else { return }
         switch await services.notificationService.notificationAuthorization() {
         case .notDetermined:
             await requestNotificationPermissions()

@@ -15,6 +15,7 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var accountSetupVaultUnlock = [String: AccountSetupProgress]()
     var addSitePromptShown = false
     var allowSyncOnRefreshes = [String: Bool]()
+    var loginPushEnabledByUserId = [String: Bool]()
     var allowUniversalClipboardByUserId = [String: Bool]()
     var appId: String?
     var appLocale: String?
@@ -116,6 +117,14 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func accountSetupVaultUnlock(userId: String) -> AccountSetupProgress? {
         accountSetupVaultUnlock[userId]
+    }
+
+    func loginPushEnabled(userId: String) -> Bool {
+        loginPushEnabledByUserId[userId] ?? false
+    }
+
+    func setLoginPushEnabled(_ enabled: Bool, userId: String) {
+        loginPushEnabledByUserId[userId] = enabled
     }
 
     func allowSyncOnRefresh(userId: String) -> Bool {

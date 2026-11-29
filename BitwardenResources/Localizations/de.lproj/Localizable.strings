@@ -1541,3 +1541,6 @@
 "ServerNotReachable" = "Server nicht erreichbar";
 "OpenedOfflineCopyFromX" = "Deine iCloud-Offline-Kopie vom %1$@ wurde geöffnet. Änderungen werden gesendet, sobald du dich wieder an deinem Server anmeldest.";
 "OfflineCopyStillDownloading" = "Die iCloud-Offline-Kopie wird noch geladen. Versuche es gleich noch einmal.";
+"LoginRequestPush" = "Bei Anmeldeanfragen benachrichtigen";
+"LoginRequestPushFooter" = "Funktioniert nur, wenn dein Server den Push-Relay von Pass-Y nutzt.";
+"LoginRequestPushNotAllowed" = "Erlaube Pass-Y zuerst in den iOS-Einstellungen Mitteilungen.";

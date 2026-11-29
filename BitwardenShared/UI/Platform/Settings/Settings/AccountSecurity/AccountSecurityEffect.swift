@@ -22,6 +22,9 @@ enum AccountSecurityEffect: Equatable {
     /// Stream the state of the badges in the settings tab.
     case streamSettingsBadge
 
+    /// Push notifications about login requests were turned on or off.
+    case toggleLoginPush(Bool)
+
     /// Sync with Authenticator was toggled.
     case toggleSyncWithAuthenticator(Bool)
 
