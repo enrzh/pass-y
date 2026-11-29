@@ -77,8 +77,6 @@ struct ErrorReportBuilderTests {
             3   BitwardenShared    0x00000000 StateProcessor<A, B, C>.perform(_:)
 
             Binary images:
-            AuthenticatorBridgeKit:      0x0000000000000000
-            AuthenticatorBridgeKitMocks: 0x0000000000000000
             BitwardenKit:                0x0000000000000000
             BitwardenKitMocks:           0x0000000000000000
             BitwardenKitTests:           0x0000000000000000
@@ -117,8 +115,6 @@ struct ErrorReportBuilderTests {
             3   BitwardenShared    0x00000000 StateProcessor<A, B, C>.perform(_:)
 
             Binary images:
-            AuthenticatorBridgeKit:      0x0000000000000000
-            AuthenticatorBridgeKitMocks: 0x0000000000000000
             BitwardenKit:                0x0000000000000000
             BitwardenKitMocks:           0x0000000000000000
             BitwardenKitTests:           0x0000000000000000
@@ -156,8 +152,6 @@ struct ErrorReportBuilderTests {
             3   BitwardenShared    0x00000000 StateProcessor<A, B, C>.perform(_:)
 
             Binary images:
-            AuthenticatorBridgeKit:      0x0000000000000000
-            AuthenticatorBridgeKitMocks: 0x0000000000000000
             BitwardenKit:                0x0000000000000000
             BitwardenKitMocks:           0x0000000000000000
             BitwardenKitTests:           0x0000000000000000

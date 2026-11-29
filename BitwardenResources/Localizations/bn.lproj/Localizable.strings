@@ -39,7 +39,6 @@
 "Launch" = "চালু করুন";
 "LaunchBrowser" = "ব্রাউজার চালু করুন";
 "LogIn" = "লগ ইন করুন";
-"LoginCredentials" = "লগইন শংসাপত্র";
 "LogOut" = "লগ আউট";
 "LogoutConfirmation" = "আপনি লগ আউট করতে চান?";
 "RemoveAccount" = "অ্যাকাউন্ট অপসারণ করুন";
@@ -61,7 +60,6 @@
 "Move" = "স্থানান্তর করুন";
 "Saving" = "সংরক্ষণ করা হচ্ছে…";
 "Settings" = "সেটিংস";
-"ShowNextCode" = "পরবর্তী কোড দেখান";
 "ItemDeleted" = "আইটেম মুছে ফেলা হয়েছে";
 "Submit" = "জমা দিন";
 "UseFingerprintToUnlock" = "আনলক করতে আঙ্গুলের ছাপ ব্যবহার করুন";
@@ -94,16 +92,8 @@
 "EditItem" = "বস্তু সম্পাদনা";
 "EnableAutomaticSyncing" = "স্বয়ংক্রিয় সিঙ্ক করার অনুমতি দিন";
 "EnterEmailForHint" = "আপনার প্রধান পাসওয়ার্ডের ইঙ্গিতটি পেতে আপনার অ্যাকাউন্টের ইমেল ঠিকানা প্রবেশ করুন।";
-"ReactivateAppExtension" = "এক্সটেনশনটি আবার সক্রিয় করুন";
-"ExtensionAlmostDone" = "প্রায় হয়ে গেছে!";
-"ExtensionEnable" = "অ্যাপ এক্সটেনশন সক্রিয় করুন";
-"ExtensionInSafari" = "Safari-তে, শেয়ার আইকন ব্যবহার করে Pass-Y খুঁজুন (ইঙ্গিত: মেনুর নীচের সারিতে ডানদিকে স্ক্রোল করুন)।";
-"ExtensionInstantAccess" = "আপনার পাসওয়ার্ডগুলিতে তাত্ক্ষণিক অ্যাক্সেস পান!";
-"ExtensionReady" = "আপনি লগ ইন করার জন্য প্রস্তুত!";
 "ExtensionSetup" = "আপনার লগইনগুলি এখন Safari, Chrome এবং অন্যান্য সমর্থিত অ্যাপগুলি থেকে সহজেই অ্যাক্সেসযোগ্য।";
 "ExtensionSetup2" = "Safari এবং Chrome-এ, শেয়ার আইকন ব্যবহার করে Pass-Y খুঁজুন (ইঙ্গিত: শেয়ার মেনুর নীচের সারিতে ডানদিকে স্ক্রোল করুন)।";
-"ExtensionTapIcon" = "এক্সটেনশন চালু করতে মেনুতে Pass-Y আইকনে আলতো চাপুন।";
-"ExtensionTurnOn" = "Safari এবং অন্যান্য অ্যাপে Pass-Y চালু করতে, মেনুর নীচের সারিতে \"আরো\" আইকনে আলতো চাপুন।";
 "Favorite" = "প্রিয়";
 "Fingerprint" = "আঙুলের ছাপ";
 "GeneratePassword" = "পাসওয়ার্ড তৈরি করুন";
@@ -139,7 +129,6 @@
 "SyncingLogins" = "লগইন সিঙ্ক করা হচ্ছে…";
 "SyncingComplete" = "সিঙ্ক সম্পূর্ণ হয়েছে";
 "TouchID" = "টাচ আইডি";
-"TwoStepLogin" = "দ্বি-পদক্ষেপ লগইন";
 "UnlockWithBiometrics" = "বায়োমেট্রিক্স দিয়ে আনলক করুন";
 "UnlockWithFaceID" = "Face ID দিয়ে আনলক করুন";
 "UnlockWithTouchID" = "Touch ID দিয়ে আনলক করুন";
@@ -156,8 +145,6 @@
 "AutofillEnabled" = "অটোফিল সক্রিয় করা হয়েছে";
 "MatchingItems" = "মেলে এমন আইটেম";
 "Search" = "অনুসন্ধান";
-"LearnAboutNewLogins" = "নতুন লগইন সম্পর্কে জানুন";
-"WeWillWalkYouThroughTheKeyFeaturesToAddANewLogin" = "আমরা আপনাকে একটি নতুন লগইন যোগ করার মূল বৈশিষ্ট্যগুলির মাধ্যমে নিয়ে যাব।";
 "LearnOrg" = "সংগঠন সম্পর্কে জানুন";
 "AuthenticatorAppTitle" = "অথেন্টিকেটর অ্যাপ";
 "EnterVerificationCodeApp" = "আপনার অথেন্টিকেটর অ্যাপ থেকে 6 অঙ্কের যাচাইকরণ কোড লিখুন।";
@@ -264,8 +251,6 @@
 "Collections" = "সংগ্রহ";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Shared folders";
-/* Empty state message shown when a collection has no items. */
-"NoItemsCollection" = "এই সংগ্রহে কোনও আইটেম নেই";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "There are no items in this shared folder";
 "NoItemsFolder" = "এই ফোল্ডারে কোনও আইটেম নেই";
@@ -295,12 +280,6 @@
 "AutofillActivated" = "অটোফিল সক্রিয় করা হয়েছে!";
 "AutofillSetup" = "আপনার লগইনগুলি এখন অ্যাপ এবং ওয়েবসাইটে লগ ইন করার সময় আপনার কীবোর্ড থেকে সহজেই অ্যাক্সেসযোগ্য।";
 "AutofillSetup2" = "আপনি যদি অন্য কোনো অটোফিল অ্যাপ ব্যবহার করার পরিকল্পনা না করেন, তাহলে সেগুলি সেটিংসের অধীনে নিষ্ক্রিয় করার পরামর্শ দেওয়া হচ্ছে।";
-"AutofillTurnOn" = "আপনার ডিভাইসে পাসওয়ার্ড অটোফিল সেট আপ করতে, এই নির্দেশাবলী অনুসরণ করুন:";
-"AutofillTurnOn1" = "1. iOS \"সেটিংস\" অ্যাপে যান";
-"AutofillTurnOn2" = "2. \"পাসওয়ার্ড\" এ আলতো চাপুন";
-"AutofillTurnOn3" = "3. \"অটোফিল পাসওয়ার্ড\" এ আলতো চাপুন";
-"AutofillTurnOn4" = "4. অটোফিল চালু করুন";
-"AutofillTurnOn5" = "5. \"Pass-Y\" নির্বাচন করুন";
 "PasswordAutofill" = "পাসওয়ার্ড অটোফিল";
 "BitwardenAutofillAlert2" = "আপনার ভল্টে নতুন লগইন যোগ করার সবচেয়ে সহজ উপায় হল Pass-Y পাসওয়ার্ড অটোফিল এক্সটেনশন ব্যবহার করা। \"সেটিংস\" স্ক্রিনে নেভিগেট করে Pass-Y পাসওয়ার্ড অটোফিল এক্সটেনশন ব্যবহার সম্পর্কে আরও জানুন।";
 "InvalidEmail" = "অবৈধ ইমেল ঠিকানা।";
@@ -324,13 +303,9 @@
 "NoItemsToList" = "তালিকার জন্য কোনও বস্তু নেই।";
 "MoveDown" = "নিচে নামান";
 "MoveUp" = "উপরে উঠান";
-/* Empty state message on the Collections screen shown when a user has no collections. */
-"NoCollectionsToList" = "তালিকার জন্য কোনও সংগ্রহ নেই।";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "There are no shared folders to list.";
 "MovedItemToOrg" = "%1$@ কে %2$@-এ সরানো হয়েছে।";
-/* Alert message shown when saving an item with no collection selected. */
-"SelectOneCollection" = "আপনাকে কমপক্ষে একটি সংগ্রহ নির্বাচন করতে হবে।";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "You must select at least one shared folder.";
 "Share" = "শেয়ার করুন";
@@ -339,12 +314,8 @@
 "MoveToOrganization" = "সংগঠনে সরান";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
-/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
-"NoOrgsToList" = "তালিকাভুক্ত করার মতো কোনও সংগঠন নেই।";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
-"MoveToOrgDesc" = "আপনি এই আইটেমটি যে সংগঠনে সরাতে চান তা নির্বাচন করুন। একটি সংগঠনে সরানো আইটেমটির মালিকানা সেই সংগঠনে স্থানান্তর করে। একবার সরানোর পরে আপনি আর এই আইটেমটির প্রত্যক্ষ মালিক থাকবেন না।";
 "NumberOfWords" = "শব্দসংখ্যা";
 "Passphrase" = "গুপ্ত-বাক্যাংশ";
 "WordSeparator" = "শব্দ বিভাজক";
@@ -416,7 +387,6 @@
 "MasterPasswordPolicyValidationTitle" = "অবৈধ পাসওয়ার্ড";
 "MasterPasswordPolicyValidationMessage" = "পাসওয়ার্ড সংগঠনের প্রয়োজনীয়তা পূরণ করে না। দয়া করে নীতি তথ্য পরীক্ষা করে আবার চেষ্টা করুন।";
 "Loading" = "লোড হচ্ছে";
-"LoadingSubscription" = "সাবস্ক্রিপশন লোড করা হচ্ছে…";
 "AcceptPoliciesError" = "পরিষেবার শর্তাদি এবং গোপনীয়তা নীতি স্বীকার করা হয়নি।";
 "PrivacyPolicy" = "গোপনীয়তা নীতি";
 "PersonalOwnershipPolicyInEffect" = "একটি প্রতিষ্ঠানের নীতি আপনার মালিকানা বিকল্পগুলিকে প্রভাবিত করছে।";
@@ -448,7 +418,6 @@
 "AboutSend" = "সেন্ড সম্পর্কে";
 "HideEmail" = "প্রাপকদের কাছ থেকে আমার ইমেল ঠিকানা লুকান";
 "SendOptionsPolicyInEffect" = "এক বা একাধিক সংগঠন নীতি আপনার সেন্ড বিকল্পগুলিকে প্রভাবিত করছে।";
-"SendFilePremiumRequired" = "বিনামূল্যের অ্যাকাউন্টগুলি শুধুমাত্র পাঠ্য শেয়ার করার মধ্যে সীমাবদ্ধ। সেন্ডের সাথে ফাইল ব্যবহার করার জন্য একটি প্রিমিয়াম সদস্যতা প্রয়োজন।";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
 "DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
@@ -492,7 +461,6 @@
 "Verifying" = "যাচাই করা হচ্ছে";
 "ResendCode" = "কোড পুনরায় পাঠান";
 "EnterTheVerificationCodeThatWasSentToYourEmail" = "আপনার ইমেলে পাঠানো যাচাইকরণ কোডটি লিখুন";
-"SubmitCrashLogs" = "ক্র্যাশ লগ জমা দিন";
 "UppercaseAtoZ" = "বড় হাতের অক্ষর (A-Z)";
 "LowercaseAtoZ" = "ছোট হাতের অক্ষর (A থেকে Z)";
 "NumbersZeroToNine" = "সংখ্যা (0-9)";
@@ -507,9 +475,6 @@
 "All" = "সব";
 "Totp" = "TOTP";
 "VerificationCodes" = "যাচাইকরণ কোড";
-"PremiumSubscriptionRequired" = "প্রিমিয়াম সদস্যতা প্রয়োজন";
-"APremiumPlanGivesYouMoreToolsDescriptionLong" = "একটি প্রিমিয়াম প্ল্যান আপনাকে সুরক্ষিত এবং নিয়ন্ত্রণে থাকার জন্য আরও সরঞ্জাম দেয়।";
-"UnlockAdvancedSecurityFeatures" = "উন্নত নিরাপত্তা বৈশিষ্ট্য আনলক করুন";
 "CannotAddAuthenticatorKey" = "অথেন্টিকেটর কী যোগ করতে পারবেন না?";
 "ScanQRCode" = "QR কোড স্ক্যান করুন";
 "CannotScanQRCode" = "QR কোড স্ক্যান করতে পারবেন না?";
@@ -527,7 +492,6 @@
 "ConfirmLogIn" = "লগইন নিশ্চিত করুন";
 "DenyLogIn" = "লগইন অস্বীকার করুন";
 "LogInDenied" = "লগইন অস্বীকার করা হয়েছে";
-"ApproveLoginRequests" = "লগইন অনুরোধ অনুমোদন করুন";
 "ConfirmLogInAttemptForX" = "%1$@ এর জন্য লগইন প্রচেষ্টা নিশ্চিত করুন";
 "UsernameType" = "ব্যবহারকারীর নামের ধরন";
 "PlusAddressedEmail" = "প্লাস ঠিকানা ইমেল";
@@ -555,7 +519,6 @@
 "ConnectToWatch" = "ওয়াচের সাথে সংযোগ করুন";
 "LoginRequestHasAlreadyExpired" = "লগইন অনুরোধ ইতিমধ্যেই মেয়াদ শেষ হয়ে গেছে।";
 "LoginAttemptFromXDoYouWantToSwitchToThisAccount" = "থেকে লগইন প্রচেষ্টা:\n%1$@\nআপনি কি এই অ্যাকাউন্টে স্যুইচ করতে চান?";
-"NewAroundHere" = "এখানে নতুন?";
 "GetMasterPasswordwordHint" = "মাস্টার পাসওয়ার্ড ইঙ্গিত পান";
 "NotYou" = "আপনি নন?";
 "LogInWithMasterPassword" = "মাস্টার পাসওয়ার্ড দিয়ে লগ ইন করুন";
@@ -627,7 +590,6 @@
 "Vault" = "ভল্ট";
 "Appearance" = "আবির্ভাব";
 "AccountSecurity" = "অ্যাকাউন্ট নিরাপত্তা";
-"BitwardenHelpCenter" = "Pass-Y সহায়তা কেন্দ্র";
 "SyncNow" = "এখন সিঙ্ক করুন";
 "UnlockOptions" = "আনলক বিকল্প";
 "SessionTimeout" = "সেশন টাইমআউট";
@@ -635,10 +597,8 @@
 "AccountFingerprintPhrase" = "অ্যাকাউন্ট ফিঙ্গারপ্রিন্ট বাক্যাংশ";
 "AdditionalOptions" = "অতিরিক্ত বিকল্প";
 "ContinueToWebApp" = "ওয়েব অ্যাপে চালিয়ে যাবেন?";
-"ContinueToPrivacyPolicy" = "গোপনীয়তা নীতিতে চালিয়ে যাবেন?";
 "ContinueToAppStore" = "অ্যাপ স্টোরে চালিয়ে যাবেন?";
 "ContinueWithoutSyncing" = "সিঙ্ক না করে চালিয়ে যান";
-"YouCanImportDataToYourVaultOnX" = "আপনি %1$@-এ আপনার ভল্টে ডেটা আমদানি করতে পারেন।";
 "RateAppDescriptionLong" = "অন্যদের Pass-Y তাদের জন্য উপযুক্ত কিনা তা খুঁজে পেতে সাহায্য করুন। অ্যাপ স্টোরে যান এবং এখনই একটি রেটিং দিন।";
 "CreatedX" = "তৈরি করা হয়েছে %1$@";
 "YourOrganizationPermissionsWereUpdatedRequeringYouToSetAMasterPassword" = "আপনার সংগঠনের অনুমতিগুলি আপডেট করা হয়েছে, যার জন্য আপনাকে একটি মাস্টার পাসওয়ার্ড সেট করতে হবে।";
@@ -673,8 +633,6 @@
 "ByContinuingYouAgreeToTheTermsOfServiceAndPrivacyPolicy" = "চালিয়ে যাওয়ার মাধ্যমে, আপনি **[পরিষেবার শর্তাবলী](%1$@)** এবং **[গোপনীয়তা নীতি](%2$@)**-তে সম্মত হন";
 "GetAdviceAnnouncementsAndResearchOpportunitiesFromBitwardenInYourInboxUnsubscribeAtAnyTime." = "আপনার ইনবক্সে Pass-Y থেকে পরামর্শ, ঘোষণা এবং গবেষণার সুযোগ পান। যেকোনো সময় **[আনসাবস্ক্রাইব](%1$@)** করুন।";
 "UserVerificationForPasskey" = "পাসকীর জন্য ব্যবহারকারী যাচাইকরণ";
-"ExploreTheGenerator" = "জেনারেটর অন্বেষণ করুন";
-"LearnMoreAboutGeneratingSecureLoginCredentialsWithAGuidedTour" = "একটি গাইডেড ট্যুরের মাধ্যমে সুরক্ষিত লগইন শংসাপত্র তৈরি সম্পর্কে আরও জানুন।";
 "ExportVaultFilePwProtectInfo" = "এই ফাইল রপ্তানি পাসওয়ার্ড-সুরক্ষিত থাকবে এবং ডিক্রিপ্ট করতে ফাইল পাসওয়ার্ডের প্রয়োজন হবে।";
 "IntroCarouselPage1Title" = "নিরাপত্তা, অগ্রাধিকারপ্রাপ্ত";
 "IntroCarouselPage1Message" = "লগইন, কার্ড এবং পরিচয় আপনার সুরক্ষিত ভল্টে সংরক্ষণ করুন। Pass-Y আপনার কাছে গুরুত্বপূর্ণ বিষয়গুলি সুরক্ষিত করতে জিরো-নলেজ, এন্ড-টু-এন্ড এনক্রিপশন ব্যবহার করে।";
@@ -702,7 +660,6 @@
 "MakeItYoursDescriptionLong" = "এটিকে আরও শক্তিশালী করতে **একটি সংখ্যা বা প্রতীক যোগ করুন**। এখন আপনার কাছে একটি অনন্য, সুরক্ষিত এবং স্মরণীয় পাসফ্রেজ রয়েছে!";
 "NeedSomeInspiration?" = "কিছু অনুপ্রেরণা প্রয়োজন?";
 "CheckOutThePassphraseGenerator" = "পাসফ্রেজ জেনারেটর দেখুন";
-"WhatMakesAPasswordStrong" = "কী একটি পাসওয়ার্ডকে শক্তিশালী করে?";
 "PreventAccountLockout" = "অ্যাকাউন্ট লকআউট প্রতিরোধ করুন";
 "NeverLoseAccessToYourVault" = "আপনার ভল্টে অ্যাক্সেস কখনই হারাবেন না";
 "TheBestWayToMakeSureYouCanAlwaysAccessYourAccountIsToSetUpSafeguardsFromTheStart" = "আপনি সর্বদা আপনার অ্যাকাউন্ট অ্যাক্সেস করতে পারেন তা নিশ্চিত করার সর্বোত্তম উপায় হল শুরু থেকেই সুরক্ষা ব্যবস্থা সেট আপ করা।";
@@ -735,8 +692,6 @@
 "FromYourDeviceSettingsToggleOnAutoFillPasswordsAndPasskeys" = "আপনার ডিভাইস সেটিংস থেকে, **অটোফিল পাসওয়ার্ড এবং পাসকী চালু করুন।**";
 "ToggleOffICloudToMakeBitwardenYourDefaultAutoFillSource" = "Pass-Y কে আপনার ডিফল্ট অটোফিল উৎস করতে **iCloud Keychain বন্ধ করুন**।";
 "ToggleOnBitwardenToUseYourSavedPasswordsToLogIntoYourAccounts" = "আপনার সংরক্ষিত পাসওয়ার্ড ব্যবহার করে আপনার অ্যাকাউন্টগুলিতে লগ ইন করতে **Pass-Y চালু করুন**।";
-"TurnOnAutoFill" = "অটোফিল চালু করুন";
-"UseAutoFillToLogIntoYourAccountsWithASingleTap" = "একটি একক আলতো চাপে আপনার অ্যাকাউন্টগুলিতে লগ ইন করতে অটোফিল ব্যবহার করুন।";
 "NeedHelpCheckOutAutofillHelp" = "সাহায্য প্রয়োজন? **[অটোফিল সাহায্য](%1$@)** দেখুন";
 "TurnOnLater" = "পরে চালু করুন";
 "TurnOnAutoFillLaterQuestion" = "পরে অটোফিল চালু করবেন?";
@@ -797,10 +752,8 @@
 "FillOutTheFormAndImportYourSavedPasswordFile" = "ফর্মটি পূরণ করুন এবং **আপনার সংরক্ষিত পাসওয়ার্ড ফাইল আমদানি করুন।**";
 "ForYourSecurityBeSureToDeleteYourSavedPasswordFile" = "আপনার নিরাপত্তার জন্য, **আপনার সংরক্ষিত পাসওয়ার্ড ফাইল মুছে ফেলতে** ভুলবেন না।";
 "ImportSuccessful" = "আমদানি সফল হয়েছে!";
-"DownloadTheBrowserExtension" = "ব্রাউজার এক্সটেনশন ডাউনলোড করুন";
 "AutofillPasswords" = "পাসওয়ার্ড অটোফিল করুন";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "যেকোনো জায়গায় একটি একক আলতো চাপে লগইন করতে আপনার সমস্ত ডিভাইসে অটোফিল সেট আপ করুন।";
-"GoBack" = "পিছনে যান";
 "GotIt" = "বুঝতে পেরেছি";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "masterPasswordUnlock সাফ করুন";
@@ -808,15 +761,12 @@
 "GenerateCrash" = "ক্র্যাশ তৈরি করুন";
 "GenerateErrorReport" = "ত্রুটি প্রতিবেদন তৈরি করুন";
 "GenerateSdkErrorReport" = "SDK ত্রুটি প্রতিবেদন তৈরি করুন";
-"AllowAuthenticatorSyncing" = "অথেন্টিকেটর সিঙ্ক করার অনুমতি দিন";
-"AuthenticatorSync" = "অথেন্টিকেটর সিঙ্ক";
 "NoAccountFoundPleaseLogInAgainIfYouContinueToSeeThisError" = "কোন অ্যাকাউন্ট পাওয়া যায়নি। আপনি যদি এই ত্রুটিটি দেখতে পান তবে অনুগ্রহ করে আবার লগ ইন করুন।";
 "ImportError" = "আমদানি ত্রুটি";
 "NoLoginsWereImported" = "কোন লগইন আমদানি করা হয়নি";
 "LoginsImported" = "লগইন আমদানি করা হয়েছে";
 "RememberToDeleteYourImportedPasswordFileFromYourComputer" = "আপনার কম্পিউটার থেকে আপনার আমদানি করা পাসওয়ার্ড ফাইল মুছে ফেলতে মনে রাখবেন।";
 "SomethingWentWrong" = "কিছু ভুল হয়েছে";
-"UnableToMoveTheSelectedItemPleaseTryAgain" = "নির্বাচিত আইটেমটি সরাতে অক্ষম। দয়া করে আবার চেষ্টা করুন।";
 "Done" = "সম্পন্ন";
 "Next" = "পরবর্তী";
 "NextCode" = "পরবর্তী কোড";
@@ -853,7 +803,6 @@
 "ThisIsTakingLongerThanExpected" = "এটি প্রত্যাশার চেয়ে বেশি সময় নিচ্ছে";
 "ItemsToExport" = "রপ্তানির জন্য আইটেম";
 "TextToShare" = "শেয়ার করার জন্য পাঠ্য";
-"SendDetails" = "সেন্ড বিবরণ";
 "SendNameRequired" = "সেন্ডের নাম (প্রয়োজনীয়)";
 "CheckPasswordForDataBreaches" = "ডেটা লঙ্ঘনের জন্য পাসওয়ার্ড পরীক্ষা করুন";
 "PrivateNote" = "ব্যক্তিগত নোট";
@@ -861,18 +810,12 @@
 "APasskeyAlreadyExistsForThisApplication" = "এই অ্যাপ্লিকেশনের জন্য ইতিমধ্যে একটি পাসকী বিদ্যমান।";
 "APasskeyAlreadyExistsForThisApplicationButAnErrorOccurredWhileLoadingIt" = "এই অ্যাপ্লিকেশনের জন্য ইতিমধ্যে একটি পাসকী বিদ্যমান তবে এটি লোড করার সময় একটি ত্রুটি ঘটেছে।";
 "ItemNameRequired" = "আইটেমের নাম (প্রয়োজনীয়)";
-"AutofillOptions" = "অটোফিল বিকল্প";
 "WebsiteURI" = "ওয়েবসাইট (URI)";
 "AddWebsite" = "ওয়েবসাইট যোগ করুন";
 "CannotDeleteAccount" = "অ্যাকাউন্ট মুছে ফেলা যাবে না";
 "CannotDeleteAccountDescriptionLong" = "এই কাজটি সম্পূর্ণ করা যাবে না কারণ আপনার অ্যাকাউন্ট একটি সংগঠনের মালিকানাধীন। অতিরিক্ত বিবরণের জন্য আপনার সংগঠনের প্রশাসকের সাথে যোগাযোগ করুন।";
 "AddItem" = "বস্তু জুড়ুন";
 "SetUpAuthenticatorKey" = "অথেন্টিকেটর কী সেট আপ করুন";
-"ItemDetails" = "আইটেম বিবরণ";
-"CardDetails" = "কার্ড বিবরণ";
-"PersonalDetails" = "ব্যক্তিগত বিবরণ";
-"ContactInfo" = "যোগাযোগের তথ্য";
-"Identification" = "শনাক্তকরণ";
 "Owner" = "মালিক";
 "VerifyYourIdentity" = "আপনার পরিচয় যাচাই করুন";
 "ThisOperationIsNotAllowedOnThisAccount" = "This operation is not allowed on this account";
@@ -891,13 +834,9 @@
 "ShowMore" = "আরও দেখান";
 "ShowLess" = "কম দেখান";
 "ItemNameX" = "আইটেমের নাম, %1$@";
-"OwnerX" = "মালিক, %1$@";
 "VaultX" = "Vault, %1$@";
-/* VoiceOver accessibility label for a collection the item belongs to. */
-"CollectionX" = "সংগ্রহ, %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Shared folder, %1$@";
-"FolderX" = "ফোল্ডার, %1$@";
 "MyFolderX" = "My folder, %1$@";
 "ItemXOfY" = "আইটেম %1$@ এর %2$@";
 "ViewRecordedLogs" = "রেকর্ড করা লগ দেখুন";
@@ -949,71 +888,21 @@
 "DecryptionError" = "ডিক্রিপশন ত্রুটি";
 "CopyErrorReport" = "ত্রুটি প্রতিবেদন কপি করুন";
 "ErrorCannotDecrypt" = "[ত্রুটি: ডিক্রিপ্ট করা যায় না]";
-"AccountsSyncedFromBitwardenApp" = "Pass-Y অ্যাপ থেকে সিঙ্ক করা অ্যাকাউন্টগুলি";
-"AddANewCodeToSecure" = "আপনার অ্যাকাউন্টগুলি সুরক্ষিত করতে একটি নতুন কোড যোগ করুন।";
-"AddCode" = "কোড যোগ করুন";
 "Advanced" = "উন্নত";
 "Algorithm" = "অ্যালগরিদম";
-"AllowAuthenticatorAppSyncingInSettingsToViewAllYourVerificationCodesHere" = "আপনার সমস্ত যাচাইকরণ কোড এখানে দেখতে সেটিংসে অথেন্টিকেটর অ্যাপ সিঙ্ক করার অনুমতি দিন।";
-"Backup" = "ব্যাকআপ";
-"BitwardenAuthenticator" = "Pass-Y অথেন্টিকেটর";
-"BitwardenAuthenticatorDataIsBackedUpAndCanBeRestored" = "Pass-Y অথেন্টিকেটর ডেটা ব্যাকআপ করা হয় এবং আপনার নিয়মিত সময়সূচী করা ডিভাইস ব্যাকআপগুলির সাথে পুনরুদ্ধার করা যেতে পারে।";
-"CopyToBitwardenVault" = "Pass-Y ভল্টে কপি করুন";
-"CreateVerificationCode" = "যাচাইকরণ কোড তৈরি করুন";
 "Data" = "ডেটা";
-"DefaultSaveOption" = "ডিফল্ট সংরক্ষণ বিকল্প";
-"DownloadTheBitwardenApp" = "Pass-Y অ্যাপ ডাউনলোড করুন";
-"EnsureItsValidJsonAndTryAgain" = "এটি বৈধ JSON তা নিশ্চিত করে আবার চেষ্টা করুন।";
-"FileCouldNotBeProcessed" = "ফাইল প্রক্রিয়া করা যায়নি";
-"GetVerificationCodesForAllYourAccounts" = "2-পদক্ষেপ যাচাইকরণ ব্যবহার করে আপনার সমস্ত অ্যাকাউন্টের জন্য যাচাইকরণ কোড পান।";
 "Help" = "সাহায্য";
 "Import" = "আমদানি";
-"ImportingFromTwoFasPasswordProtectedNotSupported" = "2FAS পাসওয়ার্ড-সুরক্ষিত ফাইল থেকে আমদানি সমর্থিত নয়। একটি পাসওয়ার্ড-সুরক্ষিত নয় এমন একটি রপ্তানি ফাইলের সাথে আবার চেষ্টা করুন।";
-"ItemInformation" = "আইটেম তথ্য";
-"ItemsExported" = "যাচাইকরণ কোড রপ্তানি করা হয়েছে";
-"ItemsImported" = "যাচাইকরণ কোড আমদানি করা হয়েছে";
 "Key" = "কী";
-"KeyReadError" = "কী পড়া যায় না।";
-"LaunchTutorial" = "টিউটোরিয়াল চালু করুন";
 "LearnMoreLink" = "[আরও জানুন](%1$@)";
 "LocalCodes" = "স্থানীয় কোড";
-"NeedHelpVisitOurHelpCenterForGuidance" = "সাহায্য প্রয়োজন? নির্দেশনার জন্য আমাদের সহায়তা কেন্দ্র দেখুন।";
-"NoAskMe" = "না, আমাকে জিজ্ঞাসা করুন";
-"NoCodes" = "আপনার কাছে প্রদর্শনের জন্য কোনো কোড নেই";
 "None" = "কোনটি নয়";
 "NumberOfDigits" = "অঙ্কের সংখ্যা";
-"OtpType" = "OTP ধরন";
-"RefreshPeriod" = "রিফ্রেশ সময়কাল";
-"RequiredInformationIsMissing" = "%1$@-এ প্রয়োজনীয় তথ্য অনুপস্থিত। অনুগ্রহ করে ফিল্ডটি পর্যালোচনা করে আবার চেষ্টা করুন।";
-"RequiredInformationMissing" = "প্রয়োজনীয় তথ্য অনুপস্থিত";
-"SaveHere" = "এখানে সংরক্ষণ করুন";
-"SaveThisAuthenticatorKeyHereOrAddItToALoginInYourBitwardenApp" = "এই অথেন্টিকেটর কীটি এখানে সংরক্ষণ করুন, অথবা এটি আপনার Pass-Y অ্যাপে একটি লগইনে যোগ করুন।";
-"SaveToBitwarden" = "Pass-Y-এ সংরক্ষণ করুন";
 "ScanCard" = "কার্ড স্ক্যান করুন";
 "PositionYourCardInTheFrameToScanIt" = "এটি স্ক্যান করতে ফ্রেমে আপনার কার্ডটি অবস্থান করুন";
 "EnableCameraPermissionInSettingsToScanYourCard" = "আপনার কার্ড স্ক্যান করতে সেটিংসে ক্যামেরা অ্যাক্সেস সক্ষম করুন।";
-"ScanComplete" = "স্ক্যান সম্পূর্ণ হয়েছে";
-"ScanTheQRCodeInYourSettings" = "যেকোনো অ্যাকাউন্টের জন্য আপনার 2-পদক্ষেপ যাচাইকরণ সেটিংসে QR কোডটি স্ক্যান করুন।";
-"SecureYourAssetsWithBitwardenAuthenticator" = "Pass-Y অথেন্টিকেটর দিয়ে আপনার অ্যাকাউন্টগুলি সুরক্ষিত করুন";
-"SetSaveLocallyAsYourDefaultSaveOption" = "আপনার ডিফল্ট সংরক্ষণ বিকল্প হিসাবে \"স্থানীয়ভাবে সংরক্ষণ করুন\" সেট করবেন?";
-"SetSaveToBitwardenAsYourDefaultSaveOption" = "আপনার ডিফল্ট সংরক্ষণ বিকল্প হিসাবে \"Pass-Y-এ সংরক্ষণ করুন\" সেট করবেন?";
-"SignInUsingUniqueCodes" = "অনন্য কোড ব্যবহার করে সাইন ইন করুন";
-"Skip" = "এড়িয়ে যান";
-"Steam" = "Steam";
-"StoreAllOfYourLoginsAndSyncVerificationCodesDirectlyWithTheAuthenticatorApp" = "আপনার সমস্ত লগইন সংরক্ষণ করুন এবং অথেন্টিকেটর অ্যাপের সাথে সরাসরি যাচাইকরণ কোড সিঙ্ক করুন।";
 "SyncWithBrowserDescriptionLong" = "%1$@-এর সাথে সংযোগ করতে, আপনার ডিফল্ট ব্রাউজারটিকে Pass-Y মোবাইল অ্যাপের সাথে সিঙ্ক করুন। আপনার ব্রাউজার খোলার সময়, প্রম্পট করা হলে সাইন-ইন সম্পূর্ণ করুন। সিঙ্ক সম্পূর্ণ হলে, আপনাকে এই অ্যাপে ফিরিয়ে আনা হবে।";
-"SyncWithBitwardenApp" = "Pass-Y অ্যাপের সাথে সিঙ্ক করুন";
 "SyncWithBrowser" = "ব্রাউজারের সাথে সিঙ্ক করুন";
-"SyncWithTheBitwardenApp" = "Pass-Y অ্যাপের সাথে সিঙ্ক করুন";
-"TakeMeToTheAppSettings" = "আমাকে অ্যাপ সেটিংসে নিয়ে যান";
-"TheDataFormatProvidedDoesntMatchWhatsExpected" = "প্রদত্ত ডেটা ফরম্যাট প্রত্যাশিত ফরম্যাটের সাথে মেলে না। অনুগ্রহ করে আপনার ফাইলটি পরীক্ষা করুন এবং সঠিক ডেটা টাইপ ব্যবহার করা হয়েছে তা নিশ্চিত করুন।";
-"UnableToSyncCodesFromTheBitwardenApp" = "Pass-Y অ্যাপ থেকে কোড সিঙ্ক করতে অক্ষম। নিশ্চিত করুন উভয় অ্যাপ আপ-টু-ডেট আছে। আপনি এখনও Pass-Y অ্যাপে আপনার বিদ্যমান কোডগুলি অ্যাক্সেস করতে পারেন।";
-"UnexpectedDataFormat" = "অপ্রত্যাশিত ডেটা ফরম্যাট";
-"UseYourDeviceCameraToScanCodes" = "কোড স্ক্যান করতে আপনার ডিভাইসের ক্যামেরা ব্যবহার করুন";
-"VerificationCodeAdded" = "যাচাইকরণ কোড যোগ করা হয়েছে";
-"WhenUsingTwoStepVerification" = "2-পদক্ষেপ যাচাইকরণ ব্যবহার করার সময়, আপনি আপনার ব্যবহারকারীর নাম এবং পাসওয়ার্ড এবং এই অ্যাপে তৈরি একটি কোড লিখবেন।";
-"YesSetDefault" = "হ্যাঁ, ডিফল্ট সেট করুন";
-"YouCanUpdateYourDefaultAnytimeInSettings" = "আপনি সেটিংসে যে কোনো সময় আপনার ডিফল্ট আপডেট করতে পারেন।";
 "SelectAccount" = "অ্যাকাউন্ট নির্বাচন করুন";
 /* The header for the account switcher sheet. This is always plural (maximally so) if applicable regardless of the number of accounts being displayed. */
 "Accounts" = "অ্যাকাউন্টগুলি";
@@ -1033,7 +922,6 @@
 "Updating" = "আপডেট করা হচ্ছে…";
 "EncryptionSettingsUpdated" = "এনক্রিপশন সেটিংস আপডেট করা হয়েছে";
 "IntroducingArchive" = "আর্কাইভের সাথে পরিচিতি";
-"KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "আপনার এখন প্রয়োজন নেই এমন আইটেমগুলি নিরাপদ কিন্তু দৃষ্টির বাইরে রাখুন।";
 "GoToArchive" = "আর্কাইভে যান";
 "ItemTransfer" = "আইটেম স্থানান্তর";
 "TransferItemsToX" = "আইটেম %1$@-এ স্থানান্তর করুন";
@@ -1064,13 +952,8 @@
 "ArchiveEmptyDescriptionLong" = "আপনার আর্কাইভ এমন আইটেম দিয়ে পূরণ করুন যা আপনি অনুসন্ধান ফলাফল এবং অটোফিল পরামর্শে দেখতে চান না তবে কোনওদিন প্রয়োজন হতে পারে।";
 "ArchiveItem" = "আইটেম আর্কাইভ করুন";
 "OnceArchivedThisItemWillBeExcludedDescriptionLong" = "একবার আর্কাইভ করা হলে, এই আইটেমটি অনুসন্ধান ফলাফল এবং অটোফিল পরামর্শ থেকে বাদ দেওয়া হবে।";
-"ArchivingItemsIsAPremiumFeatureDescriptionLong" = "আইটেম আর্কাইভ করা একটি প্রিমিয়াম বৈশিষ্ট্য। আপনার বর্তমান প্ল্যানে এই বৈশিষ্ট্যটিতে অ্যাক্সেস অন্তর্ভুক্ত নয়।";
-"AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "সংযুক্তি যোগ করা একটি প্রিমিয়াম বৈশিষ্ট্য। আপনার বর্তমান প্ল্যানে এই বৈশিষ্ট্যটিতে অ্যাক্সেস অন্তর্ভুক্ত নয়।";
 "UpgradeToPremium" = "প্রিমিয়ামে আপগ্রেড করুন";
 "ThisItemIsArchived" = "এই আইটেমটি আর্কাইভ করা হয়েছে।";
-"YourPremiumSubscriptionEnded" = "আপনার প্রিমিয়াম সাবস্ক্রিপশন শেষ হয়েছে";
-"YourPremiumSubscriptionEndedArchiveDescriptionLong" = "আপনার আর্কাইভে অ্যাক্সেস পুনরুদ্ধার করতে, আপনার প্রিমিয়াম সাবস্ক্রিপশন পুনরায় শুরু করুন। পুনরায় শুরু করার আগে আপনি যদি একটি আর্কাইভ করা আইটেমের বিবরণ সম্পাদনা করেন, তবে এটি আপনার ভল্টে ফিরিয়ে দেওয়া হবে।";
-"RestartPremium" = "প্রিমিয়াম পুনরায় শুরু করুন";
 "ThisItemIsArchivedSavingChangesWillRestoreItToYourVault" = "এই আইটেমটি আর্কাইভ করা হয়েছে। পরিবর্তনগুলি সংরক্ষণ করলে এটি আপনার ভল্টে পুনরুদ্ধার করবে।";
 "SettingUpAutofill" = "অটোফিল সেট আপ করা হচ্ছে…";
 "AddEmail" = "ইমেল যোগ করুন";
@@ -1081,7 +964,6 @@
 "IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Individuals will need to enter this password to view this Send";
 "SpecificPeople" = "নির্দিষ্ট ব্যক্তি";
 "WhoCanView" = "কে দেখতে পারেন";
-"SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "নির্দিষ্ট ব্যক্তিদের সাথে শেয়ার করা একটি প্রিমিয়াম বৈশিষ্ট্য। আপনার বর্তমান প্ল্যানে এই বৈশিষ্ট্যটিতে অ্যাক্সেস অন্তর্ভুক্ত নয়।";
 "Alias" = "ছদ্মনাম";
 "CertificateAlias" = "শংসাপত্র উপনাম";
 "TheCertificateCouldNotBeInstalled" = "শংসাপত্রটি ইনস্টল করা যায়নি।";
@@ -1108,98 +990,19 @@
 "TurnOnNow" = "এখন চালু করুন";
 "AcceptTransfer" = "স্থানান্তর গ্রহণ করুন";
 "YourPasswordAndHintCannotBeTheSamePleaseChooseADifferentHint" = "আপনার পাসওয়ার্ড এবং ইঙ্গিত এক হতে পারে না। অনুগ্রহ করে একটি ভিন্ন ইঙ্গিত নির্বাচন করুন।";
-"Plan" = "প্ল্যান";
 "Premium" = "প্রিমিয়াম";
 "Active" = "সক্রিয়";
 "Canceled" = "বাতিল করা হয়েছে";
-"PastDue" = "মেয়াদোত্তীর্ণ";
-"PendingCancellation" = "বাতিলের অপেক্ষায়";
-"Unpaid" = "অপরিশোধিত";
-"UpdatePayment" = "পেমেন্ট আপডেট করুন";
-"BillingAmount" = "বিলিং পরিমাণ";
-"StorageCost" = "স্টোরেজ খরচ";
-"Discount" = "ছাড়";
-"EstimatedTax" = "আনুমানিক কর";
-"Total" = "মোট";
-"ManagePlan" = "প্ল্যান পরিচালনা করুন";
-"CancelPremium" = "প্রিমিয়াম বাতিল করুন";
-"ExternalLink" = "বাহ্যিক লিঙ্ক";
-"YourNextChargeIsForXDueOnY" = "আপনার পরবর্তী চার্জ হল **%1$@** এর জন্য, যা **%2$@**-এ নির্ধারিত।";
-"WeCouldNotProcessYourPaymentUpdateYourPaymentMethodDescriptionLong" = "আমরা আপনার পেমেন্ট প্রক্রিয়া করতে পারিনি। আপনার সাবস্ক্রিপশন **%1$@**-এ শেষ হওয়ার আগে আপনার পেমেন্ট পদ্ধতি আপডেট করুন।";
-/* Error message shown when the Premium Plan screen fails to load subscription data, with a prompt to retry. */
-"WeCouldntLoadYourSubscriptionDetailsPleaseRetry" = "আমরা আপনার সাবস্ক্রিপশন বিবরণ লোড করতে পারিনি। দয়া করে আবার চেষ্টা করুন।";
-"YourSubscriptionWasCanceledOnXDescriptionLong" = "আপনার সাবস্ক্রিপশন **%1$@**-এ বাতিল করা হয়েছে। প্রিমিয়াম বৈশিষ্ট্য ব্যবহার চালিয়ে যেতে পুনরায় সাবস্ক্রাইব করুন।";
-"YourSubscriptionWasSuspendedOnXDescriptionLong" = "আপনার সাবস্ক্রিপশন **%1$@**-এ স্থগিত করা হয়েছে। পুনরায় সক্রিয় করতে, অনুগ্রহ করে আপনার মেয়াদোত্তীর্ণ চালানগুলি সমাধান করুন।";
-"YourSubscriptionExpiredOnXDescriptionLong" = "আপনার সাবস্ক্রিপশন **%1$@**-এ মেয়াদ শেষ হয়েছে। প্রিমিয়াম বৈশিষ্ট্য ব্যবহার চালিয়ে যেতে পুনরায় সাবস্ক্রাইব করুন।";
-"YourSubscriptionIsScheduledToCancelOnXDescriptionLong" = "আপনার সাবস্ক্রিপশন **%1$@**-এ বাতিল হওয়ার সময়সূচী রয়েছে। আপনি তার আগে যেকোনো সময় এটি পুনর্বহাল করতে পারেন।";
-"PerMonth" = "/ মাস";
-/* VoiceOver reading of "PerMonth", spoken instead of shown. */
-"PerMonthVoiceOver" = "প্রতি মাসে";
-"PerYear" = "/ বছর";
-/* VoiceOver reading of "PerYear", spoken instead of shown. */
-"PerYearVoiceOver" = "প্রতি বছরে";
-"XAmountPerCadence" = "%1$@ %2$@";
-/* %1$@ is an amount and cadence together, e.g. "$1.65 / month". */
-"XCancelAnytime" = "%1$@ · যেকোনো সময় বাতিল করুন";
-/* VoiceOver reading of "XCancelAnytime", spoken instead of shown. */
-"XCancelAnytimeVoiceOver" = "%1$@, যেকোনো সময় বাতিল করুন";
-"NegativeX" = "-%1$@";
-"UnknownStatus" = "অজানা";
-"YourSubscriptionStatusIsUnknownVisitTheWebAppDescriptionLong" = "আপনার সাবস্ক্রিপশন অবস্থা নির্ধারণ করা যায়নি। আরও বিবরণের জন্য ওয়েব অ্যাপ দেখুন বা সর্বশেষ সংস্করণে আপডেট করুন।";
-/* Headline on the Premium upgrade screen. */
-"UnlockAdvancedProtection" = "উন্নত সুরক্ষা আনলক করুন";
-/* Premium benefit list item. */
-"BreezeThrough2faWithBuiltInCodes" = "বিল্ট-ইন কোডের মাধ্যমে 2FA সহজে সম্পন্ন করুন";
-/* Premium benefit list item. */
-"RunReportsToFindRiskyPasswords" = "ঝুঁকিপূর্ণ পাসওয়ার্ড খুঁজে পেতে প্রতিবেদন চালান";
-/* Premium benefit list item. */
-"KeepDocumentsSafeAndEncrypted" = "ডকুমেন্ট নিরাপদ এবং এনক্রিপ্টেড রাখুন";
-/* Premium benefit list item. */
-"AddATrustedEmergencyContact" = "একজন বিশ্বস্ত জরুরি যোগাযোগ যোগ করুন";
-/* Premium benefit list item. */
-"IdentifyUnsecureWebsites" = "অসুরক্ষিত ওয়েবসাইট চিহ্নিত করুন";
-/* Premium benefit list item. */
-"FlagAccountsWithInactive2fa" = "নিষ্ক্রিয় 2FA সহ অ্যাকাউন্টগুলি চিহ্নিত করুন";
-/* Premium benefit list item; "Send" is the Bitwarden Send feature name and shouldn't be translated. */
-"ShareFilesSecurelyWithAnyoneUsingSend" = "সেন্ড ব্যবহার করে যেকোনো ব্যক্তির সাথে নিরাপদে ফাইল শেয়ার করুন";
-/* Premium benefit list item. */
-"Receive247PrioritySupport" = "24/7 অগ্রাধিকার সমর্থন পান";
-"BuiltInAuthenticator" = "বিল্ট-ইন অথেন্টিকেটর";
-"EmergencyAccess" = "জরুরি অ্যাক্সেস";
-"PaymentNotReceivedYet" = "পেমেন্ট এখনও পাওয়া যায়নি";
-"ReturnToStripeInYourBrowserToFinishYourUpgradeDescriptionLong" = "আপনার আপগ্রেড শেষ করতে আপনার ব্রাউজারে Stripe-এ ফিরে যান।";
-"SecureCheckoutDidntLoad" = "নিরাপদ চেকআউট লোড হয়নি";
-"WeHadTroubleOpeningThePaymentPageDescriptionLong" = "পেমেন্ট পৃষ্ঠা খুলতে আমাদের সমস্যা হয়েছিল, তাই আবার চেষ্টা করুন।";
-"SecureFileStorage" = "সুরক্ষিত ফাইল স্টোরেজ";
-"BreachMonitoring" = "লঙ্ঘন পর্যবেক্ষণ";
-"ConfirmingYourUpgrade" = "আপনার আপগ্রেড নিশ্চিত করা হচ্ছে…";
-"OpeningCheckout" = "চেকআউট খোলা হচ্ছে…";
-"UpgradePending" = "আপগ্রেড মুলতুবি";
-"YourUpgradeIsBeingProcessedDescriptionLong" = "আপনার আপগ্রেড প্রক্রিয়া করা হচ্ছে। এটি সম্পূর্ণ না হওয়া পর্যন্ত আপনি বিনামূল্যের প্ল্যানে থাকবেন। পরীক্ষা করতে এখন সিঙ্ক করুন, অথবা চালিয়ে যান এবং এটি স্বয়ংক্রিয়ভাবে আপডেট হবে।";
-"UpgradedToPremium" = "প্রিমিয়ামে আপগ্রেড করা হয়েছে";
-"SubscriptionNeedsAttention" = "আপনার সাবস্ক্রিপশন মনোযোগ প্রয়োজন";
-"CheckYourPlanForDetails" = "বিবরণের জন্য আপনার প্ল্যান দেখুন।";
-"ViewPlan" = "প্ল্যান দেখুন";
-"YouNowHaveAccessToAdvancedSecurityDescriptionLong" = "আপনার এখন উন্নত নিরাপত্তা বৈশিষ্ট্যগুলিতে অ্যাক্সেস রয়েছে। প্রিমিয়ামের সাথে কী অন্তর্ভুক্ত রয়েছে তা আরও জানুন।";
-"YouNowHaveAccessToAllAdvancedSecurityFeatures" = "আপনার এখন সমস্ত উন্নত নিরাপত্তা বৈশিষ্ট্যগুলিতে অ্যাক্সেস রয়েছে।";
-/* Footer on the Premium upgrade screen; "Stripe" is the payment processor's name and shouldn't be translated. */
-"YoullCompleteThePurchaseWithStripeSecureCheckout" = "আপনি Stripe নিরাপদ চেকআউটের মাধ্যমে ক্রয় সম্পূর্ণ করবেন।";
-"ContinueToStripe" = "Stripe-এ চালিয়ে যাবেন?";
-"YoullBeTakenToStripeToManageYourSubscriptionCancellation" = "আপনার সাবস্ক্রিপশন বাতিল পরিচালনা করতে আপনাকে Stripe-এ নিয়ে যাওয়া হবে।";
 "UserIDCopiedToTheClipboard" = "ব্যবহারকারী আইডি ক্লিপবোর্ডে কপি করা হয়েছে";
 "UserID" = "ব্যবহারকারী আইডি";
 "CopyUserID" = "ব্যবহারকারী আইডি কপি করুন";
 "UserIDUnavailable" = "ব্যবহারকারী আইডি উপলব্ধ নয়";
-"ToManageYourPremiumSubscriptionDescriptionLong" = "আপনার প্রিমিয়াম সাবস্ক্রিপশন পরিচালনা করতে, অনুগ্রহ করে একটি কম্পিউটারে আপনার ওয়েব ভল্টে লগ ইন করুন।";
-"CheckYourConnectionAndTryAgain" = "আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
-"PricingUnavailable" = "মূল্য উপলব্ধ নয়";
 "BankAccount" = "ব্যাঙ্ক অ্যাকাউন্ট";
 "BankAccounts" = "ব্যাঙ্ক অ্যাকাউন্ট";
 "License" = "লাইসেন্স";
 "Licenses" = "লাইসেন্স";
 "Passport" = "পাসপোর্ট";
 "Passports" = "পাসপোর্ট";
-"LicenseDetails" = "লাইসেন্স বিবরণ";
 "DateOfBirth" = "জন্ম তারিখ";
 "IssuingCountry" = "জারিকারী দেশ";
 "IssuingStateProvince" = "জারিকারী রাজ্য / প্রদেশ";
@@ -1207,7 +1010,6 @@
 "IssueDate" = "ইস্যু তারিখ";
 "ExpirationDate" = "মেয়াদ শেষের তারিখ";
 "LicenseClass" = "লাইসেন্স শ্রেণী";
-"PassportDetails" = "পাসপোর্ট বিবরণ";
 /* Label for the sex/gender field as printed on a passport (e.g. "M", "F", "X"). */
 "Sex" = "লিঙ্গ";
 "BirthPlace" = "জন্মস্থান";
@@ -1218,7 +1020,6 @@
 "NationalIdentificationNumber" = "জাতীয় পরিচয় নম্বর";
 /* Label for the government authority or office that issued the passport. */
 "IssuingAuthorityOffice" = "জারিকারী কর্তৃপক্ষ/অফিস";
-"AccountDetails" = "অ্যাকাউন্ট বিবরণ";
 "BankName" = "ব্যাঙ্কের নাম";
 "NameOnAccount" = "অ্যাকাউন্টে নাম";
 "AccountType" = "অ্যাকাউন্টের ধরন";
@@ -1262,7 +1063,6 @@
 "DoubleTapToCloseThePicker" = "Double tap to close the picker";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "Future dates unavailable";
-"PremiumRequiredTOTPDescriptionLong" = "অথেন্টিকেটর কী (TOTP) একটি প্রিমিয়াম বৈশিষ্ট্য। আপনার বর্তমান প্ল্যানে এই বৈশিষ্ট্যটিতে অ্যাক্সেস অন্তর্ভুক্ত নয়।";
 /* Toast shown after a login item is saved. */
 "LoginSaved" = "Login saved";
 /* Toast shown after a card item is saved. */
@@ -1283,10 +1083,5 @@
 "SyncUnsuccessful" = "সিঙ্ক সফল হয়নি";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "আমরা সার্ভারের সাথে আপনার ভল্ট সিঙ্ক করতে পারিনি। আপনার ভল্ট আপনার সর্বশেষ পরিবর্তনগুলি প্রতিফলিত নাও করতে পারে। আপনি এখন আবার চেষ্টা করতে পারেন অথবা এটি পরে স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।";
 "TextToShareRequired" = "Text to share (required)";
-/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Included in this report";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
-"ConfirmExport" = "রপ্তানি নিশ্চিত করুন";
-"ForYourSecurityDontShareOrSendDescriptionLong" = "এই রফতানীতে একটি বিনা-এনক্রিপ্টেড করা বিন্যাসে আপনার ভল্ট তথ্য রয়েছে। আপনার রফতানিকৃত হওয়া ফাইল নিরাপত্তাহীন চ্যানেলগুলির মাধ্যমে (যেমন ইমেল) সংরক্ষণ বা প্রেরণ করা উচিত নয়। আপনি এটি ব্যবহার করে কাজ শেষ করার পর সাথে সাথে মুছে ফেলুন।";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
