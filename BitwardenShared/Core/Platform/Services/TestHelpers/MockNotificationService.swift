@@ -11,6 +11,14 @@ class MockNotificationService: NotificationService {
     var requestAuthorizationResult: Result<Bool, Error> = .success(true)
     var requestedOptions: UNAuthorizationOptions?
 
+    var setLoginRequestPushValues = [Bool]()
+    var setLoginRequestPushError: Error?
+
+    func setLoginRequestPush(_ enabled: Bool) async throws {
+        if let setLoginRequestPushError { throw setLoginRequestPushError }
+        setLoginRequestPushValues.append(enabled)
+    }
+
     func didRegister(withToken tokenData: Data) async {
         registrationTokenData = tokenData
     }

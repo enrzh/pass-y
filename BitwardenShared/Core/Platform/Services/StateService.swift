@@ -143,6 +143,18 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func getAllowSyncOnRefresh(userId: String?) async throws -> Bool
 
+    /// Whether the active account asked for push notifications about login requests (Pass-Y, off by default).
+    ///
+    /// - Returns: `false` without an active account.
+    ///
+    func getLoginPushEnabled() async -> Bool
+
+    /// Sets whether the active account asked for push notifications about login requests.
+    ///
+    /// - Parameter enabled: Whether the notifications are wanted.
+    ///
+    func setLoginPushEnabled(_ enabled: Bool) async throws
+
     /// Gets the Universal Clipboard setting for a user account.
     ///
     /// - Parameter userId: The user ID of the account. Defaults to the active account if `nil`.
@@ -1749,6 +1761,15 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
 
     func getAddSitePromptShown() async -> Bool {
         appSettingsStore.addSitePromptShown
+    }
+
+    func getLoginPushEnabled() async -> Bool {
+        guard let userId = try? getActiveAccountUserId() else { return false }
+        return appSettingsStore.loginPushEnabled(userId: userId)
+    }
+
+    func setLoginPushEnabled(_ enabled: Bool) async throws {
+        try appSettingsStore.setLoginPushEnabled(enabled, userId: getActiveAccountUserId())
     }
 
     func getAllowSyncOnRefresh(userId: String?) async throws -> Bool {

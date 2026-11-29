@@ -30,6 +30,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var addFillAssistDebugRuleUsernameId: String?
     var addSitePromptShown = false
     var allowSyncOnRefresh = [String: Bool]()
+    var loginPushEnabled = false
+    var setLoginPushEnabledError: Error?
     var allowUniversalClipboard = [String: Bool]()
     var appLanguage: LanguageOption = .default
     var appRehydrationState = [String: AppRehydrationState]()
@@ -277,6 +279,15 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func getAddSitePromptShown() async -> Bool {
         addSitePromptShown
+    }
+
+    func getLoginPushEnabled() async -> Bool {
+        loginPushEnabled
+    }
+
+    func setLoginPushEnabled(_ enabled: Bool) async throws {
+        if let setLoginPushEnabledError { throw setLoginPushEnabledError }
+        loginPushEnabled = enabled
     }
 
     func getAllowSyncOnRefresh(userId: String?) async throws -> Bool {

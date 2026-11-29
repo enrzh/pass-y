@@ -1523,3 +1523,6 @@
 "ServerNotReachable" = "Server not reachable";
 "OpenedOfflineCopyFromX" = "Opened your iCloud offline copy from %1$@. Changes are sent after you log in to your server again.";
 "OfflineCopyStillDownloading" = "The iCloud offline copy is still downloading. Try again in a moment.";
+"LoginRequestPush" = "Notify about login requests";
+"LoginRequestPushFooter" = "Only works if your server uses the Pass-Y push relay.";
+"LoginRequestPushNotAllowed" = "Allow notifications for Pass-Y in the iOS Settings first.";

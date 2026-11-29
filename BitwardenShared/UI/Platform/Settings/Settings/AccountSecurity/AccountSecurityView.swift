@@ -33,6 +33,8 @@ struct AccountSecurityView: View {
 
             sessionTimeoutSection
 
+            loginPushSection
+
             otherSection
         }
         .animation(.easeInOut, value: store.state.badgeState?.vaultUnlockSetupProgress == .complete)
@@ -222,6 +224,24 @@ struct AccountSecurityView: View {
                     identifier: "UnlockWithPinSwitch",
                 )
             }
+        }
+    }
+
+    /// Pass-Y: push notifications about "log in with device" requests, off by default.
+    private var loginPushSection: some View {
+        Section {
+            PassYToggleRow(
+                Localizations.loginRequestPush,
+                systemImage: "bell.badge.fill",
+                tint: .red,
+                isOn: store.bindingAsync(
+                    get: \.isLoginPushOn,
+                    perform: AccountSecurityEffect.toggleLoginPush,
+                ),
+                identifier: "LoginRequestPushSwitch",
+            )
+        } footer: {
+            PassYFooterText(Localizations.loginRequestPushFooter)
         }
     }
 

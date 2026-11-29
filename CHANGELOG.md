@@ -4,6 +4,13 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - push for login requests
+
+- Settings > Account security > "Notify about login requests", off by default, per account: Pass-Y asks for
+  notification permission, registers with Apple and sends the push token to your server; switching it off removes
+  the token there. Only works with a server wired to the Pass-Y push relay. Nobody else is asked or registered.
+  Adds the push entitlement; no background mode and no notification service extension.
+
 ## v1.30.0 (2026-11-29) - Offline copy and offline saving, Bitwarden cloud sign-in
 Version 1.30.0 (build 6), tag `v1.30.0`, submitted to App Review on 2026-11-29 in place of 1.29.0, which was removed
 from review and never released; no validator verdict yet.
