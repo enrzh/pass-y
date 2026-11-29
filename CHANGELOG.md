@@ -4,8 +4,9 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased - v1.31.0 (build 7) - push for login requests
+## Unreleased - v1.31.0 (build 8) - push for login requests
 
+- Shown only for accounts on https://vault.aiity.de, the one server wired to the push relay.
 - Settings > Account security > "Notify about login requests", off by default, per account: Pass-Y asks for
   notification permission, registers with Apple and sends the push token to your server; switching it off removes
   the token there. Only works with a server wired to the Pass-Y push relay. Nobody else is asked or registered.

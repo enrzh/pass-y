@@ -33,7 +33,9 @@ struct AccountSecurityView: View {
 
             sessionTimeoutSection
 
-            loginPushSection
+            if store.state.isLoginPushVisible {
+                loginPushSection
+            }
 
             otherSection
         }
