@@ -1094,7 +1094,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
             case .addSitePromptShown:
                 "addSitePromptShown"
             case let .loginPushEnabled(userId):
-                key = "passYLoginPush_\(userId)"
+                "passYLoginPush_\(userId)"
             case let .allowSyncOnRefresh(userId):
                 "syncOnRefresh_\(userId)"
             case let .allowUniversalClipboard(userId):
