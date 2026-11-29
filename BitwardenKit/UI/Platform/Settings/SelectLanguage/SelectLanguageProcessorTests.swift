@@ -55,12 +55,12 @@ class SelectLanguageProcessorTests: BitwardenTestCase {
     /// the confirmation alert.
     @MainActor
     func test_receive_languageTapped() async throws {
-        subject.receive(.languageTapped(.custom(languageCode: "th")))
+        subject.receive(.languageTapped(.custom(languageCode: "ja")))
 
-        XCTAssertEqual(subject.state.currentLanguage, .custom(languageCode: "th"))
-        XCTAssertEqual(languageStateService.appLanguage, .custom(languageCode: "th"))
-        XCTAssertEqual(delegate.languageSelectedReceivedLanguageOption, .custom(languageCode: "th"))
-        XCTAssertEqual(coordinator.alertShown.last, .languageChanged(to: LanguageOption("th").title) {})
+        XCTAssertEqual(subject.state.currentLanguage, .custom(languageCode: "ja"))
+        XCTAssertEqual(languageStateService.appLanguage, .custom(languageCode: "ja"))
+        XCTAssertEqual(delegate.languageSelectedReceivedLanguageOption, .custom(languageCode: "ja"))
+        XCTAssertEqual(coordinator.alertShown.last, .languageChanged(to: LanguageOption("ja").title) {})
 
         // Tapping the button on the alert should dismiss the view.
         let action = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)

@@ -24,66 +24,18 @@ public enum LanguageOption: Equatable, Sendable {
     /// These languages should also be specified in the application's `Info.plist` file.
     private static let languageCodes =
         [
-            "af",
             "ar",
-            "az",
-            "be",
-            "bg",
             "bn",
-            "bs",
-            "ca",
-            "cs",
-            "cy",
-            "da",
             "de",
-            "el",
             "en",
-            "en-GB",
-            "en-IN",
             "es",
-            "et",
-            "eu",
-            "fa",
-            "fi",
-            "fil",
             "fr",
-            "gl",
-            "he",
             "hi",
-            "hr",
-            "hu",
             "id",
-            "it",
             "ja",
-            "ka",
-            "kn",
-            "ko",
-            "lt",
-            "lv",
-            "ml",
-            "mr",
-            "my",
-            "nb",
-            "ne",
-            "nl",
-            "nn-NO",
-            "or",
-            "pl",
             "pt",
             "pt-BR",
-            "ro",
             "ru",
-            "si",
-            "sk",
-            "sl",
-            "sr",
-            "sv",
-            "ta",
-            "te",
-            "th",
-            "tr",
-            "uk",
-            "vi",
             "zh-Hans",
             "zh-Hant",
         ]
@@ -121,10 +73,13 @@ public enum LanguageOption: Equatable, Sendable {
 
     /// Initialize a `LanguageOption`.`
     ///
+    /// An unknown language code (for example, a language that is no longer shipped but was saved
+    /// by an earlier version) falls back to the system default.
+    ///
     /// - Parameter languageCode: The language code of the custom selection, or `nil` for default.
     ///
     public init(_ languageCode: String?) {
-        if let languageCode {
+        if let languageCode, Self.languageCodes.contains(languageCode) {
             self = .custom(languageCode: languageCode)
         } else {
             self = .default

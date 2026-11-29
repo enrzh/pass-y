@@ -86,8 +86,17 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(subject.appLanguage, .custom(languageCode: "de"))
 
         // Setting the value should update the value in the app settings store.
-        subject.appLanguage = .custom(languageCode: "th")
-        XCTAssertEqual(appSettingsStore.appLocale, "th")
+        subject.appLanguage = .custom(languageCode: "ja")
+        XCTAssertEqual(appSettingsStore.appLocale, "ja")
+    }
+
+    /// `appLanguage` falls back to the system default when the stored language is no longer shipped.
+    func test_appLocale_removedLanguage() {
+        appSettingsStore.appLocale = "th"
+        XCTAssertEqual(subject.appLanguage, .default)
+
+        appSettingsStore.appLocale = "en-GB"
+        XCTAssertEqual(subject.appLanguage, .default)
     }
 
     /// `addPendingAppIntentAction(_:)` adds the pending app intent actions to the current collection of actions.
