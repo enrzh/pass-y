@@ -14,10 +14,12 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
 > {
     // MARK: Types
 
-    typealias Services = HasAuthRepository
+    typealias Services = HasApplication
+        & HasAuthRepository
         & HasBiometricsRepository
         & HasConfigService
         & HasErrorReporter
+        & HasNotificationService
         & HasPolicyService
         & HasSettingsRepository
         & HasStateService
@@ -77,6 +79,8 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
             )
         case .streamSettingsBadge:
             await streamSettingsBadge()
+        case let .toggleLoginPush(isOn):
+            await setLoginPush(isOn)
         case let .toggleSyncWithAuthenticator(isOn):
             await setSyncToAuthenticator(isOn)
         case let .toggleUnlockWithBiometrics(isOn):
@@ -161,6 +165,49 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         }
     }
 
+    /// Whether a server is wired to Pass-Y's push relay. Only that one is: not other servers, and not other
+    /// Vaultwarden instances under a path of the same host.
+    ///
+    /// - Parameter url: The account's server URL.
+    /// - Returns: Whether login request notifications can arrive from this server.
+    ///
+    private static func usesPushRelay(_ url: URL?) -> Bool {
+        guard let url, url.scheme?.lowercased() == "https" else { return false }
+        return url.host?.lowercased() == "vault.aiity.de" && ["", "/"].contains(url.path)
+    }
+
+    /// Turns push notifications about login requests on or off.
+    ///
+    /// - Parameter isOn: Whether the notifications are wanted.
+    ///
+    private func setLoginPush(_ isOn: Bool) async {
+        do {
+            if isOn {
+                var isAllowed = await services.notificationService.notificationAuthorization() == .authorized
+                if !isAllowed {
+                    // iOS only asks once; afterwards this returns the existing answer without a prompt.
+                    isAllowed = try await services.notificationService
+                        .requestAuthorization(options: [.alert, .sound, .badge])
+                }
+                guard isAllowed else {
+                    coordinator.showAlert(.defaultAlert(
+                        title: Localizations.loginRequestPush,
+                        message: Localizations.loginRequestPushNotAllowed,
+                    ))
+                    return
+                }
+            }
+            try await services.notificationService.setLoginRequestPush(isOn)
+            state.isLoginPushOn = isOn
+            if isOn {
+                services.application?.registerForRemoteNotifications()
+            }
+        } catch {
+            services.errorReporter.log(error: error)
+            await coordinator.showErrorAlert(error: error)
+        }
+    }
+
     /// Load any initial data for the view.
     private func loadData() async {
         do {
@@ -175,6 +222,10 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
             }
 
             state.isAuthenticatorSyncEnabled = try await services.stateService.getSyncToAuthenticator()
+
+            state.isLoginPushOn = await services.stateService.getLoginPushEnabled()
+            let server = try await services.stateService.getEnvironmentURLs()?.base
+            state.isLoginPushVisible = state.isLoginPushOn || Self.usesPushRelay(server)
 
             state.isManageDevicesEnabled = await services.configService.getFeatureFlag(.manageDevices)
 
