@@ -5,7 +5,6 @@ What ships in the app besides Pass-Y's own code (GPLv3, based on Bitwarden iOS):
 - the Bitwarden SDK (Swift package `sdk-swift`, pinned in project-common.yml), a binary built from the Rust workspace
   `bitwarden/sdk-internal`; its Rust crates are listed from `cargo about` (see below),
 - SwiftUI-Introspect (Swift package of BitwardenKit, project-bwk.yml),
-- the Inter font files in BitwardenResources/Fonts.
 Swift packages used only by tests (ViewInspector, swift-snapshot-testing, ...) do not ship and are not listed.
 
 Crate list (a superset: it also contains crates used only while compiling, such as proc-macros):
@@ -78,13 +77,6 @@ def main() -> None:
             "license": "MIT",
             "url": "https://github.com/siteline/swiftui-introspect",
             "texts": [text_id((INPUTS / "SwiftUI-Introspect-LICENSE").read_text())],
-        },
-        {
-            "name": "Inter",
-            "version": "",
-            "license": "OFL-1.1",
-            "url": "https://github.com/rsms/inter",
-            "texts": [text_id((INPUTS / "Inter-LICENSE.txt").read_text())],
         },
     ]
 

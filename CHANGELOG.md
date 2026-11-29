@@ -4,6 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - slimmer app
+
+- Languages reduced to 14 (English, German, Spanish, French, Portuguese incl. Brazil, Russian, Indonesian, Japanese, Chinese simplified/traditional, Hindi, Bengali, Arabic); a saved language that no longer ships falls back to the system language.
+- Removed unused assets: 67 image, icon and colour sets (about 590 KB of source), the unused Inter font files (`UIAppFonts`, SwiftGen fonts, third-party notice entry) and the unused Fonts.swift generation step.
+
 ## Unreleased - v1.31.0 (build 9) - push for login requests
 
 - Shown only for accounts on https://vault.aiity.de, the one server wired to the push relay.
