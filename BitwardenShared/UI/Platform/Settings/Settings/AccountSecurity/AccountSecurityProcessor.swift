@@ -165,6 +165,17 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         }
     }
 
+    /// Whether a server is wired to Pass-Y's push relay. Only that one is: not other servers, and not other
+    /// Vaultwarden instances under a path of the same host.
+    ///
+    /// - Parameter url: The account's server URL.
+    /// - Returns: Whether login request notifications can arrive from this server.
+    ///
+    private static func usesPushRelay(_ url: URL?) -> Bool {
+        guard let url, url.scheme?.lowercased() == "https" else { return false }
+        return url.host?.lowercased() == "vault.aiity.de" && ["", "/"].contains(url.path)
+    }
+
     /// Turns push notifications about login requests on or off.
     ///
     /// - Parameter isOn: Whether the notifications are wanted.
@@ -213,6 +224,8 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
             state.isAuthenticatorSyncEnabled = try await services.stateService.getSyncToAuthenticator()
 
             state.isLoginPushOn = await services.stateService.getLoginPushEnabled()
+            let server = try await services.stateService.getEnvironmentURLs()?.base
+            state.isLoginPushVisible = state.isLoginPushOn || Self.usesPushRelay(server)
 
             state.isManageDevicesEnabled = await services.configService.getFeatureFlag(.manageDevices)
 

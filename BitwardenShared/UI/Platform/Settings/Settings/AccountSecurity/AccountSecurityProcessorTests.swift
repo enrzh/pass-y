@@ -89,6 +89,31 @@ class AccountSecurityProcessorTests: BitwardenTestCase { // swiftlint:disable:th
 
     // MARK: Tests
 
+    /// `perform(_:)` with `.loadData` shows the login push setting only for the server that uses the push relay.
+    @MainActor
+    func test_perform_loadData_loginPushVisibility() async throws {
+        stateService.activeAccount = .fixture()
+        let cases = [
+            "https://vault.aiity.de": true,
+            "https://vault.aiity.de/": true,
+            "https://vault.aiity.de/appledemo": false,
+            "https://vault.example.com": false,
+            "http://vault.aiity.de": false,
+        ]
+        for (server, isVisible) in cases {
+            stateService.environmentURLs["1"] = try EnvironmentURLData(base: XCTUnwrap(URL(string: server)))
+
+            await subject.perform(.loadData)
+
+            XCTAssertEqual(subject.state.isLoginPushVisible, isVisible, server)
+        }
+
+        stateService.loginPushEnabled = true
+        stateService.environmentURLs["1"] = nil
+        await subject.perform(.loadData)
+        XCTAssertTrue(subject.state.isLoginPushVisible)
+    }
+
     /// `perform(_:)` with `.toggleLoginPush` asks for permission, stores the setting and registers the device.
     @MainActor
     func test_perform_toggleLoginPush_on() async {
