@@ -39,7 +39,6 @@
 "Launch" = "開く";
 "LaunchBrowser" = "ブラウザーを起動";
 "LogIn" = "ログイン";
-"LoginCredentials" = "ログイン情報";
 "LogOut" = "ログアウト";
 "LogoutConfirmation" = "ログアウトしてもよろしいですか？";
 "RemoveAccount" = "アカウントを削除";
@@ -61,7 +60,6 @@
 "Move" = "移動";
 "Saving" = "保存中…";
 "Settings" = "設定";
-"ShowNextCode" = "次のコードを表示";
 "ItemDeleted" = "アイテムを削除しました。";
 "Submit" = "送信";
 "UseFingerprintToUnlock" = "指紋認証でロック解除";
@@ -94,16 +92,8 @@
 "EditItem" = "アイテムの編集";
 "EnableAutomaticSyncing" = "自動同期を有効化";
 "EnterEmailForHint" = "マスターパスワードのヒントを受信するため、アカウントのメールアドレスを入力してください。";
-"ReactivateAppExtension" = "App Extension を再度有効化";
-"ExtensionAlmostDone" = "ほぼ完了！";
-"ExtensionEnable" = "App Extension を有効化";
-"ExtensionInSafari" = "Safari では、共有アイコンを使って Pass-Y を見つけてください（ヒント：メニューの一番下の行を右側にスクロール）";
-"ExtensionInstantAccess" = "パスワードに素早くアクセスしましょう！";
-"ExtensionReady" = "ログインする準備が出来ました！";
 "ExtensionSetup" = "Safari やChrome などの対応アプリでログイン情報に簡単にアクセスできます。";
 "ExtensionSetup2" = "Safari と Chrome では、共有アイコンを使って Pass-Y を見つけてください（ヒント：メニューの一番下の行を右側にスクロール）";
-"ExtensionTapIcon" = "メニューの Pass-Y アイコンをタップして拡張機能を起動してください。";
-"ExtensionTurnOn" = "Pass-YをSafariなどのアプリで開くには、メニューの一番下の行の“詳細”をタップしてください。";
 "Favorite" = "お気に入り";
 "Fingerprint" = "指紋認証";
 "GeneratePassword" = "パスワードの自動生成";
@@ -139,7 +129,6 @@
 "SyncingLogins" = "ログインを同期...";
 "SyncingComplete" = "同期が完了しました。";
 "TouchID" = "Touch ID";
-"TwoStepLogin" = "2段階認証";
 "UnlockWithBiometrics" = "生体認証でロック解除";
 "UnlockWithFaceID" = "Face ID でロック解除";
 "UnlockWithTouchID" = "Touch ID でロック解除";
@@ -156,8 +145,6 @@
 "AutofillEnabled" = "自動入力が有効です";
 "MatchingItems" = "一致するアイテム";
 "Search" = "検索";
-"LearnAboutNewLogins" = "ログイン情報の追加について学ぶ";
-"WeWillWalkYouThroughTheKeyFeaturesToAddANewLogin" = "新しいログインを追加するための主要な機能について説明します。";
 "LearnOrg" = "組織について学ぶ";
 "AuthenticatorAppTitle" = "認証アプリ";
 "EnterVerificationCodeApp" = "認証アプリに表示された6桁の認証コードを入力してください。";
@@ -264,8 +251,6 @@
 "Collections" = "コレクション";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "共有フォルダー";
-/* Empty state message shown when a collection has no items. */
-"NoItemsCollection" = "このコレクションにはアイテムがありません";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "この共有フォルダーにはアイテムがありません";
 "NoItemsFolder" = "このフォルダーにはアイテムがありません";
@@ -295,12 +280,6 @@
 "AutofillActivated" = "自動入力を有効化しました！";
 "AutofillSetup" = "アプリやサイトにログインするときに、ログイン情報に簡単にキーボードでアクセス可能となります。";
 "AutofillSetup2" = "使う予定が無い場合は、設定で他の自動入力アプリを無効化することをおすすめします。";
-"AutofillTurnOn" = "このデバイスでパスワードの自動入力を有効化するには、下記の手順に従ってください：";
-"AutofillTurnOn1" = "1. iOS の「設定」アプリを開く";
-"AutofillTurnOn2" = "2. 「パスワード」をタップ";
-"AutofillTurnOn3" = "3. 「パスワードの自動入力」をタップ";
-"AutofillTurnOn4" = "4. 自動入力を有効化";
-"AutofillTurnOn5" = "5. 「Pass-Y」を選択";
 "PasswordAutofill" = "パスワード自動入力";
 "BitwardenAutofillAlert2" = "新しいログイン情報をボールトに追加する最も簡単な方法は、Pass-Yパスワードオートフィル拡張機能を使用することです。「設定」画面に移動して、Pass-Yパスワードオートフィル拡張機能の使用方法の詳細をご覧ください。";
 "InvalidEmail" = "無効なメールアドレスです。";
@@ -324,13 +303,9 @@
 "NoItemsToList" = "表示するアイテムがありません。";
 "MoveDown" = "下へ";
 "MoveUp" = "上へ";
-/* Empty state message on the Collections screen shown when a user has no collections. */
-"NoCollectionsToList" = "表示するコレクションがありません";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "表示できる共有フォルダーがありません。";
 "MovedItemToOrg" = "%1$@ を %2$@ に移動しました。";
-/* Alert message shown when saving an item with no collection selected. */
-"SelectOneCollection" = "コレクションを最低１つは選んでください。";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "共有フォルダーを少なくとも一つ選択してください。";
 "Share" = "共有";
@@ -339,12 +314,8 @@
 "MoveToOrganization" = "組織に移動";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "表示できる保管庫がありません。";
-/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
-"NoOrgsToList" = "表示する組織がありません。";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "このアイテムを移動する保管庫を選択してください。別の保管庫に移動すると、アイテムの所有権はその組織に移ります。移動した後、あなたはこのアイテムの直接の所有者ではなくなります。";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
-"MoveToOrgDesc" = "このアイテムを移動する組織を選択してください。組織に移動すると、アイテムの所有権がその組織に移行します。 このアイテムが移動された後、あなたはこのアイテムの直接の所有者にはなりません。";
 "NumberOfWords" = "単語数";
 "Passphrase" = "パスフレーズ";
 "WordSeparator" = "単語の区切り";
@@ -416,7 +387,6 @@
 "MasterPasswordPolicyValidationTitle" = "無効なパスワード";
 "MasterPasswordPolicyValidationMessage" = "パスワードが組織の要件を満たしていません。ポリシー情報を確認して、もう一度やり直してください。";
 "Loading" = "読み込み中";
-"LoadingSubscription" = "サブスクリプションを読み込み中...";
 "AcceptPoliciesError" = "利用規約とプライバシーポリシーが確認されていません。";
 "PrivacyPolicy" = "プライバシーポリシー";
 "PersonalOwnershipPolicyInEffect" = "組織のポリシーが所有者のオプションに影響を与えています。";
@@ -448,7 +418,6 @@
 "AboutSend" = "Send について";
 "HideEmail" = "メールアドレスを受信者に表示しない";
 "SendOptionsPolicyInEffect" = "一つ以上の組織ポリシーが Send の設定に影響しています。";
-"SendFilePremiumRequired" = "無料アカウントではテキストの共有のみに制限されています。Send でファイルを送信するにはプレミアム会員登録が必要です。";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
 "DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "エンタープライズポリシーにより、ファイル Send のみを作成できます。";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
@@ -492,7 +461,6 @@
 "Verifying" = "検証中";
 "ResendCode" = "コードを再送信";
 "EnterTheVerificationCodeThatWasSentToYourEmail" = "メールアドレスに送信された確認コードを入力してください";
-"SubmitCrashLogs" = "クラッシュログを送信";
 "UppercaseAtoZ" = "大文字（A～Z）";
 "LowercaseAtoZ" = "小文字（a～z）";
 "NumbersZeroToNine" = "数値 (0～9)";
@@ -507,9 +475,6 @@
 "All" = "すべて";
 "Totp" = "TOTP";
 "VerificationCodes" = "認証コード";
-"PremiumSubscriptionRequired" = "プレミアム版が必要です";
-"APremiumPlanGivesYouMoreToolsDescriptionLong" = "プレミアムプランでは、セキュリティと管理を強化するためのツールがさらに提供されます。";
-"UnlockAdvancedSecurityFeatures" = "高度なセキュリティ機能を有効にする";
 "CannotAddAuthenticatorKey" = "認証キーを追加できませんか？";
 "ScanQRCode" = "QR コードを読み取る";
 "CannotScanQRCode" = "QR コードをスキャンできませんか？";
@@ -527,7 +492,6 @@
 "ConfirmLogIn" = "ログインを承認";
 "DenyLogIn" = "ログインを拒否";
 "LogInDenied" = "ログインを拒否しました";
-"ApproveLoginRequests" = "ログインリクエストを承認する";
 "ConfirmLogInAttemptForX" = "%1$@ のログイン試行を承認";
 "UsernameType" = "ユーザー名の種類";
 "PlusAddressedEmail" = "プラス付きのメールアドレス";
@@ -555,7 +519,6 @@
 "ConnectToWatch" = "Watch に接続";
 "LoginRequestHasAlreadyExpired" = "ログインリクエストの有効期限が切れています。";
 "LoginAttemptFromXDoYouWantToSwitchToThisAccount" = "ログイン試行がありました:\n%1$@\nこのアカウントに切り替えますか？";
-"NewAroundHere" = "初めてですか?";
 "GetMasterPasswordwordHint" = "マスターパスワードのヒントを取得する";
 "NotYou" = "あなたではないですか？";
 "LogInWithMasterPassword" = "マスターパスワードでログイン";
@@ -627,7 +590,6 @@
 "Vault" = "保管庫";
 "Appearance" = "外観";
 "AccountSecurity" = "アカウントのセキュリティ";
-"BitwardenHelpCenter" = "Pass-Y ヘルプセンター";
 "SyncNow" = "今すぐ同期";
 "UnlockOptions" = "ロック解除オプション";
 "SessionTimeout" = "セッションタイムアウト";
@@ -635,10 +597,8 @@
 "AccountFingerprintPhrase" = "アカウントのフィンガープリントフレーズ";
 "AdditionalOptions" = "追加オプション";
 "ContinueToWebApp" = "ウェブアプリに進みますか?";
-"ContinueToPrivacyPolicy" = "プライバシーポリシーを確認しますか？";
 "ContinueToAppStore" = "アプリストアに進みますか?";
 "ContinueWithoutSyncing" = "同期せずに続行";
-"YouCanImportDataToYourVaultOnX" = "%1$@ の保管庫にデータをインポートできます。";
 "RateAppDescriptionLong" = "Pass-Y の使いやすさを他のユーザーにも知ってもらいましょう。アプリストアでレビューをしてください。";
 "CreatedX" = "作成日 %1$@";
 "YourOrganizationPermissionsWereUpdatedRequeringYouToSetAMasterPassword" = "組織の権限が更新され、マスターパスワードの設定が必要になりました。";
@@ -673,8 +633,6 @@
 "ByContinuingYouAgreeToTheTermsOfServiceAndPrivacyPolicy" = "続行すると **[サービス利用規約](%1$@)** と **[プライバシーポリシー](%2$@)** に同意したものとします";
 "GetAdviceAnnouncementsAndResearchOpportunitiesFromBitwardenInYourInboxUnsubscribeAtAnyTime." = "Pass-Y からメールでアドバイスや告知、アンケートを受け取りましょう。**[配信停止](%1$@)** はいつでもできます。";
 "UserVerificationForPasskey" = "パスキーのユーザー認証";
-"ExploreTheGenerator" = "生成機能について知る";
-"LearnMoreAboutGeneratingSecureLoginCredentialsWithAGuidedTour" = "セキュアなログイン資格情報を生成する方法を、ガイド付きツアーでより深く学習しましょう。";
 "ExportVaultFilePwProtectInfo" = "このファイルのエクスポートはパスワードで保護され、復号するにはファイルのパスワードが必要になります。";
 "IntroCarouselPage1Title" = "セキュリティ優先";
 "IntroCarouselPage1Message" = "ログイン情報、カード、ID を安全な保管庫に保存します。Pass-Y はゼロ知識、エンドツーエンドの暗号化を使用して、あなたにとって重要なものを保護します。";
@@ -702,7 +660,6 @@
 "MakeItYoursDescriptionLong" = "**数字または記号**を追加して、より強力にしましょう。パスフレーズの完成です！";
 "NeedSomeInspiration?" = "インスピレーションが必要ですか？";
 "CheckOutThePassphraseGenerator" = "パスフレーズジェネレーターをチェックしてください";
-"WhatMakesAPasswordStrong" = "パスワードを強くする方法は?";
 "PreventAccountLockout" = "アカウントのロックアウトを防止";
 "NeverLoseAccessToYourVault" = "保管庫へのアクセス喪失を防ぎましょう";
 "TheBestWayToMakeSureYouCanAlwaysAccessYourAccountIsToSetUpSafeguardsFromTheStart" = "常にアカウントにアクセスできるようにするための最善の方法は、最初から安全対策を設定することです。";
@@ -735,8 +692,6 @@
 "FromYourDeviceSettingsToggleOnAutoFillPasswordsAndPasskeys" = "デバイス設定から、**パスワードとパスワードの自動入力をオンにします。**";
 "ToggleOffICloudToMakeBitwardenYourDefaultAutoFillSource" = "**iCloud Keychain をオフに切り替えて**、Pass-Y をデフォルトの自動入力ソースにします。";
 "ToggleOnBitwardenToUseYourSavedPasswordsToLogIntoYourAccounts" = "**Pass-Y に切り替え**ると、保存したパスワードを使ってアカウントにログインできます。";
-"TurnOnAutoFill" = "自動入力をオンにする";
-"UseAutoFillToLogIntoYourAccountsWithASingleTap" = "自動入力を使用するとワンタップでアカウントにログインできます。";
 "NeedHelpCheckOutAutofillHelp" = "ヘルプが必要ですか？**[自動入力のヘルプ](%1$@)**をチェックしてください。";
 "TurnOnLater" = "後でオンにする";
 "TurnOnAutoFillLaterQuestion" = "後で自動入力をオンにしますか？";
@@ -797,10 +752,8 @@
 "FillOutTheFormAndImportYourSavedPasswordFile" = "フォームに入力し、**保存したパスワードファイルをインポートします。**";
 "ForYourSecurityBeSureToDeleteYourSavedPasswordFile" = "セキュリティのため、必ず**保存したパスワードファイルを削除してください。**";
 "ImportSuccessful" = "インポート成功！";
-"DownloadTheBrowserExtension" = "ブラウザーの拡張機能をダウンロード";
 "AutofillPasswords" = "パスワードの自動入力";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "すべてのデバイスで自動入力を設定して、ワンタップでどこにでもログインできます。";
-"GoBack" = "戻る";
 "GotIt" = "了解";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "MasterPasswordUnlock をクリア";
@@ -808,15 +761,12 @@
 "GenerateCrash" = "クラッシュレポートを生成";
 "GenerateErrorReport" = "エラーレポートを生成する";
 "GenerateSdkErrorReport" = "SDK エラーレポートを生成する";
-"AllowAuthenticatorSyncing" = "Authenticator との同期を許可する";
-"AuthenticatorSync" = "Authenticator との同期";
 "NoAccountFoundPleaseLogInAgainIfYouContinueToSeeThisError" = "アカウントが見つかりません。このエラーが表示され続ける場合は、再度ログインしてください。";
 "ImportError" = "インポートエラー";
 "NoLoginsWereImported" = "ログイン情報がインポートされませんでした";
 "LoginsImported" = "ログイン情報をインポートしました";
 "RememberToDeleteYourImportedPasswordFileFromYourComputer" = "インポートが済んだパスワードファイルをコンピュータから削除することを忘れないでください。";
 "SomethingWentWrong" = "何らかのエラーが発生しました";
-"UnableToMoveTheSelectedItemPleaseTryAgain" = "選択したアイテムを移動できません。もう一度やり直してください。";
 "Done" = "完了";
 "Next" = "次へ";
 "NextCode" = "次のコード";
@@ -853,7 +803,6 @@
 "ThisIsTakingLongerThanExpected" = "予想以上に時間がかかっています";
 "ItemsToExport" = "エクスポートするアイテム";
 "TextToShare" = "共有するテキスト";
-"SendDetails" = "Send の詳細";
 "SendNameRequired" = "Send の名前 (必須)";
 "CheckPasswordForDataBreaches" = "パスワードが漏洩していないか確認する";
 "PrivateNote" = "非公開メモ";
@@ -861,18 +810,12 @@
 "APasskeyAlreadyExistsForThisApplication" = "このアプリにはすでにパスキーが存在します。";
 "APasskeyAlreadyExistsForThisApplicationButAnErrorOccurredWhileLoadingIt" = "このアプリのパスキーは既に存在しますが、読み込み中にエラーが発生しました。";
 "ItemNameRequired" = "アイテム名 (必須)";
-"AutofillOptions" = "自動入力のオプション";
 "WebsiteURI" = "ウェブサイト (URI)";
 "AddWebsite" = "ウェブサイトを追加";
 "CannotDeleteAccount" = "アカウントを削除できません";
 "CannotDeleteAccountDescriptionLong" = "このアカウントは組織が所有しているため、操作を完了できません。詳しくは組織の管理者へご確認ください。";
 "AddItem" = "アイテムの追加";
 "SetUpAuthenticatorKey" = "認証キーを設定する";
-"ItemDetails" = "アイテムの詳細";
-"CardDetails" = "カードの詳細";
-"PersonalDetails" = "個人情報";
-"ContactInfo" = "連絡先情報";
-"Identification" = "ID";
 "Owner" = "所有者";
 "VerifyYourIdentity" = "本人確認を行ってください";
 "ThisOperationIsNotAllowedOnThisAccount" = "この操作はこのアカウントでは許可されていません";
@@ -891,13 +834,9 @@
 "ShowMore" = "さらに表示";
 "ShowLess" = "隠す";
 "ItemNameX" = "アイテム名 %1$@";
-"OwnerX" = "所有者 %1$@";
 "VaultX" = "保管庫: %1$@";
-/* VoiceOver accessibility label for a collection the item belongs to. */
-"CollectionX" = "コレクション %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "共有フォルダー: %1$@";
-"FolderX" = "フォルダー: %1$@";
 "MyFolderX" = "マイフォルダー: %1$@";
 "ItemXOfY" = "アイテム %1$@ / %2$@";
 "ViewRecordedLogs" = "記録されたログを表示";
@@ -949,71 +888,21 @@
 "DecryptionError" = "復号エラー";
 "CopyErrorReport" = "エラーレポートをコピー";
 "ErrorCannotDecrypt" = "[エラー: 復号できません]";
-"AccountsSyncedFromBitwardenApp" = "Pass-Y アプリからアカウントが同期されました";
-"AddANewCodeToSecure" = "新しいコードを追加してアカウントを保護します。";
-"AddCode" = "コードを追加";
 "Advanced" = "上級者向け";
 "Algorithm" = "アルゴリズム";
-"AllowAuthenticatorAppSyncingInSettingsToViewAllYourVerificationCodesHere" = "ここにすべての認証コードを表示するためには、認証アプリの同期を許可してください。";
-"Backup" = "バックアップ";
-"BitwardenAuthenticator" = "Pass-Y Authenticator";
-"BitwardenAuthenticatorDataIsBackedUpAndCanBeRestored" = "Pass-Y Authenticator のデータは、端末の定期バックアップによってバックアップ・復元されます。";
-"CopyToBitwardenVault" = "Pass-Y 保管庫にコピー";
-"CreateVerificationCode" = "認証コードを生成";
 "Data" = "データ";
-"DefaultSaveOption" = "デフォルトの保存オプション";
-"DownloadTheBitwardenApp" = "Pass-Y アプリをダウンロード";
-"EnsureItsValidJsonAndTryAgain" = "有効なJSONであることを確認し、もう一度やり直してください。";
-"FileCouldNotBeProcessed" = "ファイルを処理できませんでした";
-"GetVerificationCodesForAllYourAccounts" = "2段階認証を使用するあらゆるアカウントの認証コードを確認できます。";
 "Help" = "ヘルプ";
 "Import" = "インポート";
-"ImportingFromTwoFasPasswordProtectedNotSupported" = "2FASのパスワードで保護されたファイルからのインポートには対応しておりません。パスワード保護されていないエクスポートファイルでもう一度お試しください。";
-"ItemInformation" = "アイテム情報";
-"ItemsExported" = "認証コードがエクスポートされました";
-"ItemsImported" = "認証コードがインポートされました";
 "Key" = "キー";
-"KeyReadError" = "キーが読み込めません。";
-"LaunchTutorial" = "チュートリアルを開始";
 "LearnMoreLink" = "[詳細はこちら](%1$@)";
 "LocalCodes" = "ローカルのコード";
-"NeedHelpVisitOurHelpCenterForGuidance" = "助けが必要ですか？ヘルプセンターのガイドをご覧ください。";
-"NoAskMe" = "いいえ、毎回確認します";
-"NoCodes" = "表示するコードがありません";
 "None" = "なし";
 "NumberOfDigits" = "桁数";
-"OtpType" = "OTPの種類";
-"RefreshPeriod" = "更新頻度";
-"RequiredInformationIsMissing" = "「%1$@」に必須の情報がありません。入力欄を確認して再度お試しください。";
-"RequiredInformationMissing" = "必須の情報がありません";
-"SaveHere" = "ここに保存";
-"SaveThisAuthenticatorKeyHereOrAddItToALoginInYourBitwardenApp" = "この認証キーをここに保存するか、Pass-Y アプリでログイン情報に追加してください。";
-"SaveToBitwarden" = "Pass-Y に保存";
 "ScanCard" = "カードをスキャン";
 "PositionYourCardInTheFrameToScanIt" = "フレーム内にカードを配置するとスキャンできます";
 "EnableCameraPermissionInSettingsToScanYourCard" = "カードをスキャンするには設定でカメラ権限を許可してください。";
-"ScanComplete" = "スキャン完了";
-"ScanTheQRCodeInYourSettings" = "各種アカウントの2段階認証の設定時に表示される、QRコードを読み取ります。";
-"SecureYourAssetsWithBitwardenAuthenticator" = "Pass-Y Authenticator でアカウントを保護しましょう";
-"SetSaveLocallyAsYourDefaultSaveOption" = "「ローカルに保存」をデフォルトの保存オプションに設定しますか？";
-"SetSaveToBitwardenAsYourDefaultSaveOption" = "「Pass-Y に保存」をデフォルトの保存オプションに設定しますか？";
-"SignInUsingUniqueCodes" = "その時限りのコードでサインイン";
-"Skip" = "スキップ";
-"Steam" = "Steam";
-"StoreAllOfYourLoginsAndSyncVerificationCodesDirectlyWithTheAuthenticatorApp" = "すべてのログイン情報を格納し、認証アプリに認証コードを直接同期します。";
 "SyncWithBrowserDescriptionLong" = "%1$@ に接続するには、デフォルトのブラウザをPass-Yモバイルアプリと同期します。ブラウザが開いたら、プロンプトが表示されたらサインインを完了してください。同期が完了すると、このアプリに戻ります。";
-"SyncWithBitwardenApp" = "Pass-Y アプリと同期";
 "SyncWithBrowser" = "ブラウザーと同期";
-"SyncWithTheBitwardenApp" = "Pass-Y アプリと同期";
-"TakeMeToTheAppSettings" = "アプリの設定に移動";
-"TheDataFormatProvidedDoesntMatchWhatsExpected" = "提供されたデータ形式が想定と一致しません。ファイルを確認し、正しいデータ型が使用されているか確かめてください。";
-"UnableToSyncCodesFromTheBitwardenApp" = "Pass-Y アプリからコードを同期できません。両方のアプリが最新であることを確認してください。既存のコードには Pass-Y アプリでアクセスできます。";
-"UnexpectedDataFormat" = "想定されていないデータフォーマット";
-"UseYourDeviceCameraToScanCodes" = "端末のカメラでコードを読み取り";
-"VerificationCodeAdded" = "認証コードが追加されました";
-"WhenUsingTwoStepVerification" = "2段階認証を行う際、ユーザー名とパスワードに加えて、このアプリで生成されたコードを入力します。";
-"YesSetDefault" = "はい、デフォルトに設定します";
-"YouCanUpdateYourDefaultAnytimeInSettings" = "設定からいつでもデフォルトを変更できます。";
 "SelectAccount" = "アカウントを選択";
 /* The header for the account switcher sheet. This is always plural (maximally so) if applicable regardless of the number of accounts being displayed. */
 "Accounts" = "アカウント";
@@ -1033,7 +922,6 @@
 "Updating" = "更新中…";
 "EncryptionSettingsUpdated" = "暗号化設定が更新されました";
 "IntroducingArchive" = "アーカイブの紹介";
-"KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "今必要のないアイテムを安全に、しかし目につかないところに保管します。";
 "GoToArchive" = "アーカイブへ移動";
 "ItemTransfer" = "アイテムの移行";
 "TransferItemsToX" = "アイテムを %1$@ に移行";
@@ -1064,13 +952,8 @@
 "ArchiveEmptyDescriptionLong" = "検索結果や自動入力の候補には表示させたくないが、いつか必要になるかもしれないアイテムをアーカイブに保存しておきましょう。";
 "ArchiveItem" = "アイテムをアーカイブ";
 "OnceArchivedThisItemWillBeExcludedDescriptionLong" = "アーカイブすると、このアイテムは検索結果と自動入力の候補から除外されます。";
-"ArchivingItemsIsAPremiumFeatureDescriptionLong" = "アイテムのアーカイブはプレミアム機能です。現在のプランではこの機能にはアクセスできません。";
-"AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "添付ファイルはプレミアム機能です。現在のプランにはこの機能へのアクセス権が含まれていません。";
 "UpgradeToPremium" = "プレミアムにアップグレード";
 "ThisItemIsArchived" = "このアイテムはアーカイブされています。";
-"YourPremiumSubscriptionEnded" = "プレミアムサブスクリプションが終了しました";
-"YourPremiumSubscriptionEndedArchiveDescriptionLong" = "アーカイブへのアクセスを回復するには、プレミアム サブスクリプションを再開してください。再開前にアーカイブされたアイテムの詳細を編集した場合、そのアイテムは保管庫に戻されます。";
-"RestartPremium" = "プレミアムを再開";
 "ThisItemIsArchivedSavingChangesWillRestoreItToYourVault" = "このアイテムはアーカイブされています。変更を保存すると、保管庫に復元されます。";
 "SettingUpAutofill" = "オートフィルを設定中…";
 "AddEmail" = "メールを追加";
@@ -1081,7 +964,6 @@
 "IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "この Send を表示するには、各個人がこのパスワードを入力する必要があります";
 "SpecificPeople" = "特定の人";
 "WhoCanView" = "表示できる人";
-"SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "特定のユーザーとの共有はプレミアム機能です。現在のプランではこの機能にはアクセスできません。";
 "Alias" = "エイリアス";
 "CertificateAlias" = "証明書のエイリアス";
 "TheCertificateCouldNotBeInstalled" = "証明書をインストールできませんでした。";
@@ -1108,98 +990,19 @@
 "TurnOnNow" = "今すぐオンにする";
 "AcceptTransfer" = "転送を承認する";
 "YourPasswordAndHintCannotBeTheSamePleaseChooseADifferentHint" = "パスワードとヒントを同じにすることはできません。別のヒントを選択してください。";
-"Plan" = "プラン";
 "Premium" = "プレミアム";
 "Active" = "有効";
 "Canceled" = "キャンセル済み";
-"PastDue" = "期限切れ";
-"PendingCancellation" = "キャンセル保留中";
-"Unpaid" = "未払い";
-"UpdatePayment" = "支払方法を更新";
-"BillingAmount" = "請求額";
-"StorageCost" = "ストレージコスト";
-"Discount" = "割引";
-"EstimatedTax" = "推定税額";
-"Total" = "合計";
-"ManagePlan" = "プランの管理";
-"CancelPremium" = "プレミアムをキャンセル";
-"ExternalLink" = "外部リンク";
-"YourNextChargeIsForXDueOnY" = "次のお支払いは**%1$@**で、期限は**%2$@**です。";
-"WeCouldNotProcessYourPaymentUpdateYourPaymentMethodDescriptionLong" = "お支払いを処理できませんでした。**%1$@** のサブスクリプションが終了する前に、お支払い方法を更新してください。";
-/* Error message shown when the Premium Plan screen fails to load subscription data, with a prompt to retry. */
-"WeCouldntLoadYourSubscriptionDetailsPleaseRetry" = "サブスクリプション情報を読み込めませんでした。もう一度やり直してください。";
-"YourSubscriptionWasCanceledOnXDescriptionLong" = "**%1$@** でサブスクリプションがキャンセルされました。プレミアム機能を引き続き使用するには再加入してください。";
-"YourSubscriptionWasSuspendedOnXDescriptionLong" = "あなたのサブスクリプションは**%1$@**に一時停止されました。再度有効にするには、過去の未払いの請求を解決してください。";
-"YourSubscriptionExpiredOnXDescriptionLong" = "**%1$@** でサブスクリプションの有効期限が切れました。プレミアム機能を引き続き使用するには再加入してください。";
-"YourSubscriptionIsScheduledToCancelOnXDescriptionLong" = "あなたのサブスクリプションは **%1$@** でキャンセルされる予定です。その前にいつでも再開できます。";
-"PerMonth" = "/ 月";
-/* VoiceOver reading of "PerMonth", spoken instead of shown. */
-"PerMonthVoiceOver" = "/月";
-"PerYear" = "/ 年";
-/* VoiceOver reading of "PerYear", spoken instead of shown. */
-"PerYearVoiceOver" = "/年";
-"XAmountPerCadence" = "%1$@ %2$@";
-/* %1$@ is an amount and cadence together, e.g. "$1.65 / month". */
-"XCancelAnytime" = "%1$@ · いつでもキャンセル可能";
-/* VoiceOver reading of "XCancelAnytime", spoken instead of shown. */
-"XCancelAnytimeVoiceOver" = "%1$@ · いつでもキャンセル可能";
-"NegativeX" = "-%1$@";
-"UnknownStatus" = "不明";
-"YourSubscriptionStatusIsUnknownVisitTheWebAppDescriptionLong" = "サブスクリプションのステータスが確認できませんでした。詳細についてはウェブアプリをご覧いただくか、最新バージョンにアップデートしてください。";
-/* Headline on the Premium upgrade screen. */
-"UnlockAdvancedProtection" = "高度な保護をアンロックする";
-/* Premium benefit list item. */
-"BreezeThrough2faWithBuiltInCodes" = "内蔵コードで二要素認証もスムーズに";
-/* Premium benefit list item. */
-"RunReportsToFindRiskyPasswords" = "危険なパスワードを見つけるためのレポートを実行";
-/* Premium benefit list item. */
-"KeepDocumentsSafeAndEncrypted" = "ドキュメントを安全に暗号化する";
-/* Premium benefit list item. */
-"AddATrustedEmergencyContact" = "信頼できる緊急連絡先を追加";
-/* Premium benefit list item. */
-"IdentifyUnsecureWebsites" = "セキュリティ保護されていないウェブサイトを特定する";
-/* Premium benefit list item. */
-"FlagAccountsWithInactive2fa" = "非アクティブな二要素認証アカウントにフラグを付ける";
-/* Premium benefit list item; "Send" is the Bitwarden Send feature name and shouldn't be translated. */
-"ShareFilesSecurelyWithAnyoneUsingSend" = "Send を使用して誰でも安全にファイルを共有";
-/* Premium benefit list item. */
-"Receive247PrioritySupport" = "24時間年中無休の優先サポートを受ける";
-"BuiltInAuthenticator" = "認証機能を内蔵";
-"EmergencyAccess" = "緊急アクセス";
-"PaymentNotReceivedYet" = "支払いはまだ受信されていません";
-"ReturnToStripeInYourBrowserToFinishYourUpgradeDescriptionLong" = "アップグレードを完了するには、ブラウザの Stripe に戻ってください。";
-"SecureCheckoutDidntLoad" = "セキュアなチェックアウトが読み込まれませんでした";
-"WeHadTroubleOpeningThePaymentPageDescriptionLong" = "支払いページを開く際に問題がありました。もう一度やり直してください。";
-"SecureFileStorage" = "セキュアなファイルストレージ";
-"BreachMonitoring" = "情報漏洩の監視";
-"ConfirmingYourUpgrade" = "アップグレードを確認中…";
-"OpeningCheckout" = "チェックアウトを開いています…";
-"UpgradePending" = "アップグレードを保留中";
-"YourUpgradeIsBeingProcessedDescriptionLong" = "アップグレードは現在処理中です。完了するまで無料プランのままになります。今すぐ同期して確認するか、続行して自動的に更新させてください。";
-"UpgradedToPremium" = "プレミアムにアップグレード";
-"SubscriptionNeedsAttention" = "サブスクリプションに注意が必要です";
-"CheckYourPlanForDetails" = "詳細はプランをご確認ください。";
-"ViewPlan" = "プランを表示";
-"YouNowHaveAccessToAdvancedSecurityDescriptionLong" = "高度なセキュリティ機能にアクセスできるようになりました。プレミアムに含まれる機能の詳細をご覧ください。";
-"YouNowHaveAccessToAllAdvancedSecurityFeatures" = "すべての高度なセキュリティ機能にアクセスできるようになりました。";
-/* Footer on the Premium upgrade screen; "Stripe" is the payment processor's name and shouldn't be translated. */
-"YoullCompleteThePurchaseWithStripeSecureCheckout" = "Stripe の安全なチェックアウトで購入を完了します。";
-"ContinueToStripe" = "Stripe へ進みますか？";
-"YoullBeTakenToStripeToManageYourSubscriptionCancellation" = "サブスクリプションのキャンセルを管理するために Stripe に移動します。";
 "UserIDCopiedToTheClipboard" = "ユーザー ID をクリップボードにコピーしました";
 "UserID" = "ユーザー ID";
 "CopyUserID" = "ユーザー ID をコピー";
 "UserIDUnavailable" = "ユーザー ID は利用できません";
-"ToManageYourPremiumSubscriptionDescriptionLong" = "プレミアムサブスクリプションを管理するには、PC でウェブ保管庫にログインしてください。";
-"CheckYourConnectionAndTryAgain" = "接続を確認して再試行してください。";
-"PricingUnavailable" = "料金が利用できません";
 "BankAccount" = "銀行口座";
 "BankAccounts" = "銀行口座";
 "License" = "免許証";
 "Licenses" = "免許証";
 "Passport" = "パスポート";
 "Passports" = "パスポート";
-"LicenseDetails" = "免許証の詳細";
 "DateOfBirth" = "生年月日";
 "IssuingCountry" = "発行国";
 "IssuingStateProvince" = "発行都道府県";
@@ -1207,7 +1010,6 @@
 "IssueDate" = "発行日";
 "ExpirationDate" = "有効期限日";
 "LicenseClass" = "免許種別";
-"PassportDetails" = "パスポートの詳細";
 /* Label for the sex/gender field as printed on a passport (e.g. "M", "F", "X"). */
 "Sex" = "性別";
 "BirthPlace" = "出生地";
@@ -1218,7 +1020,6 @@
 "NationalIdentificationNumber" = "国民識別番号";
 /* Label for the government authority or office that issued the passport. */
 "IssuingAuthorityOffice" = "発行機関/事務所";
-"AccountDetails" = "口座の詳細";
 "BankName" = "銀行名";
 "NameOnAccount" = "口座名義";
 "AccountType" = "口座種別";
@@ -1262,7 +1063,6 @@
 "DoubleTapToCloseThePicker" = "ダブルタップでピッカーを閉じる";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "将来の日付は利用できません";
-"PremiumRequiredTOTPDescriptionLong" = "認証キー（TOTP）はプレミアム機能です。現在のプランにはこの機能へのアクセス権が含まれていません。";
 /* Toast shown after a login item is saved. */
 "LoginSaved" = "ログイン情報を保存しました";
 /* Toast shown after a card item is saved. */
@@ -1283,10 +1083,5 @@
 "SyncUnsuccessful" = "同期に失敗しました";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "サーバーとあなたの保管庫を同期できませんでした。あなたの保管庫は最新の変更を反映していない可能性があります。 後で自動的に同期しますが、今すぐ再試行することもできます。";
 "TextToShareRequired" = "共有するテキスト (必須)";
-/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "このレポートに含まれているもの";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "このデバイスにローカル保存されているコードのみをエクスポートします。同期されたコードは含まれません。";
-"ConfirmExport" = "エクスポートの確認";
-"ForYourSecurityDontShareOrSendDescriptionLong" = "このエクスポートデータは暗号化されていない形式の保管庫データを含んでいます。メールなどのセキュリティ保護されていない方法で共有したり保管したりしないでください。使用した後はすぐに削除してください。";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "ログイン情報の作成";
