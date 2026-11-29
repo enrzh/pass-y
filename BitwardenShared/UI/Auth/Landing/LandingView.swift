@@ -136,16 +136,6 @@ struct LandingView: View {
                         .accessibilityIdentifier("CreateAccountButton")
                     }
 
-                    if store.state.hasOfflineCopy {
-                        Button {
-                            store.send(.openOfflineCopy)
-                        } label: {
-                            Label(Localizations.openICloudOfflineCopy, systemImage: "icloud")
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityIdentifier("OpenOfflineCopyButton")
-                    }
-
                     Button {
                         store.send(.showPreLoginSettings)
                     } label: {

@@ -47,12 +47,17 @@ backup password you set; nothing else receives it. The backup password stays in 
 
 Off by default. If you switch on Settings > Vault > iCloud offline copy, Pass-Y stores your vault in the encrypted form
 your server already holds in the app's own iCloud container of your iCloud account (not visible in Files) and on this
-device, so you can open it read-only when the server cannot be reached. The copy contains the encrypted items and
+device, so a login can open your vault when the server cannot be reached. The copy contains the encrypted items and
 folders, your encrypted account keys, the key derivation settings, your e-mail address, the server address and the
 time of the copy. It opens only with your master password; there is no extra key and no sign-in token in it, and no
 plain text. Attachments, Sends, the trash and organization items are not included. Logging out keeps the copy;
-switching it off, "Delete copy" in the viewer and deleting your account delete it. Anyone who can read your iCloud data
+switching it off and deleting your account delete it. Anyone who can read your iCloud data
 and knows or guesses your master password can open it, so use a strong master password.
+
+## Changes made while the server is unreachable
+
+Items you add or edit while your server cannot be reached are kept encrypted on this device until they are sent to your
+server, also if you log out meanwhile; deleting your account removes them.
 
 ## On your device
 
@@ -65,9 +70,9 @@ If you write to support@aiity.de, your email address and message are used to ans
 
 ## Your control
 
-Remove an account in the app (log out) to delete its data from the device. Delete your account on the server in
+Remove an account in the app (log out) to delete its data from the device (the iCloud offline copy and changes not yet sent stay, see above). Delete your account on the server in
 Settings > Account security > Delete account. Deleting the app removes its local data; an iCloud offline copy stays in
-your iCloud until you delete it (Delete copy in the viewer, or in the iOS Settings under your name > iCloud > Manage
+your iCloud until you delete it (turn the switch off, or in the iOS Settings under your name > iCloud > Manage
 storage). For rights under the GDPR
 concerning data you sent to the developer, write to support@aiity.de.
 
@@ -114,13 +119,16 @@ Geräts.
 
 **iCloud-Offline-Kopie:** Standardmäßig aus. Schaltest du Einstellungen > Tresor > iCloud-Offline-Kopie ein, legt
 Pass-Y deinen Tresor in der verschlüsselten Form, die auch dein Server hat, im eigenen iCloud-Container der App in deiner
-iCloud (in Dateien nicht sichtbar) und auf diesem Gerät ab, damit du ihn schreibgeschützt öffnen kannst, wenn der
+iCloud (in Dateien nicht sichtbar) und auf diesem Gerät ab, damit eine Anmeldung deinen Tresor öffnen kann, wenn der
 Server nicht erreichbar ist. Die Kopie enthält die verschlüsselten Einträge und Ordner, deine verschlüsselten
 Kontoschlüssel, die Einstellungen der Schlüsselableitung, deine E-Mail-Adresse, die Serveradresse und den Zeitpunkt.
 Sie öffnet sich nur mit deinem Master-Passwort; sie enthält keinen zusätzlichen Schlüssel, kein Anmelde-Token und
 keinen Klartext. Anhänge, Sends, Papierkorb und Einträge von Organisationen sind nicht enthalten. Beim Abmelden bleibt
-sie erhalten; Ausschalten, „Kopie löschen" in der Ansicht und das Löschen des Kontos löschen sie. Wer deine iCloud-Daten
+sie erhalten; Ausschalten und das Löschen des Kontos löschen sie. Wer deine iCloud-Daten
 lesen kann und dein Master-Passwort kennt oder errät, kann sie öffnen; wähle daher ein starkes Master-Passwort.
+
+**Änderungen ohne Server:** Einträge, die du ohne erreichbaren Server anlegst oder änderst, bleiben verschlüsselt auf
+dem Gerät, bis sie an deinen Server gesendet sind, auch wenn du dich zwischenzeitlich abmeldest; das Löschen des Kontos entfernt sie.
 
 **Auf dem Gerät:** Kamera, NFC, Face ID und Touch ID dienen nur zum Scannen, für Sicherheitsschlüssel und zum
 Entsperren. Diese Daten verlassen das Gerät nicht. Diagnoseprotokolle bleiben auf dem Gerät, außer du teilst sie
@@ -128,8 +136,8 @@ selbst.
 
 **Support:** Schreibst du an support@aiity.de, werden deine Adresse und Nachricht zur Beantwortung verwendet.
 
-**Deine Kontrolle:** Abmelden entfernt die Kontodaten vom Gerät. Das Konto auf dem Server löschst du unter
+**Deine Kontrolle:** Abmelden entfernt die Kontodaten vom Gerät (die iCloud-Offline-Kopie und noch nicht gesendete Änderungen bleiben, siehe oben). Das Konto auf dem Server löschst du unter
 Einstellungen > Kontosicherheit > Konto löschen. Eine iCloud-Offline-Kopie bleibt nach dem Löschen der App in deiner
-iCloud, bis du sie löschst („Kopie löschen" in der Ansicht oder in den iOS-Einstellungen unter deinem Namen > iCloud >
+iCloud, bis du sie löschst (Schalter ausschalten oder in den iOS-Einstellungen unter deinem Namen > iCloud >
 Speicher verwalten). Für Rechte nach der DSGVO zu Daten, die du an den Entwickler
 gesendet hast, schreibe an support@aiity.de.

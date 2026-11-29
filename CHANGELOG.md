@@ -4,7 +4,7 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased - v1.30.0 (build 6) - iCloud offline copy, Bitwarden cloud sign-in
+## Unreleased - v1.30.0 (build 6) - offline copy and offline saving, Bitwarden cloud sign-in
 
 - Login screen: the "App settings" gear is no longer cut off at the bottom.
 - Sign in to Bitwarden's cloud: the first screen offers bitwarden.com, bitwarden.eu or a self-hosted server (no
@@ -15,20 +15,27 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
   master-password-wrapped user key, KDF settings and account key state, e-mail, server URL, date) in the app's own
   iCloud Documents container `iCloud.de.aiity.passy` (not visible in Files) and in a local cache. Written right away
   when switched on and after each successful sync when something changed (main app only).
-- "Open iCloud offline copy" on the login and unlock screens when a copy exists: enter the master password, then browse,
-  search, view details, copy values (clipboard settings apply) and see verification codes, read-only, without server
-  contact, account or tokens (own in-memory SDK client). Closes on Close, Lock and after the vault timeout in the
-  background. Works after logout, a reinstall or on a new device with the same iCloud account.
-- Logout keeps the copy; switching off, "Delete copy" in the viewer and deleting the account delete it in iCloud and on
+- No separate offline screen: when a login cannot reach the server (transport error or HTTP 502/503/504) and a copy
+  exists for that e-mail address and server, the master password restores the vault from it into the normal vault
+  (lists, search, item pages, codes), also after logout, a reinstall or on a new device. A wrong password writes
+  nothing; a signed-in account is never overwritten. The restored account has no session: after a lock the normal login
+  appears again and uses the server when it is back. AutoFill needs a normal login.
+- Save while the server is down: new and edited personal items are kept on the device (apart from the synced data, so
+  a sync or logout keeps them), marked "Not sent to the server yet" and sent with the next sync. An item changed on
+  the server meanwhile is kept as a separate "(offline change)" item. Deleting, attachments, folders, organization
+  items and saving from AutoFill still need the server. Unsent items are not in the iCloud copy.
+- With saved items on screen, an unreachable server shows a short note instead of an error dialog.
+- A server that answers nothing counts as unreachable after 20 s (was 60 s); the login page no longer waits for the
+  "known device" check before the password can be typed.
+- Logout keeps the copy; switching off and deleting the account delete it in iCloud and on
   the device. Not available without a master password or when the organization policy disables the personal export
   (an existing copy is deleted then). Organization items are not included.
 - iCloud signed out or unavailable: the copy stays on the device and the status under the switch says so; deleting
   then removes the local copy and says that the copy in iCloud may remain.
 - PRIVACY.md and SUPPORT.md describe the copy (they no longer say that no vault data goes to iCloud). DEBUG only:
   `-PassYOfflineCopyDirectory <path>` for Simulator tests.
-- End to end in the Simulator (`PassYUITests/Manual/OfflineCopyTests`, outside the UI chain): sync with a local
-  Vaultwarden, switch on, log out, stop the server, reinstall, open the copy (wrong password fails), items and codes in
-  English and German.
+- End to end in the Simulator against a local Vaultwarden: `PassYUITests/Manual/OfflineCopyTests` (outside the UI
+  chain).
 
 ## v1.29.0 (2026-11-27) - Encrypted backup
 Version 1.29.0 (build 5), tag `v1.29.0`, submitted to App Review on 2026-11-28 in place of 1.28.0; no validator verdict

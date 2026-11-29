@@ -33,6 +33,9 @@ struct ViewItemState: Equatable, Sendable {
     /// The user's folders ("Move to folder").
     var folders = [FolderView]()
 
+    /// Whether the item was saved on this device only and still has to be sent to the server.
+    var isNotSentYet = false
+
     /// The current state. If this state is not `.loading`, this value will contain an associated value with the
     /// appropriate internal state.
     var loadingState: LoadingState<CipherItemState> = .loading(nil)

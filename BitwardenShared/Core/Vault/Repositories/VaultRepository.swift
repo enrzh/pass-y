@@ -156,6 +156,12 @@ public protocol VaultRepository: AnyObject {
     ///
     func hasMinimumCipherCount(_ count: Int) async throws -> Bool
 
+    /// Whether an item still has to be sent to the server (added or edited while it could not be reached).
+    ///
+    /// - Parameter id: The item's ID.
+    ///
+    func hasPendingChange(cipherId id: String) async -> Bool
+
     /// Returns whether the user's vault is empty.
     ///
     /// - Returns: Whether the user's vault is empty.
@@ -737,6 +743,10 @@ extension DefaultVaultRepository: VaultRepository {
 
     func hasMinimumCipherCount(_ count: Int) async throws -> Bool {
         try await cipherService.cipherCount() >= count
+    }
+
+    func hasPendingChange(cipherId id: String) async -> Bool {
+        await cipherService.hasPendingChange(cipherId: id)
     }
 
     func isVaultEmpty() async throws -> Bool {

@@ -108,16 +108,6 @@ struct VaultUnlockView: View {
                         .accessibilityIdentifier("UnlockVaultButton")
                     }
                     biometricAuthButton
-
-                    if store.state.hasOfflineCopy, !store.state.isInAppExtension {
-                        Button {
-                            store.send(.openOfflineCopy)
-                        } label: {
-                            Label(Localizations.openICloudOfflineCopy, systemImage: "icloud")
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityIdentifier("OpenOfflineCopyButton")
-                    }
                 }
                 .padding(.horizontal, PassYDesign.Spacing.large)
             }

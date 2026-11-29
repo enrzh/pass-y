@@ -24,6 +24,9 @@ final class CertificateHTTPClient: NSObject, HTTPClient, @unchecked Sendable {
 
         // Create a session configuration with a delegate
         let configuration = URLSessionConfiguration.default
+        // Pass-Y: a server that answers nothing counts as unreachable after 20 s instead of 60 s, so a login falls back
+        // to the iCloud offline copy and a save is kept for later without a long wait. (Idle time, not total time.)
+        configuration.timeoutIntervalForRequest = 20
         urlSession = URLSession(
             configuration: configuration,
             delegate: self,

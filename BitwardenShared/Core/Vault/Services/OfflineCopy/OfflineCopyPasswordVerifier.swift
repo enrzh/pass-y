@@ -2,48 +2,28 @@ import BitwardenKit
 import BitwardenSdk
 import Foundation
 
-// MARK: - OfflineCopyVault
+// MARK: - OfflineCopyPasswordVerifier
 
-/// An opened offline copy: the decrypted items and folders, held in memory only by the viewer, and the TOTP generator.
-/// Releasing it releases the in-memory SDK client and its keys.
+/// Checks that a master password opens an offline copy.
 ///
-protocol OfflineCopyVault: AnyObject {
-    /// The decrypted items (personal items of the copy, sorted by name).
-    var items: [CipherView] { get }
-
-    /// The decrypted folders, sorted by name.
-    var folders: [FolderView] { get }
-
-    /// The number of items that could not be decrypted.
-    var undecryptableItemCount: Int { get }
-
-    /// Generates the current verification code of a TOTP key.
-    func totpCode(for key: String, date: Date) throws -> TOTPCodeModel
-}
-
-// MARK: - OfflineCopyVaultOpener
-
-/// Opens an offline copy with the master password.
-///
-protocol OfflineCopyVaultOpener {
-    /// Decrypts a copy.
+protocol OfflineCopyPasswordVerifier {
+    /// Opens the copy's user key.
     ///
     /// - Parameters:
     ///   - copy: The copy.
     ///   - password: The master password.
-    /// - Returns: The opened copy.
     /// - Throws: `OfflineCopyError.wrongPassword` when the password does not open the user key.
     ///
-    func open(_ copy: OfflineVaultCopy, password: String) async throws -> OfflineCopyVault
+    func verify(_ copy: OfflineVaultCopy, password: String) async throws
 }
 
-// MARK: - DefaultOfflineCopyVaultOpener
+// MARK: - DefaultOfflineCopyPasswordVerifier
 
-/// Opens a copy with its own SDK client that exists only for the viewer: no token provider, no server contact, an
-/// in-memory state bridge and no repositories, so nothing is written to the app's accounts, keychain or database.
+/// Checks with its own SDK client that exists only for the check: no token provider, no server contact, an in-memory
+/// state bridge, so nothing is written to the app's accounts, keychain or database.
 ///
-struct DefaultOfflineCopyVaultOpener: OfflineCopyVaultOpener {
-    func open(_ copy: OfflineVaultCopy, password: String) async throws -> OfflineCopyVault {
+struct DefaultOfflineCopyPasswordVerifier: OfflineCopyPasswordVerifier {
+    func verify(_ copy: OfflineVaultCopy, password: String) async throws {
         let client = Client(
             tokenProvider: OfflineCopyNoTokens(),
             settings: nil,
@@ -68,46 +48,6 @@ struct DefaultOfflineCopyVaultOpener: OfflineCopyVaultOpener {
         } catch {
             throw OfflineCopyError.wrongPassword
         }
-
-        return try await DefaultOfflineCopyVault(client: client, copy: copy)
-    }
-}
-
-// MARK: - DefaultOfflineCopyVault
-
-/// The `OfflineCopyVault` of `DefaultOfflineCopyVaultOpener`.
-///
-final class DefaultOfflineCopyVault: OfflineCopyVault {
-    /// The in-memory SDK client (holds the user key).
-    private let client: BitwardenSdkClient
-
-    let items: [CipherView]
-    let folders: [FolderView]
-    let undecryptableItemCount: Int
-
-    /// Decrypts the items and folders of a copy with an initialized client.
-    init(client: BitwardenSdkClient, copy: OfflineVaultCopy) async throws {
-        self.client = client
-        let ciphersClient = client.vault().ciphers()
-        var items = [CipherView]()
-        var failures = 0
-        for item in copy.items {
-            do {
-                try await items.append(ciphersClient.decrypt(cipher: Cipher(responseModel: item)))
-            } catch {
-                failures += 1
-            }
-        }
-        let foldersClient = client.vault().folders()
-        self.folders = copy.folders
-            .compactMap { try? foldersClient.decrypt(folder: Folder(folderResponseModel: $0)) }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        self.items = items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        undecryptableItemCount = failures
-    }
-
-    func totpCode(for key: String, date: Date) throws -> TOTPCodeModel {
-        try client.vault().generateTOTPCode(for: key, date: date)
     }
 }
 

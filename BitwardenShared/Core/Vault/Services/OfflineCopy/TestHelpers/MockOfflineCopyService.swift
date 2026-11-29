@@ -8,10 +8,10 @@ import Foundation
 class MockOfflineCopyService: OfflineCopyService {
     var copiesResult = OfflineCopyList()
     var copiesCallCount = 0
-    var hasCopiesResult = false
     var deleteCopyUserIds = [String]()
     var deleteCopyError: Error?
-    var loadCopyResult: Result<OfflineVaultCopy, Error> = .failure(OfflineCopyError.unreadable)
+    var restoreAccountCalls = [(email: String, password: String)]()
+    var restoreAccountResult: Result<OfflineCopySummary?, Error> = .success(nil)
     var scheduleUpdateCount = 0
     var setEnabledCalls = [(isEnabled: Bool, userId: String)]()
     var setEnabledError: Error?
@@ -29,12 +29,9 @@ class MockOfflineCopyService: OfflineCopyService {
         if let deleteCopyError { throw deleteCopyError }
     }
 
-    func hasCopies() async -> Bool {
-        hasCopiesResult
-    }
-
-    func loadCopy(_ summary: OfflineCopySummary) async throws -> OfflineVaultCopy {
-        try loadCopyResult.get()
+    func restoreAccount(email: String, password: String) async throws -> OfflineCopySummary? {
+        restoreAccountCalls.append((email, password))
+        return try restoreAccountResult.get()
     }
 
     func scheduleUpdate() {

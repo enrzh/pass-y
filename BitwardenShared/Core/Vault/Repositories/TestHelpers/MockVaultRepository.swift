@@ -10,6 +10,8 @@ import TestHelpers
 class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
+    var pendingChangeCipherIds = Set<String>()
+
     var addCipherCiphers = [CipherView]()
     var addCipherResult: Result<CipherView, Error> = .success(.fixture())
 
@@ -286,6 +288,10 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
 
     func hasMinimumCipherCount(_ count: Int) async throws -> Bool {
         try hasMinimumCipherCountResult.get()
+    }
+
+    func hasPendingChange(cipherId id: String) async -> Bool {
+        pendingChangeCipherIds.contains(id)
     }
 
     func isVaultEmpty() async throws -> Bool {

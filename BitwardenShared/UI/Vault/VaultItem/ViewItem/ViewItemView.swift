@@ -155,6 +155,11 @@ struct ViewItemView: View {
     private func details(for state: ViewVaultItemState) -> some View {
         // Native `Form` of PassYDesign rows (Apple Passwords look): sections, rows and separators come from the system.
         Form {
+            if store.state.isNotSentYet {
+                Label(Localizations.notSentToTheServerYet, systemImage: "arrow.up.circle")
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("NotSentYetLabel")
+            }
             ViewItemDetailsView(
                 store: store.child(
                     state: { _ in state },

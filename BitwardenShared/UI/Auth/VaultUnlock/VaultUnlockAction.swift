@@ -12,9 +12,6 @@ enum VaultUnlockAction: Equatable {
     /// The value for the master password was changed.
     case masterPasswordChanged(String)
 
-    /// The "Open iCloud offline copy" button was pressed.
-    case openOfflineCopy
-
     /// A forwarded profile switcher action.
     case profileSwitcher(ProfileSwitcherAction)
 

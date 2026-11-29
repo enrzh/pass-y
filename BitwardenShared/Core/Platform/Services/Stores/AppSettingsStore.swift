@@ -204,6 +204,12 @@ protocol AppSettingsStore: AnyObject {
     ///
     func offlineCopySettings(userId: String) -> OfflineCopySettings?
 
+    /// The items of an account that still have to be sent to the server.
+    ///
+    /// - Parameter userId: The user ID associated with the changes.
+    ///
+    func pendingCipherChanges(userId: String) -> [PendingCipherChange]?
+
     /// Gets the cached Fill-Assist rules data for the user ID.
     ///
     /// - Parameter userId: The user ID associated with the cached data.
@@ -526,6 +532,14 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the configuration.
     ///
     func setOfflineCopySettings(_ settings: OfflineCopySettings?, userId: String)
+
+    /// Stores the items of an account that still have to be sent to the server.
+    ///
+    /// - Parameters:
+    ///   - changes: The changes, `nil` when there are none.
+    ///   - userId: The user ID associated with the changes.
+    ///
+    func setPendingCipherChanges(_ changes: [PendingCipherChange]?, userId: String)
 
     /// Sets whether the Fill Assist feature is enabled for the user ID.
     ///
@@ -995,6 +1009,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case disableWebIcons
         case encryptedBackupSettings(userId: String)
         case offlineCopySettings(userId: String)
+        case pendingCipherChanges(userId: String)
         case encryptedPin(userId: String)
         case events(userId: String)
         case fillAssistCachedData(userId: String)
@@ -1097,6 +1112,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "encryptedBackupSettings_\(userId)"
             case let .offlineCopySettings(userId):
                 "offlineCopySettings_\(userId)"
+            case let .pendingCipherChanges(userId):
+                "pendingCipherChanges_\(userId)"
             case let .encryptedPin(userId):
                 "protectedPin_\(userId)"
             case let .events(userId):
@@ -1397,6 +1414,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .offlineCopySettings(userId: userId))
     }
 
+    func pendingCipherChanges(userId: String) -> [PendingCipherChange]? {
+        fetch(for: .pendingCipherChanges(userId: userId))
+    }
+
     func fillAssistCachedData(userId: String) -> FillAssistCachedData? {
         fetch(for: .fillAssistCachedData(userId: userId))
     }
@@ -1567,6 +1588,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setOfflineCopySettings(_ settings: OfflineCopySettings?, userId: String) {
         store(settings, for: .offlineCopySettings(userId: userId))
+    }
+
+    func setPendingCipherChanges(_ changes: [PendingCipherChange]?, userId: String) {
+        store(changes, for: .pendingCipherChanges(userId: userId))
     }
 
     func setFillAssistCachedData(_ data: FillAssistCachedData?, userId: String) {

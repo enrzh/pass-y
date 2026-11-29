@@ -97,12 +97,13 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
                 .settings?.disableUserRegistration == true
             await regionHelper.loadRegion()
             await refreshProfileState()
-            state.hasOfflineCopy = await services.offlineCopyService.hasCopies()
-            // With an offline copy (reinstall, new device, server down) the page stays so the copy can be opened.
-            if state.serverHost == nil, !hasPromptedForServer, !state.hasOfflineCopy {
-                // First launch: Pass-Y has no default server, so ask for it straight away.
+            if state.serverHost == nil, !hasPromptedForServer {
+                // First launch: Pass-Y has no default server, so take it from an iCloud offline copy (reinstall, new
+                // device) or ask for it straight away.
                 hasPromptedForServer = true
-                await presentRegionSelector()
+                if await !useServerOfOfflineCopy() {
+                    await presentRegionSelector()
+                }
             }
         case .continuePressed:
             guard state.serverHost != nil else {
@@ -124,8 +125,6 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
             coordinator.navigate(to: .startRegistration, context: self)
         case let .emailChanged(newValue):
             state.email = newValue
-        case .openOfflineCopy:
-            coordinator.navigate(to: .offlineCopy)
         case let .profileSwitcher(profileAction):
             handleProfileSwitcherAction(profileAction)
         case let .rememberMeChanged(newValue):
@@ -149,6 +148,25 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
             title: Localizations.loggingInOn,
             currentRegion: state.region,
         )
+    }
+
+    /// Fills in the server and e-mail address of the iCloud offline copy when there is exactly one.
+    ///
+    /// - Returns: Whether the server was set.
+    ///
+    private func useServerOfOfflineCopy() async -> Bool {
+        let copies = await services.offlineCopyService.copies().copies
+        guard copies.count == 1, let urls = copies[0].environmentURLs, !urls.isEmpty else { return false }
+        let region: RegionType = switch urls {
+        case .defaultUS: .unitedStates
+        case .defaultEU: .europe
+        default: .selfHosted
+        }
+        await setRegion(region, urls)
+        if state.email.isEmpty {
+            state.email = copies[0].email
+        }
+        return true
     }
 
     /// Returns the cached pre-auth server config when its vault host matches the current pre-auth

@@ -639,6 +639,8 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             cipherDataStore: dataStore,
             fileAPIService: apiService,
             stateService: stateService,
+            appSettingsStore: appSettingsStore,
+            handlesPendingChanges: appContextHelper.appContext == .mainApp,
         )
 
         let clientBuilder = DefaultClientBuilder(
@@ -1206,6 +1208,8 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let offlineCopyService = DefaultOfflineCopyService(
             appContextHelper: appContextHelper,
             appSettingsStore: appSettingsStore,
+            cipherService: cipherService,
+            environmentService: environmentService,
             errorReporter: errorReporter,
             exportVaultService: exportVaultService,
             folderService: folderService,

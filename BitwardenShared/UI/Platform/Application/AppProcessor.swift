@@ -795,6 +795,17 @@ extension AppProcessor: SyncServiceDelegate {
         )))
     }
 
+    func didSendPendingChanges(_ result: PendingCipherChangesResult) {
+        let title = if result.failed > 0 {
+            Localizations.offlineChangesRefused(result.failed)
+        } else if result.copies > 0 {
+            Localizations.offlineChangesSentAsCopies(result.copies)
+        } else {
+            Localizations.offlineChangesSent(result.sent)
+        }
+        coordinator?.showToast(title)
+    }
+
     func securityStampChanged(userId: String) async {
         // Log the user out if their security stamp changes.
         await logOutAutomatically(userId: userId)

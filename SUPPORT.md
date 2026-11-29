@@ -72,16 +72,22 @@ to a folder you choose, for example in iCloud Drive. It runs at most once a day 
 Back up now; the last 5 files are kept. Not included: attachments, Sends, items in the trash and items of
 organizations. Without the backup password the files cannot be opened.
 
+### When the server is not reachable
+
+Signed in, Pass-Y shows the items saved on the device. New and edited personal items are kept on the device, marked
+"Not sent to the server yet", and sent with the next sync; if the item was changed on the server too, your version is
+added as a separate "(offline change)" item. Deleting, attachments, folders, organization items and saving from AutoFill
+need the server.
+
 ### iCloud offline copy
 
 Settings > Vault > iCloud offline copy keeps your encrypted vault in your iCloud and on this device and updates it after
-each sync. There is no extra password and nothing to pick: when your server cannot be reached, tap Open iCloud offline
-copy on the login or unlock screen and enter your master password. The copy opens read-only (search, details, copy
-values, verification codes) without contacting the server and without signing you in; it also opens after logging
-out, after a reinstall and on a new device with the same iCloud account. Use the master password the account had when
-the copy was saved. Logging out keeps the copy; turning the switch off, Delete copy in the viewer or deleting your
-account deletes it from iCloud and the device. Not included: attachments, Sends, the trash and organization items. It
-is not available for accounts without a master password or when an organization policy disables vault export.
+each sync. There is no extra password and nothing to pick: when your server cannot be reached after logging out, after a
+reinstall or on a new device with the same iCloud account, log in as usual and the vault opens from the copy. Use the
+master password the account had when the copy was saved. After a lock you log in again; once the server is back, that
+login syncs and sends your changes. Logging out keeps the copy; turning the switch off or deleting your account deletes
+it from iCloud and the device. Not included: attachments, Sends, the trash, organization items and items not sent yet.
+It is not available for accounts without a master password or when an organization policy disables vault export.
 
 ### Restore from a backup
 
@@ -140,10 +146,12 @@ Fragen und Probleme: **support@aiity.de**. Sende nie Passwörter, Wiederherstell
 - AutoFill: in den iOS-Einstellungen unter Allgemein > Automatisches Ausfüllen & Passwörter aktivieren.
 - Verschlüsselte Sicherung: Einstellungen > Tresor > Verschlüsselte Sicherung. Wiederherstellen im Web-Tresor des
   Servers unter Tools > Daten importieren, Format „Bitwarden (json)“, Datei wählen, Sicherungspasswort eingeben.
-- iCloud-Offline-Kopie: Einstellungen > Tresor > iCloud-Offline-Kopie. Ist der Server nicht erreichbar, auf dem
-  Anmelde- oder Entsperrbildschirm „iCloud-Offline-Kopie öffnen" tippen und das Master-Passwort eingeben (nur lesen,
-  ohne Server, auch nach Abmelden, Neuinstallation oder auf einem neuen Gerät). Abmelden behält die Kopie;
-  Ausschalten, „Kopie löschen" oder Konto löschen entfernt sie.
+- Server nicht erreichbar: Gespeicherte Einträge bleiben nutzbar. Neue und geänderte persönliche Einträge werden auf
+  dem Gerät vorgemerkt und beim nächsten Sync gesendet (bei Änderung auch am Server als eigener Eintrag
+  „Offline-Änderung“). Löschen, Anhänge, Ordner, Organisationen und Speichern aus AutoFill brauchen den Server.
+- iCloud-Offline-Kopie: Einstellungen > Tresor > iCloud-Offline-Kopie. Ist der Server nach Abmelden, Neuinstallation
+  oder auf einem neuen Gerät nicht erreichbar, wie gewohnt anmelden; der Tresor kommt dann aus der Kopie. Nach dem
+  Sperren erneut anmelden. Abmelden behält die Kopie; Ausschalten oder Konto löschen entfernt sie.
 - Konto löschen: Einstellungen > Kontosicherheit > Konto löschen.
 - Master-Passwort vergessen: Es kann nicht wiederhergestellt werden.
 - Weitere Themen (AutoFill, Send, Website-Symbole, Flugschreiber, ...) stehen oben unter „Topics“ (englisch).

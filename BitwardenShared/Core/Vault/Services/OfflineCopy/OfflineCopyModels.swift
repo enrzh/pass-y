@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenSdk
 import Foundation
 
@@ -38,8 +39,11 @@ struct OfflineVaultCopy: Codable, Equatable {
     /// The account's e-mail address (shown to pick a copy and needed by the SDK).
     var email: String
 
-    /// The account's server URL (shown with the copy; the viewer never contacts it).
+    /// The account's server URL (to match the copy to the server chosen at the login).
     var serverURL: String?
+
+    /// The account's server URLs, to restore the account. Missing in older copies.
+    var environmentURLs: EnvironmentURLData?
 
     /// The master-password-wrapped user key, its KDF configuration and salt.
     var masterPasswordUnlock: MasterPasswordUnlockResponseModel
@@ -56,7 +60,7 @@ struct OfflineVaultCopy: Codable, Equatable {
 
 // MARK: - OfflineCopySummary
 
-/// What the viewer shows before the master password is entered: whose copy it is and how old.
+/// Whose copy it is and how old.
 ///
 struct OfflineCopySummary: Equatable, Identifiable, Hashable {
     /// The file name of the copy (one per account).
@@ -70,6 +74,9 @@ struct OfflineCopySummary: Equatable, Identifiable, Hashable {
 
     /// The account's server URL.
     let serverURL: String?
+
+    /// The account's server URLs.
+    var environmentURLs: EnvironmentURLData?
 
     /// When the copy was made.
     let createdDate: Date
@@ -196,6 +203,9 @@ enum OfflineCopyError: Error, Equatable {
 
     /// The master password does not open the copy.
     case wrongPassword
+
+    /// A copy in iCloud is not downloaded yet.
+    case stillDownloading
 
     /// The account cannot use the offline copy.
     case ineligible(OfflineCopyIneligibility)

@@ -182,18 +182,25 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
-    /// `perform(.appeared)` with an iCloud offline copy (reinstall, new device) shows its button and does not cover
-    /// the page with the server prompt.
+    /// `perform(.appeared)` without a server takes it, and the e-mail address, from the only iCloud offline copy
+    /// (reinstall, new device) instead of asking.
     @MainActor
-    func test_perform_appeared_offlineCopy_noServerPrompt() async {
-        offlineCopyService.hasCopiesResult = true
+    func test_perform_appeared_offlineCopy_prefillsServer() async {
+        subject.state.serverHost = nil
+        subject.state.email = ""
+        offlineCopyService.copiesResult = OfflineCopyList(copies: [OfflineCopySummary(
+            fileName: "vault-1.passycopy",
+            userId: "1",
+            email: "user@example.com",
+            serverURL: nil,
+            environmentURLs: .defaultEU,
+            createdDate: Date(),
+            itemCount: 2,
+        )])
         await subject.perform(.appeared)
-        XCTAssertTrue(subject.state.hasOfflineCopy)
-        XCTAssertNil(coordinator.routes.last)
+        XCTAssertEqual(subject.state.region, .europe)
+        XCTAssertEqual(subject.state.email, "user@example.com")
         XCTAssertTrue(coordinator.alertShown.isEmpty)
-
-        subject.receive(.openOfflineCopy)
-        XCTAssertEqual(coordinator.routes.last, .offlineCopy)
     }
 
     /// `perform(.continuePressed)` without a configured server asks for one.

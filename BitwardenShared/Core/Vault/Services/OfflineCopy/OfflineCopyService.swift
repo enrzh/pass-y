@@ -6,9 +6,9 @@ import Foundation
 // MARK: - OfflineCopyService
 
 /// The iCloud offline copy of Pass-Y (Settings > Vault > iCloud offline copy): mirrors the account's encrypted vault (the
-/// ciphertext the server already holds, see `OfflineVaultCopy`) into the app's iCloud container and a local cache, so it
-/// can be opened read-only with the master password when the server cannot be reached, also after a logout, a reinstall
-/// or on a new device.
+/// ciphertext the server already holds, see `OfflineVaultCopy`) into the app's iCloud container and a local cache. When
+/// a login cannot reach the server (after a logout, a reinstall or on a new device), the master password restores the
+/// vault from it, into the normal vault of the app.
 ///
 /// - Only the main app writes, only for the active account, after a successful sync (delayed, coalesced) and when
 ///   switched on, only when the content changed.
@@ -21,10 +21,6 @@ protocol OfflineCopyService: AnyObject {
     /// app extension.
     func copies() async -> OfflineCopyList
 
-    /// Whether a copy exists on this device or in iCloud (also one that is not downloaded yet). `false` in an app
-    /// extension.
-    func hasCopies() async -> Bool
-
     /// Deletes the copy of an account in both places and switches it off for that account.
     ///
     /// - Parameter userId: The account.
@@ -33,12 +29,17 @@ protocol OfflineCopyService: AnyObject {
     ///
     func deleteCopy(userId: String) async throws
 
-    /// Reads a copy.
+    /// Puts the account of a copy on this device, with the copy's items and folders and without any session (it counts
+    /// as logged out of the server, a later login replaces it). An account that already has items here is only made
+    /// active; one with a session is left alone.
     ///
-    /// - Parameter summary: The copy from `copies()`.
-    /// - Returns: The copy.
+    /// - Parameters:
+    ///   - email: The e-mail address entered at the login.
+    ///   - password: The master password; nothing is written unless it opens the copy.
+    /// - Returns: The copy used, `nil` when there is none for this account and server.
+    /// - Throws: `OfflineCopyError` (`wrongPassword`, `stillDownloading`, `unreadable`, `unsupportedVersion`).
     ///
-    func loadCopy(_ summary: OfflineCopySummary) async throws -> OfflineVaultCopy
+    func restoreAccount(email: String, password: String) async throws -> OfflineCopySummary?
 
     /// Schedules `updateIfNeeded()` after a short delay, off the main path (coalesced; main app only). Called after a
     /// successful sync.
@@ -85,8 +86,17 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     /// The delay of a scheduled update.
     private let updateDelay: TimeInterval
 
+    /// The service writing a restored account's items.
+    private let cipherService: CipherService
+
+    /// The environment of the app.
+    private let environmentService: EnvironmentService
+
     /// The error reporter.
     private let errorReporter: ErrorReporter
+
+    /// Opens a copy to check the master password.
+    private let verifier: OfflineCopyPasswordVerifier
 
     /// The service with the export's item filter.
     private let exportVaultService: ExportVaultService
@@ -122,6 +132,8 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     /// - Parameters:
     ///   - appContextHelper: The app context.
     ///   - appSettingsStore: The settings store holding the configuration.
+    ///   - cipherService: Writes a restored account's items.
+    ///   - environmentService: The environment of the app.
     ///   - errorReporter: The error reporter.
     ///   - exportVaultService: The service with the export's item filter.
     ///   - folderService: The folder service.
@@ -130,10 +142,13 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     ///   - store: The file operations.
     ///   - timeProvider: The clock.
     ///   - updateDelay: The delay of a scheduled update.
+    ///   - verifier: Opens a copy to check the master password.
     ///
     init(
         appContextHelper: AppContextHelper,
         appSettingsStore: AppSettingsStore,
+        cipherService: CipherService,
+        environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
         exportVaultService: ExportVaultService,
         folderService: FolderService,
@@ -142,7 +157,11 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         store: OfflineCopyStore,
         timeProvider: TimeProvider,
         updateDelay: TimeInterval = 5,
+        verifier: OfflineCopyPasswordVerifier = DefaultOfflineCopyPasswordVerifier(),
     ) {
+        self.cipherService = cipherService
+        self.environmentService = environmentService
+        self.verifier = verifier
         self.appContextHelper = appContextHelper
         self.appSettingsStore = appSettingsStore
         self.errorReporter = errorReporter
@@ -221,6 +240,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
                 userId: copy.userId,
                 email: copy.email,
                 serverURL: copy.serverURL,
+                environmentURLs: copy.environmentURLs,
                 createdDate: copy.createdDate,
                 itemCount: copy.items.count,
             ))
@@ -229,12 +249,51 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         return list
     }
 
-    func hasCopies() async -> Bool {
-        guard appContextHelper.appContext == .mainApp else { return false }
-        return await !onFileQueue { [store] in store.files() }.isEmpty
+    func restoreAccount(email: String, password: String) async throws -> OfflineCopySummary? {
+        let list = await copies()
+        let urls = await stateService.getPreAuthEnvironmentURLs()
+        let wanted = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let summary = list.copies.first(where: { copy in
+            copy.email.lowercased() == wanted && Self.isSameServer(copy.environmentURLs, copy.serverURL, urls)
+        }) else {
+            if list.pendingDownloads > 0 { throw OfflineCopyError.stillDownloading }
+            return nil
+        }
+        let copy = try await loadCopy(summary)
+        try await verifier.verify(copy, password: password)
+
+        let userId = copy.userId
+        let existing = try? await stateService.getAccount(userId: userId)
+        if existing != nil {
+            // A signed-in account keeps its own data: the copy lacks organization items, attachments and Sends.
+            guard try await !stateService.isAuthenticated(userId: userId) else { return nil }
+            try await stateService.setActiveAccount(userId: userId)
+            if try await cipherService.cipherCount() > 0 {
+                await environmentService.loadURLsForActiveAccount()
+                return summary
+            }
+        }
+
+        await stateService.addAccount(Self.account(
+            from: copy,
+            environmentURLs: copy.environmentURLs ?? urls,
+        ))
+        try await stateService.setAccountCryptographicState(copy.accountCryptographicState)
+        try await folderService.replaceFolders(copy.folders, userId: userId)
+        try await cipherService.replaceCiphers(copy.items, userId: userId)
+        // The switch stays on (it deletes the copy when turned off).
+        if appSettingsStore.offlineCopySettings(userId: userId) == nil {
+            appSettingsStore.setOfflineCopySettings(
+                OfflineCopySettings(lastCloudWriteDate: copy.createdDate),
+                userId: userId,
+            )
+        }
+        await environmentService.loadURLsForActiveAccount()
+        return summary
     }
 
-    func loadCopy(_ summary: OfflineCopySummary) async throws -> OfflineVaultCopy {
+    /// Reads a copy.
+    private func loadCopy(_ summary: OfflineCopySummary) async throws -> OfflineVaultCopy {
         let files = await onFileQueue { [store] in store.files() }
         guard let file = files.first(where: { $0.fileName == summary.fileName }) else {
             throw OfflineCopyError.unreadable
@@ -361,7 +420,15 @@ actor DefaultOfflineCopyService: OfflineCopyService {
               let unlock = account.profile.userDecryptionOptions?.masterPasswordUnlock
         else { throw OfflineCopyFailure.buildFailed }
         let cryptographicState = try await stateService.getAccountCryptographicState(userId: userId)
-        let items = try await exportVaultService.fetchAllCiphersToExport(includeArchivedItems: true).map { cipher in
+        // Items not sent to the server yet are left out: they exist on this device only.
+        let unsent = Set(
+            (appSettingsStore.pendingCipherChanges(userId: userId) ?? [])
+                .filter { $0.kind == .add }
+                .map(\.cipherId),
+        )
+        let ciphers = try await exportVaultService.fetchAllCiphersToExport(includeArchivedItems: true)
+            .filter { !unsent.contains($0.id ?? "") }
+        let items = try ciphers.map { cipher in
             var item = try OfflineVaultCopy.Item(cipher: cipher)
             item.attachments = nil
             return item
@@ -376,6 +443,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
             email: account.profile.email,
             serverURL: account.settings.environmentUrls?.base?.absoluteString
                 ?? account.settings.environmentUrls?.webVault?.absoluteString,
+            environmentURLs: account.settings.environmentUrls,
             masterPasswordUnlock: unlock,
             accountCryptographicState: cryptographicState,
             items: items.sorted { $0.id < $1.id },
@@ -384,6 +452,40 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     }
 
     // MARK: Private
+
+    /// The account of a copy as it is stored on this device (no session).
+    static func account(from copy: OfflineVaultCopy, environmentURLs: EnvironmentURLData?) -> Account {
+        let kdf = copy.masterPasswordUnlock.kdf
+        return Account(
+            profile: Account.AccountProfile(
+                email: copy.email,
+                kdfIterations: kdf.iterations,
+                kdfMemory: kdf.memory,
+                kdfParallelism: kdf.parallelism,
+                kdfType: kdf.kdfType,
+                orgIdentifier: nil,
+                userDecryptionOptions: UserDecryptionOptions(
+                    hasMasterPassword: true,
+                    masterPasswordUnlock: copy.masterPasswordUnlock,
+                    keyConnectorOption: nil,
+                    trustedDeviceOption: nil,
+                ),
+                userId: copy.userId,
+            ),
+            settings: Account.AccountSettings(environmentUrls: environmentURLs),
+        )
+    }
+
+    /// Whether a copy belongs to the server chosen for the login (`true` when either side does not say).
+    static func isSameServer(_ copyURLs: EnvironmentURLData?, _ copyServer: String?, _ chosen: EnvironmentURLData?) -> Bool {
+        func key(_ url: URL?) -> String? {
+            url.flatMap { url in url.host.map { "\($0.lowercased()):\(url.port ?? 0)\(url.path.trimmingCharacters(in: ["/"]))" } }
+        }
+        let copyKey = key(copyURLs?.base ?? copyURLs?.webVault ?? copyServer.flatMap(URL.init(string:)))
+        let chosenKey = key(chosen?.base ?? chosen?.webVault)
+        guard let copyKey, let chosenKey else { return true }
+        return copyKey == chosenKey
+    }
 
     /// Why the account cannot use the copy, `nil` when it can.
     private func ineligibility(userId: String) async -> OfflineCopyIneligibility? {

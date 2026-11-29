@@ -12,6 +12,8 @@ class OfflineCopyServiceTests: BitwardenTestCase {
 
     var appContextHelper: MockAppContextHelper!
     var appSettingsStore: MockAppSettingsStore!
+    var cipherService: MockCipherService!
+    var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
     var exportVaultService: MockExportVaultService!
     var folderService: MockFolderService!
@@ -20,6 +22,7 @@ class OfflineCopyServiceTests: BitwardenTestCase {
     var store: FakeOfflineCopyStore!
     var subject: DefaultOfflineCopyService!
     var timeProvider: MockTimeProvider!
+    var verifier: MockOfflineCopyPasswordVerifier!
 
     /// The current time of the tests.
     let now = Date(timeIntervalSince1970: 1_795_780_800) // 2026-11-27 12:00:00 UTC
@@ -34,7 +37,10 @@ class OfflineCopyServiceTests: BitwardenTestCase {
 
         appContextHelper = MockAppContextHelper()
         appSettingsStore = MockAppSettingsStore()
+        cipherService = MockCipherService()
+        environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
+        verifier = MockOfflineCopyPasswordVerifier()
         exportVaultService = MockExportVaultService()
         folderService = MockFolderService()
         policyService = MockPolicyService()
@@ -53,6 +59,8 @@ class OfflineCopyServiceTests: BitwardenTestCase {
         subject = DefaultOfflineCopyService(
             appContextHelper: appContextHelper,
             appSettingsStore: appSettingsStore,
+            cipherService: cipherService,
+            environmentService: environmentService,
             errorReporter: errorReporter,
             exportVaultService: exportVaultService,
             folderService: folderService,
@@ -61,6 +69,7 @@ class OfflineCopyServiceTests: BitwardenTestCase {
             store: store,
             timeProvider: timeProvider,
             updateDelay: 0,
+            verifier: verifier,
         )
     }
 
@@ -69,7 +78,10 @@ class OfflineCopyServiceTests: BitwardenTestCase {
 
         appContextHelper = nil
         appSettingsStore = nil
+        cipherService = nil
+        environmentService = nil
         errorReporter = nil
+        verifier = nil
         exportVaultService = nil
         folderService = nil
         policyService = nil
@@ -124,7 +136,7 @@ class OfflineCopyServiceTests: BitwardenTestCase {
         )
         XCTAssertEqual(Set(object.keys), [
             "accountCryptographicState", "createdDate", "email", "folders", "formatVersion", "items",
-            "masterPasswordUnlock", "serverURL", "userId",
+            "environmentURLs", "masterPasswordUnlock", "serverURL", "userId",
         ])
         let text = String(decoding: try XCTUnwrap(store.cloud[fileName]), as: UTF8.self)
         XCTAssertFalse(text.contains("accessToken"))
@@ -258,8 +270,6 @@ class OfflineCopyServiceTests: BitwardenTestCase {
         XCTAssertTrue(store.cloud.isEmpty)
         let copies = await subject.copies()
         XCTAssertEqual(copies, OfflineCopyList())
-        let hasCopies = await subject.hasCopies()
-        XCTAssertFalse(hasCopies)
     }
 
     /// Nothing is written while the copy is off.
@@ -284,13 +294,10 @@ class OfflineCopyServiceTests: BitwardenTestCase {
             userId: "1",
             email: "user@bitwarden.com",
             serverURL: list.copies.first?.serverURL,
+            environmentURLs: list.copies.first?.environmentURLs,
             createdDate: now,
             itemCount: 2,
         )])
-        let hasCopies = await subject.hasCopies()
-        XCTAssertTrue(hasCopies)
-        let loaded = try await subject.loadCopy(XCTUnwrap(list.copies.first))
-        XCTAssertEqual(loaded, try cloudCopy())
     }
 
     /// A newer iCloud copy (written by another device) wins and refreshes the local cache.
@@ -319,19 +326,116 @@ class OfflineCopyServiceTests: BitwardenTestCase {
     }
 
     /// A copy of a newer format is not opened.
-    func test_loadCopy_newerFormat_throws() async throws {
+    func test_restoreAccount_newerFormat_throws() async throws {
         try await subject.setEnabled(true, userId: "1")
-        let copies = await subject.copies()
-        let summary = try XCTUnwrap(copies.copies.first)
         var future = try cloudCopy()
         future.formatVersion = 99
         let data = try DefaultOfflineCopyService.encode(future).data
         store.cloud[fileName] = data
         store.local[fileName] = data
 
-        await assertAsyncThrows(error: OfflineCopyError.unsupportedVersion) {
-            _ = try await subject.loadCopy(summary)
+        let restored = try? await subject.restoreAccount(email: "user@bitwarden.com", password: "pw")
+
+        XCTAssertNil(restored)
+        XCTAssertTrue(stateService.accountsAdded.isEmpty)
+    }
+
+    // MARK: Tests: restoring
+
+    /// After a logout the account, its cryptographic state, items and folders are written, without a session.
+    func test_restoreAccount_writesAccount() async throws {
+        try await subject.setEnabled(true, userId: "1")
+        stateService.activeAccount = nil
+        stateService.accountCryptographicStates = [:]
+        appSettingsStore.offlineCopySettingsByUserId = [:]
+
+        let restored = try await subject.restoreAccount(email: " User@Bitwarden.com ", password: "pw")
+
+        XCTAssertEqual(restored?.userId, "1")
+        XCTAssertEqual(verifier.passwords, ["pw"])
+        XCTAssertEqual(stateService.accountsAdded.map(\.profile.userId), ["1"])
+        XCTAssertEqual(
+            stateService.accountsAdded.first?.profile.userDecryptionOptions?.masterPasswordUnlock,
+            .fixture(),
+        )
+        XCTAssertEqual(stateService.accountCryptographicStates["1"], .fixtureV2())
+        XCTAssertEqual(cipherService.replaceCiphersCiphers?.map(\.id), ["c1", "c2"])
+        XCTAssertEqual(folderService.replaceFoldersFolders?.map(\.id), ["f1"])
+        XCTAssertNotNil(appSettingsStore.offlineCopySettingsByUserId["1"], "the switch stays on")
+    }
+
+    /// A wrong master password writes nothing.
+    func test_restoreAccount_wrongPassword_writesNothing() async throws {
+        try await subject.setEnabled(true, userId: "1")
+        stateService.activeAccount = nil
+        verifier.error = OfflineCopyError.wrongPassword
+
+        await assertAsyncThrows(error: OfflineCopyError.wrongPassword) {
+            _ = try await subject.restoreAccount(email: "user@bitwarden.com", password: "no")
         }
+
+        XCTAssertTrue(stateService.accountsAdded.isEmpty)
+        XCTAssertNil(cipherService.replaceCiphersCiphers)
+        XCTAssertNil(folderService.replaceFoldersFolders)
+    }
+
+    /// An account with a session keeps its data (the copy lacks organization items, attachments and Sends).
+    func test_restoreAccount_signedIn_untouched() async throws {
+        try await subject.setEnabled(true, userId: "1")
+        stateService.isAuthenticated["1"] = true
+
+        let restored = try await subject.restoreAccount(email: "user@bitwarden.com", password: "pw")
+
+        XCTAssertNil(restored)
+        XCTAssertTrue(stateService.accountsAdded.isEmpty)
+        XCTAssertNil(cipherService.replaceCiphersCiphers)
+    }
+
+    /// An already restored account (with items) is not written again.
+    func test_restoreAccount_alreadyRestored_notRewritten() async throws {
+        try await subject.setEnabled(true, userId: "1")
+        stateService.accounts = [stateService.activeAccount!]
+        cipherService.cipherCountResult = .success(2)
+
+        let restored = try await subject.restoreAccount(email: "user@bitwarden.com", password: "pw")
+
+        XCTAssertEqual(restored?.userId, "1")
+        XCTAssertTrue(stateService.accountsAdded.isEmpty)
+        XCTAssertNil(cipherService.replaceCiphersCiphers)
+    }
+
+    /// No copy for the e-mail address: nothing happens; a copy still downloading says so.
+    func test_restoreAccount_noCopy() async throws {
+        let none = try await subject.restoreAccount(email: "other@example.com", password: "pw")
+        XCTAssertNil(none)
+
+        store.cloud["vault-other.passycopy"] = Data()
+        store.pendingCloud = ["vault-other.passycopy"]
+        await assertAsyncThrows(error: OfflineCopyError.stillDownloading) {
+            _ = try await subject.restoreAccount(email: "other@example.com", password: "pw")
+        }
+    }
+
+    /// Copies are matched to the server chosen at the login.
+    func test_isSameServer() {
+        let urls = EnvironmentURLData(base: URL(string: "https://vault.example.com")!)
+        XCTAssertTrue(DefaultOfflineCopyService.isSameServer(urls, nil, urls))
+        XCTAssertTrue(DefaultOfflineCopyService.isSameServer(nil, "https://vault.example.com/", urls))
+        XCTAssertFalse(DefaultOfflineCopyService.isSameServer(nil, "https://other.example.com", urls))
+        XCTAssertFalse(DefaultOfflineCopyService.isSameServer(.defaultEU, nil, .defaultUS))
+    }
+
+    /// Items not sent to the server yet are not in the copy.
+    func test_setEnabled_unsentItemLeftOut() async throws {
+        appSettingsStore.pendingCipherChangesByUserId["1"] = [try PendingCipherChange(
+            kind: .add,
+            item: CipherDetailsResponseModel(cipher: .fixture(id: "c2")),
+            encryptedFor: "1",
+        )]
+
+        try await subject.setEnabled(true, userId: "1")
+
+        XCTAssertEqual(try cloudCopy().items.map(\.id), ["c1"])
     }
 
     /// Deleting a copy (viewer, account deletion) removes both files and the configuration.

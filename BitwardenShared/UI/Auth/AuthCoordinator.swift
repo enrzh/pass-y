@@ -65,12 +65,10 @@ final class AuthCoordinator: NSObject, // swiftlint:disable:this type_body_lengt
         & HasNotificationCenterService
         & HasOfflineCopyService
         & HasOrganizationAPIService
-        & HasPasteboardService
         & HasPolicyService
         & HasSettingsRepository
         & HasStateService
         & HasSystemDevice
-        & HasTimeProvider
         & HasTrustDeviceService
         & HasUserSessionStateService
         & HasVaultRepository
@@ -195,8 +193,6 @@ final class AuthCoordinator: NSObject, // swiftlint:disable:this type_body_lengt
             showLanding(email: email)
         case let .login(username, isNewAccount):
             showLogin(username, isNewAccount: isNewAccount)
-        case .offlineCopy:
-            showOfflineCopy()
         case let .showLoginDecryptionOptions(organizationIdentifier):
             showLoginDecryptionOptions(organizationIdentifier)
         case let .loginWithDevice(email, type, isAuthenticated):
@@ -604,17 +600,6 @@ final class AuthCoordinator: NSObject, // swiftlint:disable:this type_body_lengt
         let store = Store(processor: processor)
         let view = PasswordHintView(store: store)
         stackNavigator?.present(view)
-    }
-
-    /// Shows the read-only iCloud offline copy viewer (own navigation stack; closing it drops the decrypted copy).
-    ///
-    private func showOfflineCopy() {
-        let processor = OfflineCopyProcessor(coordinator: asAnyCoordinator(), services: services)
-        stackNavigator?.present(
-            OfflineCopyView(store: Store(processor: processor)),
-            embedInNavigationController: false,
-            isModalInPresentation: true,
-        )
     }
 
     /// Shows the pre-login settings.

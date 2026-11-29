@@ -24,9 +24,6 @@ struct LandingState: Equatable {
         !isCreateAccountButtonHidden && !region.isBitwardenCloud
     }
 
-    /// Whether an iCloud offline copy exists (shows "Open iCloud offline copy").
-    var hasOfflineCopy = false
-
     /// A flag indicating if the "Remember Me" toggle is on.
     var isRememberMeOn: Bool
 

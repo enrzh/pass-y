@@ -1,4 +1,5 @@
 import BitwardenKit
+import BitwardenResources
 import BitwardenSdk
 import Combine
 import Foundation
@@ -125,6 +126,13 @@ protocol SyncServiceDelegate: AnyObject {
     ///
     @MainActor
     func removeMasterPassword(organizationName: String, organizationId: String, keyConnectorUrl: String)
+
+    /// Changes made while the server could not be reached were sent (or refused).
+    ///
+    /// - Parameter result: What was sent.
+    ///
+    @MainActor
+    func didSendPendingChanges(_ result: PendingCipherChangesResult)
 
     /// The user's security stamp changed.
     ///
@@ -441,6 +449,19 @@ extension DefaultSyncService {
         let userId = account.profile.userId
 
         await fillAssistRepository.syncRules()
+
+        // Changes made while the server could not be reached go first: the sync replaces the local items. A server that
+        // cannot be reached ends the sync here.
+        let pending = try await cipherService.sendPendingChanges { [clientService] cipher in
+            let view = try await clientService.vault().ciphers().decrypt(cipher: cipher)
+            return try await clientService.vault().ciphers().encrypt(
+                cipherView: view.offlineConflictCopy(name: Localizations.offlineChangeCopyName(view.name)),
+            )
+        }
+        if pending != PendingCipherChangesResult() {
+            await delegate?.didSendPendingChanges(pending)
+        }
+        let forceSync = forceSync || pending.sent > 0 || pending.copies > 0
 
         guard try await needsSync(forceSync: forceSync, isPeriodic: isPeriodic, userId: userId) else {
             return

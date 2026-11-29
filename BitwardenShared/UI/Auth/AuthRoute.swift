@@ -84,9 +84,6 @@ public enum AuthRoute: Equatable {
     ///
     case login(username: String, isNewAccount: Bool = false)
 
-    /// A route to the read-only iCloud offline copy viewer.
-    case offlineCopy
-
     /// A route to the login decryption options screen.
     ///
     /// - Parameter organizationIdentifier: The organization's identifier.

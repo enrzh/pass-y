@@ -52,6 +52,7 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var featureFlags = [String: Bool]()
     var encryptedBackupSettingsByUserId = [String: EncryptedBackupSettings]()
     var offlineCopySettingsByUserId = [String: OfflineCopySettings]()
+    var pendingCipherChangesByUserId = [String: [PendingCipherChange]]()
     var fillAssistCachedDataByUserId = [String: FillAssistCachedData]()
     var fillAssistEnabledByUserId = [String: Bool]()
     var fillAssistLastFetchTimestampByUserId = [String: Date]()
@@ -167,6 +168,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func offlineCopySettings(userId: String) -> OfflineCopySettings? {
         offlineCopySettingsByUserId[userId]
+    }
+
+    func pendingCipherChanges(userId: String) -> [PendingCipherChange]? {
+        pendingCipherChangesByUserId[userId]
     }
 
     func fillAssistCachedData(userId: String) -> FillAssistCachedData? {
@@ -346,6 +351,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setOfflineCopySettings(_ settings: OfflineCopySettings?, userId: String) {
         offlineCopySettingsByUserId[userId] = settings
+    }
+
+    func setPendingCipherChanges(_ changes: [PendingCipherChange]?, userId: String) {
+        pendingCipherChangesByUserId[userId] = changes
     }
 
     func setFillAssistCachedData(_ data: FillAssistCachedData?, userId: String) {
