@@ -28,7 +28,6 @@
 "FolderCreated" = "नया फोल्डर बनाया गया।";
 "FolderDeleted" = "फोल्डर हटाया गया।";
 "FolderNone" = "कोई फोल्डर नहीं है";
-"Folders" = "फोल्डर";
 "FolderUpdated" = "फोल्डर सेव हुआ";
 "MyFolder" = "My folder";
 "MyFolders" = "My folders";
@@ -248,7 +247,6 @@
 "IconsUrl" = "आइकन सर्वर यूआरएल";
 "AutofillWithBitwarden" = "Pass-Y के साथ ऑटोफिल करें";
 /* Section header and screen title for viewing/managing a cipher's collections. */
-"Collections" = "कलेक्शन";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Shared folders";
 /* Empty state message shown when a shared folder has no items. */
@@ -273,7 +271,6 @@
 "StartsWith" = "इससे शुरुआत";
 "MatchDetection" = "मैच डिटेक्शन";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"Organization" = "ग्रुप";
 "HoldYubikeyNearTop" = "अपनी Yubikey को डिवाइस के ऊपरी हिस्से के पास रखें।";
 "TryAgain" = "वापस कोशिश करें";
 "YubiKeyInstructionIos" = "जारी रखने के लिए, अपनी YubiKey NEO को डिवाइस के पीछे की तरफ रखें।";
@@ -311,7 +308,6 @@
 "Share" = "शेयर करें";
 "ShareAll" = "सभी साझा करें";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
-"MoveToOrganization" = "संगठन में ले जाएँ";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
@@ -816,7 +812,6 @@
 "CannotDeleteAccountDescriptionLong" = "यह क्रिया पूरी नहीं की जा सकती क्योंकि आपका खाता किसी संगठन के स्वामित्व में है। अतिरिक्त विवरण के लिए अपने संगठन व्यवस्थापक से संपर्क करें।";
 "AddItem" = "आइटम बनाएं";
 "SetUpAuthenticatorKey" = "ऑथेंटिकेटर कुंजी सेट करें";
-"Owner" = "स्वामी";
 "VerifyYourIdentity" = "अपनी पहचान सत्यापित करें";
 "ThisOperationIsNotAllowedOnThisAccount" = "This operation is not allowed on this account";
 "AnErrorOccurredWhileTryingToLockTheCurrentUser" = "An error occurred while trying to lock the current user";

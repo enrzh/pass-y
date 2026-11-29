@@ -180,8 +180,7 @@ func wordmark(scale: CGFloat) -> Data {
     NSGraphicsContext.restoreGraphicsState()
     return NSBitmapImageRep(cgImage: ctx.makeImage()!).representation(using: .png, properties: [:])!
 }
-for dir in ["Bitwarden/Application/Support/Assets.xcassets/logoBitwarden.imageset",
-            "BitwardenShared/UI/Platform/Application/Support/Images.xcassets/logo.imageset"] {
+for dir in ["BitwardenShared/UI/Platform/Application/Support/Images.xcassets/logo.imageset"] {
     write(wordmark(scale: 1), "\(dir)/logo.png"); write(wordmark(scale: 2), "\(dir)/logo@2x.png"); write(wordmark(scale: 3), "\(dir)/logo@3x.png")
 }
 // --- watch Dev/Beta sets reference their own file names; keep them identical to the main icon ---

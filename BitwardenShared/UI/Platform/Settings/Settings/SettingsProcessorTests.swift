@@ -232,15 +232,6 @@ class SettingsProcessorTests: BitwardenTestCase {
             .authAction(.switchAccount(isAutomatic: false, userId: account.userId, authCompletionRoute: nil)),
         )
     }
-
-    /// `receive(.clearUrl)` clears the URL from state.
-    @MainActor
-    func test_receive_clearUrl() {
-        subject.state.url = .example
-        subject.receive(.clearUrl)
-
-        XCTAssertNil(subject.state.url)
-    }
 }
 
 class MockSettingsProcessorDelegate: SettingsProcessorDelegate {

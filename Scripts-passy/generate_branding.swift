@@ -66,22 +66,3 @@ for p in ["Bitwarden/Application/Support/Assets.xcassets/AppIcon.appiconset/Icon
 let layer = render(width: 1024, height: 1024) { drawIcon($0, size: 1024, background: false, foreground: .white) }
 write(layer, "Scripts-passy/branding/passy-layer.png")
 
-// Wordmark: "Pass-Y" (846x132 @3x)
-func wordmark(scale: CGFloat) -> Data {
-    let w = Int(282 * scale), h = Int(44 * scale)
-    return render(width: w, height: h) { ctx in
-        let nsctx = NSGraphicsContext(cgContext: ctx, flipped: false)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = nsctx
-        let font = NSFont.systemFont(ofSize: 34 * scale, weight: .bold)
-        let str = NSAttributedString(string: "Pass-Y", attributes: [.font: font, .foregroundColor: NSColor.black])
-        let sz = str.size()
-        str.draw(at: NSPoint(x: (CGFloat(w) - sz.width) / 2, y: (CGFloat(h) - sz.height) / 2))
-        NSGraphicsContext.restoreGraphicsState()
-    }
-}
-for dir in ["Bitwarden/Application/Support/Assets.xcassets/logoBitwarden.imageset"] {
-    write(wordmark(scale: 1), "\(dir)/logo.png")
-    write(wordmark(scale: 2), "\(dir)/logo@2x.png")
-    write(wordmark(scale: 3), "\(dir)/logo@3x.png")
-}

@@ -22,6 +22,12 @@ class PassYAppHygieneTests: BitwardenTestCase {
         let storyboard = try read("Bitwarden/Application/Support/Resources/LaunchScreen.storyboard")
         XCTAssertFalse(storyboard.contains("imageView"), "no logo")
         XCTAssertFalse(storyboard.contains("logoBitwarden"))
+        XCTAssertFalse(
+            FileManager.default.fileExists(
+                atPath: root.appendingPathComponent("Bitwarden/Application/Support/Assets.xcassets/logoBitwarden.imageset").path,
+            ),
+            "the unused logo asset is gone",
+        )
         XCTAssertFalse(storyboard.contains("<label"), "no title")
         XCTAssertTrue(storyboard.contains("systemBackgroundColor"), "neutral system background")
     }

@@ -35,9 +35,6 @@ extension ExternalLinksConstants {
     /// A link to the import logins help page.
     static let importHelp = support("importing-passwords")
 
-    /// A link to Pass-Y's help page for learning more about Premium features.
-    static let learnMoreAboutPremium = support("premium-features")
-
     /// A link to the password options within the passwords section of the settings menu.
     static let passwordOptions = URL(string: "App-prefs:PASSWORDS&path=PASSWORD_OPTIONS")!
 

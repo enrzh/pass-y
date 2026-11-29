@@ -21,9 +21,6 @@ struct SettingsState: Equatable {
     /// The connected server (host and port) shown under the e-mail of the account row.
     var serverURL = ""
 
-    /// The URL to open externally.
-    var url: URL?
-
     // MARK: Computed Properties
 
     /// The badge value for the account security row.
