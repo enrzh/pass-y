@@ -71,6 +71,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasAccountAPIService
         & HasAppIDService
         & HasAppInfoService
+        & HasApplication
         & HasAuthRepository
         & HasAuthService
         & HasAutofillCredentialService
@@ -91,6 +92,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasFlightRecorder
         & HasLanguageStateService
         & HasNotificationCenterService
+        & HasNotificationService
         & HasPasteboardService
         & HasPolicyService
         & HasSettingsRepository
