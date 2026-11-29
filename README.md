@@ -33,7 +33,7 @@ is not affiliated with Bitwarden, Inc. Pass-Y is a fork of the [Bitwarden iOS cl
   available for this account" without an upgrade button.
 - **Help in the repo.** Help and every "learn more" link open [SUPPORT.md](SUPPORT.md), the privacy policy is
   [PRIVACY.md](PRIVACY.md); About has Contact support (support@aiity.de), Source code and a Licenses screen (GPLv3,
-  the Bitwarden SDK and its Rust crates, SwiftUI-Introspect, the Inter font).
+  the Bitwarden SDK and its Rust crates, SwiftUI-Introspect).
 - **Own identity.** Name "Pass-Y", own icon, own bundle IDs (`de.aiity.passy*`), own App Group and Keychain group.
 - **Apple-Passwords-like UI.** Native SwiftUI lists and forms, SF Symbols, large titles, a floating bottom bar with search and a
   `+` menu, soft fades instead of blur blocks, no splash screen. Navigation between screens is still UIKit coordinators.

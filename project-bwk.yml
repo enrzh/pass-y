@@ -231,8 +231,6 @@ targets:
         INFOPLIST_FILE: BitwardenResources/Info.plist
     sources:
       - path: BitwardenResources
-      - path: BitwardenResources/Generated/Fonts.swift
-        optional: true
       - path: BitwardenResources/Generated/Localizations.swift
         optional: true
       - path: BitwardenResources/Generated/SharedAssets.swift
@@ -246,7 +244,6 @@ targets:
           swiftgen config run --config "swiftgen-bwr.yml"
         basedOnDependencyAnalysis: false
         outputFiles:
-          - $(SRCROOT)/BitwardenResources/Generated/Fonts.swift
           - $(SRCROOT)/BitwardenResources/Generated/Localizations.swift
           - $(SRCROOT)/BitwardenResources/Generated/SharedAssets.swift
   BitwardenSdkMocks:

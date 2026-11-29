@@ -80,8 +80,7 @@ func wordmark(scale: CGFloat) -> Data {
         NSGraphicsContext.restoreGraphicsState()
     }
 }
-for dir in ["Bitwarden/Application/Support/Assets.xcassets/logoBitwarden.imageset",
-            "BitwardenShared/UI/Platform/Application/Support/Images.xcassets/logo.imageset"] {
+for dir in ["Bitwarden/Application/Support/Assets.xcassets/logoBitwarden.imageset"] {
     write(wordmark(scale: 1), "\(dir)/logo.png")
     write(wordmark(scale: 2), "\(dir)/logo@2x.png")
     write(wordmark(scale: 3), "\(dir)/logo@3x.png")
