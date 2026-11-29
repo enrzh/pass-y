@@ -1,6 +1,8 @@
+import BitwardenKit
 import BitwardenSdk
 import Combine
 import Foundation
+import Networking
 
 // MARK: - CipherService
 
@@ -39,6 +41,23 @@ protocol CipherService {
     /// Returns the count of ciphers in the data store for the current user.
     ///
     func cipherCount() async throws -> Int
+
+    /// Whether an item of the current user still has to be sent to the server.
+    ///
+    /// - Parameter id: The item's ID.
+    ///
+    func hasPendingChange(cipherId id: String) async -> Bool
+
+    /// Sends the items added or edited while the server could not be reached.
+    ///
+    /// - Parameter makeConflictCopy: Turns an item the server refused as outdated into a new item (renamed, without ID).
+    /// - Returns: What was sent.
+    /// - Throws: When the server cannot be reached; the remaining changes stay pending.
+    ///
+    @discardableResult
+    func sendPendingChanges(
+        makeConflictCopy: @escaping (Cipher) async throws -> EncryptionContext,
+    ) async throws -> PendingCipherChangesResult
 
     /// Delete a cipher's attachment for the current user both in the backend and in local storage.
     ///
@@ -190,6 +209,12 @@ protocol CipherService {
 class DefaultCipherService: CipherService {
     // MARK: Properties
 
+    /// Holds the changes made while the server could not be reached.
+    private let appSettingsStore: AppSettingsStore?
+
+    /// Whether this process keeps and sends pending changes (the main app only, so nothing is sent twice).
+    private let handlesPendingChanges: Bool
+
     /// The service used to make cipher related API requests.
     private let cipherAPIService: CipherAPIService
 
@@ -199,8 +224,17 @@ class DefaultCipherService: CipherService {
     /// The service used to make file related API requests.
     private let fileAPIService: FileAPIService
 
+    /// Whether pending changes are being sent (one sender at a time, so a new item is not created twice).
+    private var isSendingPendingChanges = false
+
+    /// Guards the pending changes and `isSendingPendingChanges`.
+    private let pendingLock = NSLock()
+
     /// The service used by the application to manage account state.
     private let stateService: StateService
+
+    /// The clock.
+    private let timeProvider: TimeProvider
 
     // MARK: Initialization
 
@@ -211,13 +245,22 @@ class DefaultCipherService: CipherService {
     ///   - cipherDataStore: The data store for managing the persisted ciphers for the user.
     ///   - fileAPIService: The service used to make file related API requests.
     ///   - stateService: The service used by the application to manage account state.
+    ///   - appSettingsStore: Holds changes made while the server cannot be reached.
+    ///   - handlesPendingChanges: Whether this process keeps and sends them (the main app).
+    ///   - timeProvider: The clock.
     ///
     init(
         cipherAPIService: CipherAPIService,
         cipherDataStore: CipherDataStore,
         fileAPIService: FileAPIService,
         stateService: StateService,
+        appSettingsStore: AppSettingsStore? = nil,
+        handlesPendingChanges: Bool = true,
+        timeProvider: TimeProvider = CurrentTime(),
     ) {
+        self.appSettingsStore = appSettingsStore
+        self.handlesPendingChanges = handlesPendingChanges
+        self.timeProvider = timeProvider
         self.cipherAPIService = cipherAPIService
         self.cipherDataStore = cipherDataStore
         self.fileAPIService = fileAPIService
@@ -234,24 +277,25 @@ extension DefaultCipherService {
     ) async throws -> Cipher {
         let userId = try await stateService.getActiveAccountId()
 
-        // Add the cipher in the backend.
-        var response: CipherDetailsResponseModel = if cipher.collectionIds.isEmpty {
-            try await cipherAPIService.addCipher(cipher, encryptedByKeyId: encryptedByKeyId, encryptedFor: encryptedFor)
-        } else {
-            try await cipherAPIService.addCipherWithCollections(
+        do {
+            return try await sendNewCipher(
                 cipher,
                 encryptedByKeyId: encryptedByKeyId,
                 encryptedFor: encryptedFor,
+                userId: userId,
             )
+        } catch {
+            guard await canKeepForLater(cipher, after: error, userId: userId) else { throw error }
+            // The ID exists only on this device until the server assigns its own.
+            let localCipher = cipher.copy(id: UUID().uuidString.lowercased(), revisionDate: cipher.revisionDate)
+            try await keepForLater(PendingCipherChange(
+                kind: .add,
+                item: CipherDetailsResponseModel(cipher: localCipher),
+                encryptedFor: encryptedFor,
+                encryptedByKeyId: encryptedByKeyId,
+            ), userId: userId)
+            return localCipher
         }
-
-        // The API doesn't return the collectionIds, so manually add them back.
-        response.collectionIds = cipher.collectionIds
-
-        // Add the cipher in local storage.
-        let addedCipher = Cipher(responseModel: response)
-        try await cipherDataStore.upsertCipher(addedCipher, userId: userId)
-        return addedCipher
     }
 
     func archiveCipherWithServer(id: String, _ cipher: Cipher) async throws {
@@ -331,8 +375,12 @@ extension DefaultCipherService {
     func deleteCipherWithServer(id: String) async throws {
         let userId = try await stateService.getActiveAccountId()
 
-        // Delete cipher from the backend.
-        _ = try await cipherAPIService.deleteCipher(withID: id)
+        // An item the server does not know yet is only removed here.
+        if pendingChange(cipherId: id, userId: userId)?.kind != .add {
+            // Delete cipher from the backend.
+            _ = try await cipherAPIService.deleteCipher(withID: id)
+        }
+        removePendingChange(cipherId: id, userId: userId)
 
         // Delete cipher from local storage.
         try await cipherDataStore.deleteCipher(id: id, userId: userId)
@@ -368,6 +416,7 @@ extension DefaultCipherService {
 
     func syncCipherWithServer(withId id: String) async throws {
         let userId = try await stateService.getActiveAccountId()
+        guard pendingChange(cipherId: id, userId: userId) == nil else { return }
         let response = try await cipherAPIService.getCipher(withId: id)
         let cipher = Cipher(responseModel: response)
         try await cipherDataStore.upsertCipher(cipher, userId: userId)
@@ -375,6 +424,10 @@ extension DefaultCipherService {
 
     func replaceCiphers(_ ciphers: [CipherDetailsResponseModel], userId: String) async throws {
         try await cipherDataStore.replaceCiphers(ciphers.map(Cipher.init), userId: userId)
+        // Changes that could not be sent yet stay visible.
+        for change in pendingChanges(userId: userId) {
+            try await cipherDataStore.upsertCipher(Cipher(responseModel: change.item), userId: userId)
+        }
     }
 
     func restoreCipherWithServer(id: String, _ cipher: Cipher) async throws {
@@ -441,8 +494,16 @@ extension DefaultCipherService {
     func softDeleteCipherWithServer(id: String, _ cipher: BitwardenSdk.Cipher) async throws {
         let userId = try await stateService.getActiveAccountId()
 
+        // An item the server does not know yet is only removed here (there is no server trash for it).
+        if pendingChange(cipherId: id, userId: userId)?.kind == .add {
+            removePendingChange(cipherId: id, userId: userId)
+            try await cipherDataStore.deleteCipher(id: id, userId: userId)
+            return
+        }
+
         // Soft delete cipher from the backend.
         _ = try await cipherAPIService.softDeleteCipher(withID: id)
+        removePendingChange(cipherId: id, userId: userId)
 
         // Soft delete cipher from local storage.
         try await cipherDataStore.upsertCipher(cipher, userId: userId)
@@ -478,24 +539,49 @@ extension DefaultCipherService {
 
     func updateCipherWithServer(_ cipher: Cipher, encryptedByKeyId: String?, encryptedFor: String) async throws {
         let userId = try await stateService.getActiveAccountId()
+        let pending = pendingChange(cipherId: cipher.id, userId: userId)
 
-        // Update the cipher in the backend.
-        var response: CipherDetailsResponseModel = if cipher.edit {
-            try await cipherAPIService.updateCipher(
-                cipher,
-                encryptedByKeyId: encryptedByKeyId,
+        // An item the server does not know yet: only the pending item changes.
+        if pending?.kind == .add {
+            try await keepForLater(PendingCipherChange(
+                kind: .add,
+                item: CipherDetailsResponseModel(cipher: cipher),
                 encryptedFor: encryptedFor,
-            )
-        } else {
-            // if the cipher is not editable, update the favorite status and folder only.
-            try await cipherAPIService.updateCipherPreference(cipher)
+                encryptedByKeyId: encryptedByKeyId,
+            ), userId: userId)
+            return
         }
 
-        // The API doesn't return the collectionIds, so manually add them back.
-        response.collectionIds = cipher.collectionIds
+        do {
+            // Update the cipher in the backend.
+            var response: CipherDetailsResponseModel = if cipher.edit {
+                try await cipherAPIService.updateCipher(
+                    cipher,
+                    encryptedByKeyId: encryptedByKeyId,
+                    encryptedFor: encryptedFor,
+                )
+            } else {
+                // if the cipher is not editable, update the favorite status and folder only.
+                try await cipherAPIService.updateCipherPreference(cipher)
+            }
 
-        // Update the cipher in local storage.
-        try await cipherDataStore.upsertCipher(Cipher(responseModel: response), userId: userId)
+            // The API doesn't return the collectionIds, so manually add them back.
+            response.collectionIds = cipher.collectionIds
+
+            // Update the cipher in local storage.
+            try await cipherDataStore.upsertCipher(Cipher(responseModel: response), userId: userId)
+            removePendingChange(cipherId: cipher.id, userId: userId)
+        } catch {
+            guard cipher.id != nil, cipher.edit, await canKeepForLater(cipher, after: error, userId: userId) else {
+                throw error
+            }
+            try await keepForLater(PendingCipherChange(
+                kind: .update,
+                item: CipherDetailsResponseModel(cipher: cipher),
+                encryptedFor: encryptedFor,
+                encryptedByKeyId: encryptedByKeyId,
+            ), userId: userId)
+        }
     }
 
     func updateCipherWithLocalStorage(_ cipher: Cipher) async throws {
@@ -515,3 +601,199 @@ extension DefaultCipherService {
         return cipherDataStore.cipherPublisher(userId: userId)
     }
 } // swiftlint:disable:this file_length
+
+// MARK: - Pending changes
+
+extension DefaultCipherService {
+    func hasPendingChange(cipherId id: String) async -> Bool {
+        guard let userId = try? await stateService.getActiveAccountId() else { return false }
+        return pendingChange(cipherId: id, userId: userId) != nil
+    }
+
+    @discardableResult
+    func sendPendingChanges(
+        makeConflictCopy: @escaping (Cipher) async throws -> EncryptionContext,
+    ) async throws -> PendingCipherChangesResult {
+        var result = PendingCipherChangesResult()
+        let userId = try await stateService.getActiveAccountId()
+        guard handlesPendingChanges, !pendingChanges(userId: userId).isEmpty else { return result }
+        // A vault restored from the iCloud copy has no session: its changes wait for the next login.
+        guard (try? await stateService.isAuthenticated(userId: userId)) != false else { return result }
+        let isAlreadySending = pendingLock.withLock {
+            defer { isSendingPendingChanges = true }
+            return isSendingPendingChanges
+        }
+        guard !isAlreadySending else { return result }
+        defer { pendingLock.withLock { isSendingPendingChanges = false } }
+
+        for change in pendingChanges(userId: userId) {
+            // The API uses the active account's token.
+            guard try await stateService.getActiveAccountId() == userId else { break }
+            do {
+                try await send(change, userId: userId)
+                result.sent += 1
+            } catch where error.isServerUnreachable {
+                throw error
+            } catch where change.kind == .update && error.isOutdatedOrMissingItem {
+                do {
+                    let copy = try await makeConflictCopy(Cipher(responseModel: change.item))
+                    try await sendNewCipher(
+                        copy.cipher,
+                        encryptedByKeyId: copy.encryptedByKeyId,
+                        encryptedFor: copy.encryptedFor,
+                        userId: userId,
+                    )
+                    removePendingChange(cipherId: change.cipherId, userId: userId, version: change.version)
+                    // The server's version replaces the local one with the next sync.
+                    result.copies += 1
+                } catch where error.isServerUnreachable {
+                    throw error
+                } catch {
+                    result.failed += 1
+                }
+            } catch {
+                result.failed += 1
+            }
+        }
+        return result
+    }
+
+    /// Whether a failed add or edit can be kept to be sent later: only in the main app, only for personal items, and
+    /// only when the server could not be reached or this device has no session (a vault restored from the iCloud copy).
+    private func canKeepForLater(_ cipher: Cipher, after error: Error, userId: String) async -> Bool {
+        guard handlesPendingChanges, appSettingsStore != nil,
+              cipher.organizationId == nil, cipher.collectionIds.isEmpty
+        else { return false }
+        if error.isServerUnreachable { return true }
+        return (try? await stateService.isAuthenticated(userId: userId)) == false
+    }
+
+    /// Stores a pending change (keeping the kind of an earlier one) and shows it in the vault.
+    private func keepForLater(_ change: PendingCipherChange, userId: String) async throws {
+        updatePendingChanges(userId: userId) { changes in
+            if let index = changes.firstIndex(where: { $0.cipherId == change.cipherId }) {
+                var merged = change
+                merged.kind = changes[index].kind
+                changes[index] = merged
+            } else {
+                changes.append(change)
+            }
+        }
+        try await cipherDataStore.upsertCipher(Cipher(responseModel: change.item), userId: userId)
+    }
+
+    /// The pending change of an item.
+    private func pendingChange(cipherId: String?, userId: String) -> PendingCipherChange? {
+        guard let cipherId else { return nil }
+        return pendingChanges(userId: userId).first { $0.cipherId == cipherId }
+    }
+
+    /// The pending changes of an account.
+    private func pendingChanges(userId: String) -> [PendingCipherChange] {
+        appSettingsStore?.pendingCipherChanges(userId: userId) ?? []
+    }
+
+    /// Removes the pending change of an item, with `version` only when it was not edited since.
+    private func removePendingChange(cipherId: String?, userId: String, version: UUID? = nil) {
+        guard pendingChange(cipherId: cipherId, userId: userId) != nil else { return }
+        updatePendingChanges(userId: userId) { changes in
+            changes.removeAll { $0.cipherId == cipherId && (version == nil || $0.version == version) }
+        }
+    }
+
+    /// Sends one pending change and removes it.
+    private func send(_ change: PendingCipherChange, userId: String) async throws {
+        let cipher = Cipher(responseModel: change.item)
+        switch change.kind {
+        case .add:
+            // The server compares the revision date with the time it creates the item.
+            let created = try await sendNewCipher(
+                cipher.copy(id: cipher.id, revisionDate: timeProvider.presentTime),
+                encryptedByKeyId: change.encryptedByKeyId,
+                encryptedFor: change.encryptedFor,
+                userId: userId,
+            )
+            let editedMeanwhile = pendingChange(cipherId: change.cipherId, userId: userId)
+                .flatMap { $0.version == change.version ? nil : $0 }
+            removePendingChange(cipherId: change.cipherId, userId: userId)
+            try await cipherDataStore.deleteCipher(id: change.cipherId, userId: userId)
+            if let editedMeanwhile, let serverId = created.id {
+                let edited = Cipher(responseModel: editedMeanwhile.item)
+                    .copy(id: serverId, revisionDate: created.revisionDate)
+                try await keepForLater(PendingCipherChange(
+                    kind: .update,
+                    item: CipherDetailsResponseModel(cipher: edited),
+                    encryptedFor: editedMeanwhile.encryptedFor,
+                    encryptedByKeyId: editedMeanwhile.encryptedByKeyId,
+                ), userId: userId)
+            }
+        case .update:
+            var response = try await cipherAPIService.updateCipher(
+                cipher,
+                encryptedByKeyId: change.encryptedByKeyId,
+                encryptedFor: change.encryptedFor,
+            )
+            response.collectionIds = cipher.collectionIds
+            if let current = pendingChange(cipherId: change.cipherId, userId: userId),
+               current.version != change.version {
+                // Edited while sending: keep the newer edit, based on what the server has now.
+                let edited = Cipher(responseModel: current.item)
+                    .copy(id: change.cipherId, revisionDate: response.revisionDate)
+                var rebased = current
+                rebased.item = try CipherDetailsResponseModel(cipher: edited)
+                try await keepForLater(rebased, userId: userId)
+            } else {
+                removePendingChange(cipherId: change.cipherId, userId: userId)
+                try await cipherDataStore.upsertCipher(Cipher(responseModel: response), userId: userId)
+            }
+        }
+    }
+
+    /// Creates an item on the server and in local storage.
+    @discardableResult
+    private func sendNewCipher(
+        _ cipher: Cipher,
+        encryptedByKeyId: String?,
+        encryptedFor: String,
+        userId: String,
+    ) async throws -> Cipher {
+        // Add the cipher in the backend.
+        var response: CipherDetailsResponseModel = if cipher.collectionIds.isEmpty {
+            try await cipherAPIService.addCipher(cipher, encryptedByKeyId: encryptedByKeyId, encryptedFor: encryptedFor)
+        } else {
+            try await cipherAPIService.addCipherWithCollections(
+                cipher,
+                encryptedByKeyId: encryptedByKeyId,
+                encryptedFor: encryptedFor,
+            )
+        }
+
+        // The API doesn't return the collectionIds, so manually add them back.
+        response.collectionIds = cipher.collectionIds
+
+        // Add the cipher in local storage.
+        let addedCipher = Cipher(responseModel: response)
+        try await cipherDataStore.upsertCipher(addedCipher, userId: userId)
+        return addedCipher
+    }
+
+    /// Changes the pending changes of an account.
+    private func updatePendingChanges(userId: String, _ change: (inout [PendingCipherChange]) -> Void) {
+        pendingLock.withLock {
+            var changes = pendingChanges(userId: userId)
+            change(&changes)
+            appSettingsStore?.setPendingCipherChanges(changes.isEmpty ? nil : changes, userId: userId)
+        }
+    }
+}
+
+private extension Error {
+    /// Whether the server refused an edit because its item is newer or gone.
+    var isOutdatedOrMissingItem: Bool {
+        if let responseError = self as? ResponseValidationError {
+            return responseError.response.statusCode == 404
+        }
+        guard let message = (self as? ServerError)?.message.lowercased() else { return false }
+        return ["out of date", "doesn't exist", "does not exist", "not found"].contains { message.contains($0) }
+    }
+}

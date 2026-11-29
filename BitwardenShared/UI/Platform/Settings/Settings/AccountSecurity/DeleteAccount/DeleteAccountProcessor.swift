@@ -13,6 +13,7 @@ final class DeleteAccountProcessor: StateProcessor<DeleteAccountState, DeleteAcc
         & HasAuthRepository
         & HasConfigService
         & HasErrorReporter
+        & HasOfflineCopyService
         & HasStateService
 
     // MARK: Properties
@@ -75,7 +76,16 @@ final class DeleteAccountProcessor: StateProcessor<DeleteAccountState, DeleteAcc
         }
 
         do {
+            let userId = try? await services.stateService.getActiveAccountId()
             try await services.authRepository.deleteAccount(otp: otp, passwordText: passwordText)
+            // Pass-Y: the iCloud offline copy goes with the account (a logout keeps it).
+            if let userId {
+                do {
+                    try await services.offlineCopyService.deleteCopy(userId: userId)
+                } catch {
+                    services.errorReporter.log(error: error)
+                }
+            }
             navigatePostDeletion()
         } catch let ServerError.error(errorModel) {
             // The only way we know what the actual error was is by looking at the validation errors.

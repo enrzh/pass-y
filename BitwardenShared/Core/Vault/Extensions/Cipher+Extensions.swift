@@ -1,4 +1,5 @@
 import BitwardenSdk
+import Foundation
 
 extension Cipher {
     // MARK: Properties
@@ -46,5 +47,43 @@ extension Cipher {
         case .trash:
             deletedDate != nil
         }
+    }
+
+    /// The same encrypted item with another ID and revision date (neither is part of the encryption).
+    func copy(id: String?, revisionDate: Date) -> Cipher {
+        Cipher(
+            id: id,
+            organizationId: organizationId,
+            folderId: folderId,
+            collectionIds: collectionIds,
+            key: key,
+            name: name,
+            notes: notes,
+            type: type,
+            login: login,
+            identity: identity,
+            card: card,
+            secureNote: secureNote,
+            sshKey: sshKey,
+            bankAccount: bankAccount,
+            driversLicense: driversLicense,
+            passport: passport,
+            favorite: favorite,
+            reprompt: reprompt,
+            organizationUseTotp: organizationUseTotp,
+            edit: edit,
+            permissions: permissions,
+            viewPassword: viewPassword,
+            localData: localData,
+            attachments: attachments,
+            fields: fields,
+            passwordHistory: passwordHistory,
+            creationDate: creationDate,
+            deletedDate: deletedDate,
+            revisionDate: revisionDate,
+            archivedDate: archivedDate,
+            data: data,
+            partialData: partialData,
+        )
     }
 }

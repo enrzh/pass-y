@@ -17,6 +17,7 @@ class LoginProcessor: StateProcessor<LoginState, LoginAction, LoginEffect> {
         & HasConfigService
         & HasDeviceAPIService
         & HasErrorReporter
+        & HasOfflineCopyService
         & HasPolicyService
 
     // MARK: Private Properties
@@ -132,9 +133,54 @@ class LoginProcessor: StateProcessor<LoginState, LoginAction, LoginEffect> {
             case .encryptionKeyMigrationRequired:
                 coordinator.showAlert(.encryptionKeyMigrationRequiredAlert(environmentUrl: state.serverURLString))
             }
+        } catch where error.isServerUnreachable {
+            await loginWithOfflineCopy(after: error)
         } catch {
             await handleErrorResponse(error)
         }
+    }
+
+    /// The server cannot be reached: opens the vault from the iCloud offline copy with the entered master password.
+    ///
+    /// - Parameter serverError: Why the login failed, shown when there is no copy.
+    ///
+    private func loginWithOfflineCopy(after serverError: Error) async {
+        do {
+            guard let copy = try await services.offlineCopyService.restoreAccount(
+                email: state.username,
+                password: state.masterPassword,
+            ) else {
+                await handleErrorResponse(serverError)
+                return
+            }
+            try await services.authRepository.unlockVaultWithPassword(password: state.masterPassword)
+            coordinator.hideLoadingOverlay()
+            coordinator.showAlert(.defaultAlert(
+                title: Localizations.serverNotReachable,
+                message: Localizations.openedOfflineCopyFromX(
+                    copy.createdDate.formatted(date: .abbreviated, time: .shortened),
+                ),
+                alertActions: [AlertAction(title: Localizations.ok, style: .default) { [weak self] _ in
+                    await self?.coordinator.handleEvent(.didCompleteAuth)
+                }],
+            ))
+        } catch OfflineCopyError.wrongPassword {
+            showOfflineCopyError(Localizations.offlineCopyWrongPassword)
+        } catch OfflineCopyError.stillDownloading {
+            showOfflineCopyError(Localizations.offlineCopyStillDownloading)
+        } catch OfflineCopyError.unsupportedVersion {
+            showOfflineCopyError(Localizations.offlineCopyNewerVersion)
+        } catch OfflineCopyError.unreadable {
+            showOfflineCopyError(Localizations.offlineCopyUnreadable)
+        } catch {
+            await handleErrorResponse(error)
+        }
+    }
+
+    /// Shows why the offline copy could not be opened.
+    private func showOfflineCopyError(_ message: String) {
+        coordinator.hideLoadingOverlay()
+        coordinator.showAlert(.defaultAlert(title: Localizations.serverNotReachable, message: message))
     }
 
     /// Refreshes the value for known device from the API, and then updates the state to show or hide the
@@ -142,11 +188,8 @@ class LoginProcessor: StateProcessor<LoginState, LoginAction, LoginEffect> {
     ///
     private func refreshKnownDevice() async {
         guard isFirstAppeared else { return }
-        coordinator.showLoadingOverlay(title: Localizations.loading)
-        defer {
-            isFirstAppeared = false
-            coordinator.hideLoadingOverlay()
-        }
+        // Pass-Y: no loading overlay, the password can be entered while the server is asked (or does not answer).
+        defer { isFirstAppeared = false }
 
         let deviceIdentifier = await services.appIDService.getOrCreateAppID()
         // One retry: a failed request used to hide the "Log in with device" button for the whole lifetime of the page
@@ -161,6 +204,7 @@ class LoginProcessor: StateProcessor<LoginState, LoginAction, LoginEffect> {
                 return
             } catch {
                 services.errorReporter.log(error: error)
+                if error.isServerUnreachable { return }
                 if attempt == 1 { try? await Task.sleep(nanoseconds: 500_000_000) }
             }
         }

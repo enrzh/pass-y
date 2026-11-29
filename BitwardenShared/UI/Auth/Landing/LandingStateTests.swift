@@ -26,4 +26,12 @@ class LandingStateTests: BitwardenTestCase {
         let subject = LandingState()
         XCTAssertFalse(subject.isCreateAccountButtonHidden)
     }
+
+    /// `showsCreateAccountButton` is false for Bitwarden's clouds and when the server disabled registration.
+    func test_showsCreateAccountButton() {
+        XCTAssertTrue(LandingState(region: .selfHosted).showsCreateAccountButton)
+        XCTAssertFalse(LandingState(region: .unitedStates).showsCreateAccountButton)
+        XCTAssertFalse(LandingState(region: .europe).showsCreateAccountButton)
+        XCTAssertFalse(LandingState(isCreateAccountButtonHidden: true).showsCreateAccountButton)
+    }
 }

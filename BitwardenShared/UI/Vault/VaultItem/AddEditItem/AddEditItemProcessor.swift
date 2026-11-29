@@ -387,7 +387,7 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     ///   - didAddItem: `true` if a new cipher was added or `false` if the user is dismissing the
     ///     view without saving.
     ///
-    private func handleDismiss(addedItemId: String? = nil, didAddItem: Bool = false) {
+    private func handleDismiss(addedItemId: String? = nil, didAddItem: Bool = false, toastTitle: String? = nil) {
         if let appExtensionDelegate, appExtensionDelegate.isInAppExtensionSaveLoginFlow {
             if didAddItem, let username = state.cipher.login?.username, let password = state.cipher.login?.password {
                 appExtensionDelegate.completeAutofillRequest(username: username, password: password, fields: nil)
@@ -410,7 +410,7 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         let addedItemType = state.type
         if didAddItem, navigatesToViewItemOnSave, let addedItemId {
             coordinator.navigate(
-                to: .viewItem(id: addedItemId, toastTitle: addedItemType.savedToastTitle),
+                to: .viewItem(id: addedItemId, toastTitle: toastTitle ?? addedItemType.savedToastTitle),
                 context: delegate,
             )
             return
@@ -967,7 +967,12 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         let addedCipher = try await services.vaultRepository.addCipher(state.cipher)
         coordinator.hideLoadingOverlay()
 
-        handleDismiss(addedItemId: addedCipher.id, didAddItem: true)
+        // An item that could only be saved on this device says so.
+        var pendingToast: String?
+        if let id = addedCipher.id, await services.vaultRepository.hasPendingChange(cipherId: id) {
+            pendingToast = Localizations.savedOnThisDeviceSentLater
+        }
+        handleDismiss(addedItemId: addedCipher.id, didAddItem: true, toastTitle: pendingToast)
         await services.reviewPromptService.trackUserAction(.addedNewItem)
     }
 

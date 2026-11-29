@@ -361,22 +361,14 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
                 iconBaseURL: services.environmentService.iconsURL,
             ),
         )
-        let store = Store(processor: processor)
-        let searchHandler = VaultAutofillSearchHandler(store: store)
         let view = VaultAutofillListView(
-            searchHandler: searchHandler,
-            store: store,
+            store: Store(processor: processor),
             timeProvider: services.timeProvider,
         )
-        let viewController = UIHostingController(rootView: view)
-        let searchController = UISearchController()
-        searchController.searchBar.placeholder = Localizations.search
-        searchController.searchResultsUpdater = searchHandler
-
+        // The view brings its own search field; a search controller of the navigation bar would show a second one.
         stackNavigator?.push(
-            viewController,
+            UIHostingController(rootView: view),
             navigationTitle: group.navigationTitle,
-            searchController: searchController,
         )
     }
 

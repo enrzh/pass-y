@@ -4,7 +4,8 @@
 
 Pass-Y is an open-source, native password manager for iPhone and iPad. It is a pure client for
 **self-hosted [Vaultwarden](https://github.com/dani-garcia/vaultwarden)** (and Bitwarden-compatible) servers: you enter your own
-server URL and your vault stays on your server. Pass-Y is a fork of the [Bitwarden iOS client](https://github.com/bitwarden/ios)
+server URL and your vault stays on your server. Accounts on Bitwarden's US and EU cloud can sign in too (see below). Pass-Y
+is not affiliated with Bitwarden, Inc. Pass-Y is a fork of the [Bitwarden iOS client](https://github.com/bitwarden/ios)
 (GPLv3) with a different focus and an Apple-Passwords-like interface.
 
 <p align="center">
@@ -22,7 +23,11 @@ server URL and your vault stays on your server. Pass-Y is a fork of the [Bitward
 
 ## What differs from upstream
 
-- **Server first.** No Bitwarden cloud preset (US/EU/Gov removed); you always enter your server URL.
+- **Server first.** No default server: the first screen asks for bitwarden.com, bitwarden.eu or your own server (Gov is
+  not offered). On Bitwarden's cloud, create the account on their website (hidden in the app), changes made elsewhere do
+  not arrive by push (sync does), two-step login with WebAuthn and single sign-on use the browser connectors, and
+  features that need Bitwarden Premium need an account that already has it. Cloud sign-in is not yet tested with a real
+  account.
 - **No telemetry.** Firebase/Crashlytics and other crash or analytics reporting are removed; errors only go to the local OS log.
 - **No upsells.** Premium and billing flows are disabled and never offered; features an account cannot use say "Not
   available for this account" without an upgrade button.
@@ -44,7 +49,9 @@ Login with two-step verification, vault with category tiles, lists, folders and 
 view (tap a row to copy, reveal, favorites), add/edit for login, card, identity, secure note, SSH key and (server flag
 `pm-32009-new-item-types`) bank account, passport and driver's license, TOTP, attachments, Send, password generator, import and
 export, automatic encrypted backup to a folder you choose (password-protected Bitwarden JSON, importable into any
-Bitwarden/Vaultwarden web vault), organizations and collections, Face ID/PIN unlock, offline cache, AutoFill, passkeys, Action and Share extensions, pending
+Bitwarden/Vaultwarden web vault), iCloud offline copy (the encrypted vault in your iCloud; when the server is down, the
+normal login opens it, also after logout or on a new device), adding and editing items while the server is down (sent
+later), organizations and collections, Face ID/PIN unlock, offline cache, AutoFill, passkeys, Action and Share extensions, pending
 login requests, Dynamic Type up to AX-XXXL, light and dark mode.
 
 <p align="center">

@@ -15,6 +15,7 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
         & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
+        & HasOfflineCopyService
         & HasStateService
 
     // MARK: Private Properties
@@ -97,13 +98,16 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
             await regionHelper.loadRegion()
             await refreshProfileState()
             if state.serverHost == nil, !hasPromptedForServer {
-                // First launch: Pass-Y has no cloud default, so ask for the server straight away.
+                // First launch: Pass-Y has no default server, so take it from an iCloud offline copy (reinstall, new
+                // device) or ask for it straight away.
                 hasPromptedForServer = true
-                coordinator.navigate(to: .selfHosted(currentRegion: .selfHosted), context: self)
+                if await !useServerOfOfflineCopy() {
+                    await presentRegionSelector()
+                }
             }
         case .continuePressed:
             guard state.serverHost != nil else {
-                coordinator.navigate(to: .selfHosted(currentRegion: .selfHosted), context: self)
+                await presentRegionSelector()
                 return
             }
             updateRememberedEmail()
@@ -111,10 +115,7 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
         case let .profileSwitcher(profileEffect):
             await handleProfileSwitcherEffect(profileEffect)
         case .regionPressed:
-            await regionHelper.presentRegionSelectorAlert(
-                title: Localizations.loggingInOn,
-                currentRegion: state.region,
-            )
+            await presentRegionSelector()
         }
     }
 
@@ -139,6 +140,34 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
     }
 
     // MARK: Private Methods
+
+    /// Lets the user choose between the Bitwarden cloud regions and their own server.
+    ///
+    private func presentRegionSelector() async {
+        await regionHelper.presentRegionSelectorAlert(
+            title: Localizations.loggingInOn,
+            currentRegion: state.region,
+        )
+    }
+
+    /// Fills in the server and e-mail address of the iCloud offline copy when there is exactly one.
+    ///
+    /// - Returns: Whether the server was set.
+    ///
+    private func useServerOfOfflineCopy() async -> Bool {
+        let copies = await services.offlineCopyService.copies().copies
+        guard copies.count == 1, let urls = copies[0].environmentURLs, !urls.isEmpty else { return false }
+        let region: RegionType = switch urls {
+        case .defaultUS: .unitedStates
+        case .defaultEU: .europe
+        default: .selfHosted
+        }
+        await setRegion(region, urls)
+        if state.email.isEmpty {
+            state.email = copies[0].email
+        }
+        return true
+    }
 
     /// Returns the cached pre-auth server config when its vault host matches the current pre-auth
     /// environment URLs, or `nil` when no config is available or the config belongs to a different region.

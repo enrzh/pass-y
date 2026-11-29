@@ -90,7 +90,8 @@ final class AuthScreensTests: PassYUITestCase {
         logOutIfLoggedIn(app)
         // A fresh install starts on the intro carousel; "Log in" leads to the landing screen.
         if app.buttons["Log in"].waitForExistence(timeout: 3) { app.buttons["Log in"].tap() }
-        // The server sheet is presented automatically on a fresh install (state driven: sheet or landing, no fixed 40 s).
+        // A fresh install asks for the region first (state driven: sheet or landing, no fixed 40 s).
+        chooseSelfHostedServer(app, timeout: 5)
         let server = app.textFields["ServerUrlEntry"]
         waitUntil(40) { server.exists || app.buttons["CreateAccountButton"].exists }
         if server.exists {

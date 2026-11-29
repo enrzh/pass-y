@@ -21,6 +21,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     var client: MockHTTPClient!
     var coordinator: MockCoordinator<AuthRoute, AuthEvent>!
     var errorReporter: MockErrorReporter!
+    var offlineCopyService: MockOfflineCopyService!
     var subject: LoginProcessor!
 
     // MARK: Setup & Teardown
@@ -35,6 +36,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         client = MockHTTPClient()
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
+        offlineCopyService = MockOfflineCopyService()
 
         let account = Account.fixture()
         authRepository.accountForItemResult = .success(account)
@@ -48,6 +50,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                 configService: configService,
                 errorReporter: errorReporter,
                 httpClient: client,
+                offlineCopyService: offlineCopyService,
             ),
             state: LoginState(),
         )
@@ -63,6 +66,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         client = nil
         coordinator = nil
         errorReporter = nil
+        offlineCopyService = nil
         subject = nil
     }
 
@@ -80,7 +84,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         await subject.perform(.appeared)
 
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.loadingOverlaysShown, [.init(title: Localizations.loading)])
+        XCTAssertTrue(coordinator.loadingOverlaysShown.isEmpty)
         XCTAssertFalse(subject.state.isLoginWithDeviceVisible)
         XCTAssertTrue(coordinator.alertShown.isEmpty)
         XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
@@ -111,7 +115,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertTrue(subject.state.isLoginWithDeviceVisible)
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.loadingOverlaysShown, [.init(title: Localizations.loading)])
+        XCTAssertTrue(coordinator.loadingOverlaysShown.isEmpty)
     }
 
     /// `perform(_:)` with `.appeared` and a false result hides the login with device button.
@@ -124,7 +128,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertFalse(subject.state.isLoginWithDeviceVisible)
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.loadingOverlaysShown, [.init(title: Localizations.loading)])
+        XCTAssertTrue(coordinator.loadingOverlaysShown.isEmpty)
     }
 
     /// `perform(_:)` with `.appeared` twice in a row only makes the API call once.
@@ -140,7 +144,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertTrue(subject.state.isLoginWithDeviceVisible)
         XCTAssertEqual(client.requests.count, 1)
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.loadingOverlaysShown, [.init(title: Localizations.loading)])
+        XCTAssertTrue(coordinator.loadingOverlaysShown.isEmpty)
     }
 
     /// `perform(_:)` with `.loginWithMasterPasswordPressed` logs the user in with the provided master password.
@@ -225,6 +229,54 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertEqual(coordinator.alertShown.last, .networkResponseError(BitwardenTestError.example))
         XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+    }
+
+    /// An unreachable server opens the vault from the offline copy and says so.
+    @MainActor
+    func test_perform_loginWithMasterPasswordPressed_serverDown_offlineCopy() async throws {
+        subject.state.username = "user@example.com"
+        subject.state.masterPassword = "Test"
+        authService.loginWithMasterPasswordResult = .failure(URLError(.cannotConnectToHost))
+        offlineCopyService.restoreAccountResult = .success(OfflineCopySummary(
+            fileName: "vault-1.passycopy",
+            userId: "1",
+            email: "user@example.com",
+            serverURL: nil,
+            createdDate: Date(),
+            itemCount: 1,
+        ))
+
+        await subject.perform(.loginWithMasterPasswordPressed)
+
+        XCTAssertEqual(offlineCopyService.restoreAccountCalls.first?.password, "Test")
+        XCTAssertEqual(authRepository.unlockVaultPassword, "Test")
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert.title, Localizations.serverNotReachable)
+        try await alert.tapAction(title: Localizations.ok)
+        XCTAssertEqual(coordinator.events.last, .didCompleteAuth)
+    }
+
+    /// Without a copy the network error is shown.
+    @MainActor
+    func test_perform_loginWithMasterPasswordPressed_serverDown_noCopy() async throws {
+        subject.state.masterPassword = "Test"
+        authService.loginWithMasterPasswordResult = .failure(URLError(.cannotConnectToHost))
+
+        await subject.perform(.loginWithMasterPasswordPressed)
+
+        XCTAssertEqual(coordinator.alertShown.last, .networkResponseError(URLError(.cannotConnectToHost)))
+        XCTAssertTrue(coordinator.events.isEmpty)
+    }
+
+    /// A refusal of a reachable server never uses the copy.
+    @MainActor
+    func test_perform_loginWithMasterPasswordPressed_refused_noOfflineCopy() async throws {
+        subject.state.masterPassword = "Test"
+        authService.loginWithMasterPasswordResult = .failure(BitwardenTestError.example)
+
+        await subject.perform(.loginWithMasterPasswordPressed)
+
+        XCTAssertTrue(offlineCopyService.restoreAccountCalls.isEmpty)
     }
 
     /// `perform(_:)` with `.loginWithMasterPasswordPressed` records an error for an unofficial bitwarden server.

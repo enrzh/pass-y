@@ -428,6 +428,45 @@ extension CipherView {
         )
     }
 
+    /// Returns a new personal item with the content of this one, for an offline edit the server refused because its item
+    /// changed meanwhile. Without ID and attachments (those stay with the server's item).
+    func offlineConflictCopy(name: String) -> CipherView {
+        CipherView(
+            id: nil,
+            organizationId: organizationId,
+            folderId: folderId,
+            collectionIds: collectionIds,
+            key: key,
+            name: name,
+            notes: notes,
+            type: type,
+            login: login,
+            identity: identity,
+            card: card,
+            secureNote: secureNote,
+            sshKey: sshKey,
+            bankAccount: bankAccount,
+            driversLicense: driversLicense,
+            passport: passport,
+            favorite: favorite,
+            reprompt: reprompt,
+            organizationUseTotp: organizationUseTotp,
+            edit: edit,
+            permissions: permissions,
+            viewPassword: viewPassword,
+            localData: localData,
+            attachments: nil,
+            attachmentDecryptionFailures: nil,
+            fields: fields,
+            passwordHistory: passwordHistory,
+            creationDate: creationDate,
+            deletedDate: nil,
+            revisionDate: revisionDate,
+            archivedDate: archivedDate,
+            partial: partial,
+        )
+    }
+
     // MARK: Private
 
     /// Returns a copy of the existing cipher, updating any of the specified properties.

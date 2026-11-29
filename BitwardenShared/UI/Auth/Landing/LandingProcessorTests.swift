@@ -17,6 +17,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     var coordinator: MockCoordinator<AuthRoute, AuthEvent>!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var offlineCopyService: MockOfflineCopyService!
     var subject: LandingProcessor!
     var stateService: MockStateService!
 
@@ -31,6 +32,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         coordinator = MockCoordinator<AuthRoute, AuthEvent>()
         environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
+        offlineCopyService = MockOfflineCopyService()
         stateService = MockStateService()
 
         var state = LandingState()
@@ -41,6 +43,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            offlineCopyService: offlineCopyService,
             stateService: stateService,
         )
         subject = LandingProcessor(
@@ -176,16 +179,37 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(subject.state.region, .selfHosted)
         XCTAssertNil(subject.state.serverHost)
         XCTAssertNil(environmentService.setPreAuthEnvironmentURLsData)
-        XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
-    /// `perform(.continuePressed)` without a configured server opens the server settings.
+    /// `perform(.appeared)` without a server takes it, and the e-mail address, from the only iCloud offline copy
+    /// (reinstall, new device) instead of asking.
+    @MainActor
+    func test_perform_appeared_offlineCopy_prefillsServer() async {
+        subject.state.serverHost = nil
+        subject.state.email = ""
+        offlineCopyService.copiesResult = OfflineCopyList(copies: [OfflineCopySummary(
+            fileName: "vault-1.passycopy",
+            userId: "1",
+            email: "user@example.com",
+            serverURL: nil,
+            environmentURLs: .defaultEU,
+            createdDate: Date(),
+            itemCount: 2,
+        )])
+        await subject.perform(.appeared)
+        XCTAssertEqual(subject.state.region, .europe)
+        XCTAssertEqual(subject.state.email, "user@example.com")
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+    }
+
+    /// `perform(.continuePressed)` without a configured server asks for one.
     @MainActor
     func test_perform_continuePressed_noServer() async {
         subject.state.serverHost = nil
         subject.state.email = "email@example.com"
         await subject.perform(.continuePressed)
-        XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
     /// `perform(.appeared)` with EU pre-auth URLs sets the state to the EU region and sets the
@@ -638,12 +662,11 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertTrue(subject.state.isContinueButtonEnabled)
     }
 
-    /// `perform(_:)` with `.regionPressed` goes straight to the self-hosted server settings.
+    /// `perform(_:)` with `.regionPressed` shows the region picker.
     @MainActor
     func test_perform_regionPressed() async {
         await subject.perform(.regionPressed)
-        XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
-        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.loggingInOn)
     }
 
     /// `receive(_:)` with `.rememberMeChanged(true)` updates the state to reflect the changes.

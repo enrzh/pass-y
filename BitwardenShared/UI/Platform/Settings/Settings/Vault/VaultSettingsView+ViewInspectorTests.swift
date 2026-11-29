@@ -101,4 +101,54 @@ class VaultSettingsViewTests: BitwardenTestCase {
         try await waitForAsync { !self.processor.dispatchedActions.isEmpty }
         XCTAssertEqual(processor.dispatchedActions, [.showImportLogins])
     }
+
+    // MARK: iCloud offline copy
+
+    /// Off: the switch with its description and the footer (what it does, logout keeps the copy).
+    @MainActor
+    func test_offlineCopy_off() throws {
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.iCloudOfflineCopy))
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.iCloudOfflineCopyDescription))
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.iCloudOfflineCopyFooter))
+        let toggle = try subject.inspect().find(viewWithAccessibilityIdentifier: "ICloudOfflineCopyToggle").toggle()
+        XCTAssertFalse(try toggle.isOn())
+        XCTAssertFalse(toggle.isDisabled())
+    }
+
+    /// Turning the switch on performs `.offlineCopyToggled(true)`.
+    @MainActor
+    func test_offlineCopy_toggle_tap() async throws {
+        try subject.inspect().find(viewWithAccessibilityIdentifier: "ICloudOfflineCopyToggle").toggle().tap()
+        try await waitForAsync { !self.processor.effects.isEmpty }
+        XCTAssertEqual(processor.effects.last, .offlineCopyToggled(true))
+    }
+
+    /// On: the last iCloud write in the footer.
+    @MainActor
+    func test_offlineCopy_on_lastSaved() throws {
+        let date = Date(timeIntervalSince1970: 1_795_780_800)
+        processor.state.offlineCopyStatus = OfflineCopyStatus(isEnabled: true, lastCloudWriteDate: date)
+
+        XCTAssertTrue(try subject.inspect().find(viewWithAccessibilityIdentifier: "ICloudOfflineCopyToggle").toggle().isOn())
+        XCTAssertTrue(processor.state.offlineCopyFooter.contains(
+            Localizations.iCloudOfflineCopyLastSavedX(date.formatted(date: .abbreviated, time: .shortened)),
+        ))
+        XCTAssertNoThrow(try subject.inspect().find(text: processor.state.offlineCopyFooter))
+    }
+
+    /// iCloud signed out: the footer says the copy is on this device only.
+    @MainActor
+    func test_offlineCopy_signedOut() {
+        processor.state.offlineCopyStatus = OfflineCopyStatus(isEnabled: true, lastFailure: .iCloudSignedOut)
+        XCTAssertTrue(processor.state.offlineCopyFooter.contains(Localizations.iCloudOfflineCopySignedOut))
+    }
+
+    /// No master password: the switch is disabled with the reason.
+    @MainActor
+    func test_offlineCopy_noMasterPassword_disabled() throws {
+        processor.state.offlineCopyStatus = OfflineCopyStatus(ineligibility: .noMasterPassword)
+
+        XCTAssertTrue(try subject.inspect().find(viewWithAccessibilityIdentifier: "ICloudOfflineCopyToggle").isDisabled())
+        XCTAssertTrue(processor.state.offlineCopyFooter.contains(Localizations.iCloudOfflineCopyNoMasterPassword))
+    }
 }

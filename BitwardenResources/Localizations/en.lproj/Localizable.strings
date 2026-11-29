@@ -1461,3 +1461,65 @@
 "BackupErrorWriteFailedX" = "The backup could not be saved (%1$@). Check the folder, then back up again.";
 "NoEntries" = "No items";
 "Select" = "Select";
+/* Settings > Vault: title of the iCloud offline copy switch. */
+"ICloudOfflineCopy" = "iCloud offline copy";
+/* iCloud offline copy: line below the switch. */
+"ICloudOfflineCopyDescription" = "Logging in opens your vault from it when the server can’t be reached.";
+/* iCloud offline copy: footer of the switch. */
+"ICloudOfflineCopyFooter" = "Pass-Y keeps your encrypted vault in your iCloud and on this device and updates it after each sync. No extra password: if the server can’t be reached after logging out, a reinstall or on a new device, log in with your master password as usual. Logging out keeps the copy; turning this off or deleting your account deletes it. Not included: attachments, Sends, trash and organization items.";
+/* iCloud offline copy: status, last write. Parameter: date and time. */
+"ICloudOfflineCopyLastSavedX" = "Last saved to iCloud: %1$@.";
+/* iCloud offline copy: status before the first write. */
+"ICloudOfflineCopyNotSavedYet" = "Not saved to iCloud yet.";
+/* iCloud offline copy: status, no iCloud account. */
+"ICloudOfflineCopySignedOut" = "Sign in to iCloud to keep the copy there. Until then it is saved on this device only.";
+/* iCloud offline copy: status, iCloud container not available. */
+"ICloudOfflineCopyUnavailable" = "iCloud is not available right now. The copy is saved on this device until it is.";
+/* iCloud offline copy: status, the copy could not be made. */
+"ICloudOfflineCopyBuildFailed" = "The copy could not be made. Sync your vault, then try again.";
+/* iCloud offline copy: status, writing failed. Parameter: the system error. */
+"ICloudOfflineCopyWriteFailedX" = "The copy could not be saved (%1$@).";
+/* iCloud offline copy: an organization policy disables the vault export. */
+"ICloudOfflineCopyPolicyDisabled" = "Your organization doesn’t allow vault exports, so the offline copy is not available.";
+/* iCloud offline copy: the account has no master password. */
+"ICloudOfflineCopyNoMasterPassword" = "Only available for accounts with a master password.";
+/* iCloud offline copy: confirmation title when turning it off. */
+"TurnOffICloudOfflineCopyQuestion" = "Turn off iCloud offline copy?";
+/* iCloud offline copy: confirmation message when turning it off. */
+"TurnOffICloudOfflineCopyMessage" = "The copy is deleted from iCloud and from this device.";
+/* Landing and unlock screen: button that opens the offline copy viewer. */
+/* Offline copy viewer: title. */
+/* Offline copy viewer: message above the master password field. */
+/* Offline copy viewer: label of the date the copy was saved. */
+/* Offline copy viewer: footer below the master password field. */
+/* Offline copy viewer: open button. */
+/* Offline copy viewer: delete button. */
+/* Offline copy viewer: confirmation title when deleting. */
+/* Offline copy viewer: confirmation message when deleting. */
+/* Offline copy viewer: toast after deleting. */
+/* Offline copy viewer: wrong master password. */
+"OfflineCopyWrongPassword" = "This master password doesn’t open the copy. If you changed it after the copy was saved, use the previous one.";
+/* Offline copy viewer: the copy was made by a newer app version. */
+"OfflineCopyNewerVersion" = "This copy was saved by a newer version of Pass-Y. Update the app to open it.";
+/* Offline copy viewer: the copy cannot be read. */
+"OfflineCopyUnreadable" = "The copy can’t be read.";
+/* Offline copy viewer: empty state title. */
+/* Offline copy viewer: empty state message. */
+/* Offline copy viewer: empty state while iCloud downloads. */
+/* Offline copy viewer: header of the list of copies, and the button to pick another one. */
+/* Offline copy viewer: items that could not be decrypted. Parameter: the number. */
+/* Offline copy viewer: footer of the item list. Parameter: date and time. */
+/* iCloud offline copy: deleting reached only the local copy (iCloud not available). */
+"OfflineCopyICloudNotDeleted" = "The copy on this device was deleted. iCloud could not be reached, so the copy in iCloud may remain. Delete it in the iOS Settings under your name > iCloud > Manage storage.";
+"CreateYourAccountOnX" = "Create your account on the %1$@ website, then log in here.";
+"OfflineChangeCopyName" = "%1$@ (offline change)";
+"OfflineChangesSent" = "Offline changes sent: %1$d";
+"OfflineChangesSentAsCopies" = "Changed on the server too, saved as separate items: %1$d";
+"OfflineChangesRefused" = "The server refused offline changes: %1$d";
+"SavedOnThisDeviceSentLater" = "Saved on this device. Will be sent later.";
+"NotSentToTheServerYet" = "Not sent to the server yet";
+"ServerNotReachableShowingSavedItems" = "Server not reachable. Showing saved items.";
+"NotLoggedInShowingOfflineCopy" = "Offline copy. Log in again to sync.";
+"ServerNotReachable" = "Server not reachable";
+"OpenedOfflineCopyFromX" = "Opened your iCloud offline copy from %1$@. Changes are sent after you log in to your server again.";
+"OfflineCopyStillDownloading" = "The iCloud offline copy is still downloading. Try again in a moment.";

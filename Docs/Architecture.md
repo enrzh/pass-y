@@ -311,6 +311,45 @@ coordinated delete) runs on its own queue; rotation keeps the newest 5 files nam
 stored as `EncryptedBackupFailure` and shown on the page and as a badge on the Vault settings row. The setup sheet
 (turn on, change password, change folder) asks for the export's user verification (master password or OTP).
 
+#### iCloud offline copy (Settings > Vault)
+
+`DefaultOfflineCopyService` (actor, `Core/Vault/Services/OfflineCopy`) mirrors the active account's vault as the
+ciphertext the server already holds (`OfflineVaultCopy`, JSON, `formatVersion` 1): the items of the export filter
+(`ExportVaultService.fetchAllCiphersToExport(includeArchivedItems: true)`: no trash, no organization items, no
+restricted item types) as `CipherDetailsResponseModel` without attachments, the folders, `masterPasswordUnlock`
+(master-key-wrapped user key, KDF, salt), the `WrappedAccountCryptographicState`, user ID, e-mail, server URL and the
+date. No tokens, PIN envelopes, master password hash, plaintext or extra key. One file per account,
+`vault-<16 hex of SHA-256(user id)>.passycopy`, written atomically and coordinated by `DefaultOfflineCopyStore` into the
+iCloud Documents container `iCloud.de.aiity.passy` (main app entitlement; folder `OfflineCopy` outside `Documents`, no
+`NSUbiquitousContainers`, so not in Files) and into Application Support/OfflineCopy (file protection until first
+unlock), on its own queue. The switch is per account (`OfflineCopySettings` in `AppSettingsStore`, status only); turning
+it on writes at once from the local data (no unlock or sync needed); afterwards `AppProcessor` schedules an update after
+each successful sync (5 s delay, coalesced, main app only) that writes only when the SHA-256 of the copy without its
+date changed (so a changed master password, KDF or key state also rewrites it). iCloud signed out or not ready: the local
+copy is written and the status says so; the next update retries. Accounts without a master password and the
+`disablePersonalVaultExport` policy make it unavailable (an existing copy is deleted at the next update). Switching off,
+and a successful account deletion (`DeleteAccountProcessor`) delete both files; logout keeps them
+(`StateService.logoutAccount` does not touch them). With iCloud unreachable a delete removes the local copy and the
+configuration and throws `OfflineCopyError.iCloudCopyNotDeleted`; the page says the iCloud copy may remain. Reading
+lists both places, starts downloads of iCloud placeholders and uses the newer copy (by date), refreshing the local
+cache. DEBUG only: `-PassYOfflineCopyDirectory <path>` replaces the iCloud container with a folder (Simulator).
+
+There is no viewer. When `LoginProcessor`'s master password login fails with `Error.isServerUnreachable` (`URLError`
+or 502/503/504), `restoreAccount(email:password:)` picks the copy of that e-mail address and server, checks the
+password with an in-memory SDK client (`OfflineCopyPasswordVerifier`), then writes the account, its cryptographic state,
+folders and items and no tokens; the normal unlock follows. Without tokens the account is "soft logged out" everywhere:
+a lock leads to the normal login, which tries the server first. An account with a session is never written, an already
+restored one not again. On first launch the landing page takes server and e-mail address from the only copy.
+
+#### Changes while the server is unreachable
+
+`DefaultCipherService` keeps a failed add or edit (main app, personal items, unreachable server or no session) as a
+`PendingCipherChange` (the encrypted item, key ID, kind) in `AppSettingsStore`, apart from Core Data, so
+`replaceCiphers` re-applies it and a logout cannot lose it; the item is also upserted locally (a new one with a client
+UUID). Edits collapse; the original revision date is kept. `SyncService.fetchSync` sends pending changes first and stops
+if the server is unreachable. An update the server refuses as outdated or missing is created as a new item named
+"... (offline change)"; other refusals stay pending. Pushed updates skip items with a pending change.
+
 #### Pass-Y diagnostics (DEBUG only)
 
 Signposts, counters and startup / navigation marks (`PassYPerf`, `PassYNavigationProbe`) and the XCUITest idle-stall

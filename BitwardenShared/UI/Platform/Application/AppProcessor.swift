@@ -754,6 +754,7 @@ extension AppProcessor: SyncServiceDelegate {
     func onFetchSyncSucceeded(userId: String) async {
         // First, since the once-after-login part below returns early. Fire and forget: delayed and off the main path.
         services.encryptedBackupService.scheduleAutomaticBackup()
+        services.offlineCopyService.scheduleUpdate()
 
         // Refresh the cached subscription status on every sync so it always reflects the current
         // state without making a live API call where it is read.
@@ -792,6 +793,17 @@ extension AppProcessor: SyncServiceDelegate {
             organizationId: organizationId,
             keyConnectorUrl: keyConnectorUrl,
         )))
+    }
+
+    func didSendPendingChanges(_ result: PendingCipherChangesResult) {
+        let title = if result.failed > 0 {
+            Localizations.offlineChangesRefused(result.failed)
+        } else if result.copies > 0 {
+            Localizations.offlineChangesSentAsCopies(result.copies)
+        } else {
+            Localizations.offlineChangesSent(result.sent)
+        }
+        coordinator?.showToast(title)
     }
 
     func securityStampChanged(userId: String) async {

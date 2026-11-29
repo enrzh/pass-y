@@ -1550,11 +1550,16 @@ class MockSyncServiceDelegate: SyncServiceDelegate {
     var removeMasterPasswordCalled = false
     var removeMasterPasswordOrganizationName: String?
     var securityStampChangedCalled = false
+    var sentPendingChangesResult: PendingCipherChangesResult?
     var securityStampChangedUserId: String?
     var setMasterPasswordCalled = false
     var setMasterPasswordOrgId: String?
     var removeMasterPasswordOrganizationId: String?
     var removeMasterPasswordKeyConnectorUrl: String?
+
+    func didSendPendingChanges(_ result: PendingCipherChangesResult) {
+        sentPendingChangesResult = result
+    }
 
     func migrateVaultToMyItems(organizationId: String) {
         migrateVaultToMyItemsCalled = true

@@ -7,8 +7,10 @@ Questions, problems or suggestions: **support@aiity.de**. You can also open an
 
 ## Getting started
 
-Pass-Y needs an account on a Vaultwarden or another Bitwarden-compatible server. On the first screen choose your
-server, enter its HTTPS address, then your email address and master password. Pass-Y does not host accounts.
+Pass-Y needs an account on Bitwarden's cloud, a Vaultwarden or another Bitwarden-compatible server. On the first
+screen choose bitwarden.com, bitwarden.eu or "Self-hosted" (then enter its HTTPS address), then your email address and
+master password. Pass-Y does not host accounts and is not affiliated with Bitwarden, Inc. Create Bitwarden cloud
+accounts on their website.
 
 ## Common questions
 
@@ -70,6 +72,23 @@ to a folder you choose, for example in iCloud Drive. It runs at most once a day 
 Back up now; the last 5 files are kept. Not included: attachments, Sends, items in the trash and items of
 organizations. Without the backup password the files cannot be opened.
 
+### When the server is not reachable
+
+Signed in, Pass-Y shows the items saved on the device. New and edited personal items are kept on the device, marked
+"Not sent to the server yet", and sent with the next sync; if the item was changed on the server too, your version is
+added as a separate "(offline change)" item. Deleting, attachments, folders, organization items and saving from AutoFill
+need the server.
+
+### iCloud offline copy
+
+Settings > Vault > iCloud offline copy keeps your encrypted vault in your iCloud and on this device and updates it after
+each sync. There is no extra password and nothing to pick: when your server cannot be reached after logging out, after a
+reinstall or on a new device with the same iCloud account, log in as usual and the vault opens from the copy. Use the
+master password the account had when the copy was saved. After a lock you log in again; once the server is back, that
+login syncs and sends your changes. Logging out keeps the copy; turning the switch off or deleting your account deletes
+it from iCloud and the device. Not included: attachments, Sends, the trash, organization items and items not sent yet.
+It is not available for accounts without a master password or when an organization policy disables vault export.
+
 ### Restore from a backup
 
 Pass-Y has no import. Open your server's web vault (a new or rebuilt server works too), go to Tools > Import data,
@@ -120,12 +139,19 @@ and its terms are those of the server you sign in to and its operator.
 
 Fragen und Probleme: **support@aiity.de**. Sende nie Passwörter, Wiederherstellungscodes oder Exporte.
 
-- Du brauchst ein Konto auf einem Vaultwarden- oder Bitwarden-kompatiblen Server. Auf dem ersten Bildschirm den
-  Server wählen, die HTTPS-Adresse eingeben, dann E-Mail und Master-Passwort.
+- Erste Schritte: Konto bei Bitwarden (Cloud), Vaultwarden oder einem kompatiblen Server. Auf dem ersten Bildschirm
+  bitwarden.com, bitwarden.eu oder „Selbst gehostet“ wählen (dann die HTTPS-Adresse eingeben), danach E-Mail und
+  Master-Passwort. Bitwarden-Konten werden auf deren Website erstellt.
 - Anmeldung klappt nicht: Serveradresse samt Pfad, gültiges Zertifikat und Uhrzeit prüfen.
 - AutoFill: in den iOS-Einstellungen unter Allgemein > Automatisches Ausfüllen & Passwörter aktivieren.
 - Verschlüsselte Sicherung: Einstellungen > Tresor > Verschlüsselte Sicherung. Wiederherstellen im Web-Tresor des
   Servers unter Tools > Daten importieren, Format „Bitwarden (json)“, Datei wählen, Sicherungspasswort eingeben.
+- Server nicht erreichbar: Gespeicherte Einträge bleiben nutzbar. Neue und geänderte persönliche Einträge werden auf
+  dem Gerät vorgemerkt und beim nächsten Sync gesendet (bei Änderung auch am Server als eigener Eintrag
+  „Offline-Änderung“). Löschen, Anhänge, Ordner, Organisationen und Speichern aus AutoFill brauchen den Server.
+- iCloud-Offline-Kopie: Einstellungen > Tresor > iCloud-Offline-Kopie. Ist der Server nach Abmelden, Neuinstallation
+  oder auf einem neuen Gerät nicht erreichbar, wie gewohnt anmelden; der Tresor kommt dann aus der Kopie. Nach dem
+  Sperren erneut anmelden. Abmelden behält die Kopie; Ausschalten oder Konto löschen entfernt sie.
 - Konto löschen: Einstellungen > Kontosicherheit > Konto löschen.
 - Master-Passwort vergessen: Es kann nicht wiederhergestellt werden.
 - Weitere Themen (AutoFill, Send, Website-Symbole, Flugschreiber, ...) stehen oben unter „Topics“ (englisch).

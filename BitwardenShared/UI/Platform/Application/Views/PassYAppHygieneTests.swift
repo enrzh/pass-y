@@ -62,6 +62,38 @@ class PassYAppHygieneTests: BitwardenTestCase {
         }
     }
 
+    /// The iCloud Documents container (offline copy) belongs to the main app only and is not shown in Files (no
+    /// `NSUbiquitousContainers`, the copy lives outside the container's `Documents` folder).
+    func test_iCloudDocumentsEntitlement_mainAppOnly_hiddenFromFiles() throws {
+        let app = try read("Bitwarden/Application/Support/Bitwarden.entitlements")
+        for key in ["com.apple.developer.icloud-container-identifiers", "com.apple.developer.ubiquity-container-identifiers"] {
+            XCTAssertTrue(app.contains("<key>\(key)</key>\n\t<array>\n\t\t<string>iCloud.de.aiity.passy</string>"), key)
+        }
+        XCTAssertTrue(app.contains("<key>com.apple.developer.icloud-services</key>\n\t<array>\n\t\t<string>CloudDocuments</string>"))
+        for path in [
+            "BitwardenActionExtension/Application/Support/BitwardenActionExtension.entitlements",
+            "BitwardenAutoFillExtension/Application/Support/BitwardenAutoFill.entitlements",
+            "BitwardenNotificationExtension/Application/Support/BitwardenNotificationExtension.entitlements",
+            "BitwardenShareExtension/Application/Support/BitwardenShareExtension.entitlements",
+        ] {
+            XCTAssertFalse(try read(path).contains("icloud"), path)
+        }
+        XCTAssertFalse(try read("Bitwarden/Application/Support/Info.plist").contains("NSUbiquitousContainers"))
+        XCTAssertEqual(DefaultOfflineCopyStore.folderName, "OfflineCopy")
+    }
+
+    /// The Simulator's folder override of the offline copy (`-PassYOfflineCopyDirectory`) exists only in DEBUG builds.
+    func test_offlineCopyDirectoryOverride_onlyInDebug() throws {
+        let source = try read("BitwardenShared/Core/Vault/Services/OfflineCopy/OfflineCopyStore.swift")
+        let argument = try XCTUnwrap(source.range(of: "\"PassYOfflineCopyDirectory\""))
+        XCTAssertEqual(source.components(separatedBy: "PassYOfflineCopyDirectory\"").count, 2, "one use")
+        let debug = try XCTUnwrap(source.range(of: "#if DEBUG"))
+        let elseBranch = try XCTUnwrap(source.range(of: "#else", range: debug.upperBound ..< source.endIndex))
+        XCTAssertTrue(debug.upperBound < argument.lowerBound && argument.upperBound < elseBranch.lowerBound)
+        let releaseBranch = source[elseBranch.upperBound...].prefix { _ in true }
+        XCTAssertTrue(releaseBranch.contains("debugCloudFolderOverride: URL? { nil }"))
+    }
+
     /// The diagnostics (perf signposts and counters, animation dump, navigation probe) live in one folder and exist only
     /// in DEBUG builds: every file is one `#if DEBUG` block without an `#else` (no release stubs, no release symbols).
     func test_diagnostics_onlyInDebug() throws {

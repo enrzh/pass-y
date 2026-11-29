@@ -703,6 +703,7 @@ private extension ViewItemProcessor {
                 // cleared out from under the user by the cipher update that the save triggers.
                 newState.toast = state.toast
                 newState.folders = state.folders
+                newState.isNotSentYet = await services.vaultRepository.hasPendingChange(cipherId: itemId)
                 state = newState
             }
         } catch {

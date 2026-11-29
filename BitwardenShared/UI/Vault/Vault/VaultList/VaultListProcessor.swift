@@ -530,6 +530,16 @@ extension VaultListProcessor {
     private func handleSyncFailure(error: Error) async {
         services.errorReporter.log(error: error)
 
+        // Saved items are shown and the server is simply out of reach (or the vault comes from the iCloud copy and
+        // there is no session): a short note instead of a dialog.
+        let isSignedIn = (try? await services.stateService.isAuthenticated()) != false
+        if !isSignedIn || error.isServerUnreachable, state.loadingState.data?.isEmpty == false {
+            state.toast = Toast(title: isSignedIn
+                ? Localizations.serverNotReachableShowingSavedItems
+                : Localizations.notLoggedInShowingOfflineCopy)
+            return
+        }
+
         let message = (error as? ServerError)?.message
             ?? Localizations.weCouldntSyncYourVaultWithTheServerDescriptionLong
         let needsSync = try? await services.vaultRepository.needsSync()

@@ -1643,6 +1643,10 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     }
 
     func deleteAccount() async throws {
+        // Pass-Y: changes waiting to be sent go with the account (a logout keeps them).
+        if let userId = try? getActiveAccountUserId() {
+            appSettingsStore.setPendingCipherChanges(nil, userId: userId)
+        }
         try await logoutAccount(userInitiated: true)
     }
 

@@ -39,19 +39,51 @@ class RegionHelperTests: BitwardenTestCase {
 
     // MARK: Tests
 
-    /// `presentRegionSelectorAlert(title:currentRegion:)` goes straight to the self-hosted settings (Pass-Y has
-    /// no cloud regions to pick from).
+    /// `presentRegionSelectorAlert(title:currentRegion:)` offers the US and EU clouds and self-hosted.
     @MainActor
-    func test_presentRegionSelectorAlert_navigatesToSelfHosted() async {
-        await subject.presentRegionSelectorAlert(title: Localizations.creatingOn, currentRegion: .selfHosted)
-        XCTAssertTrue(coordinator.alertShown.isEmpty)
+    func test_presentRegionSelectorAlert() async throws {
+        await subject.presentRegionSelectorAlert(title: Localizations.loggingInOn, currentRegion: nil)
+
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert.title, Localizations.loggingInOn)
+        XCTAssertEqual(
+            alert.alertActions.map(\.title),
+            ["bitwarden.com", "bitwarden.eu", Localizations.selfHosted, Localizations.cancel],
+        )
+        XCTAssertTrue(coordinator.routes.isEmpty)
+    }
+
+    /// Choosing a cloud region sets its default URLs.
+    @MainActor
+    func test_presentRegionSelectorAlert_cloud() async throws {
+        await subject.presentRegionSelectorAlert(title: Localizations.loggingInOn, currentRegion: nil)
+
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        try await alert.tapAction(title: "bitwarden.eu")
+        XCTAssertEqual(regionDelegate.setRegionType, .europe)
+        XCTAssertEqual(regionDelegate.setRegionUrls, .defaultEU)
+    }
+
+    /// Choosing self-hosted opens the server settings.
+    @MainActor
+    func test_presentRegionSelectorAlert_selfHosted() async throws {
+        await subject.presentRegionSelectorAlert(title: Localizations.loggingInOn, currentRegion: nil)
+
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        try await alert.tapAction(title: Localizations.selfHosted)
+        XCTAssertFalse(regionDelegate.setRegionCalled)
         XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
     }
 
-    /// `presentRegionSelectorAlert(title:currentRegion:)` with a nil region defaults to self-hosted.
+    /// With the clouds excluded, the server settings open without a picker.
     @MainActor
-    func test_presentRegionSelectorAlert_nil() async {
-        await subject.presentRegionSelectorAlert(title: Localizations.loggingInOn, currentRegion: nil)
+    func test_presentRegionSelectorAlert_onlySelfHosted() async {
+        await subject.presentRegionSelectorAlert(
+            title: Localizations.creatingOn,
+            currentRegion: .selfHosted,
+            excludingRegions: [.unitedStates, .europe],
+        )
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
         XCTAssertEqual(coordinator.routes.last, .selfHosted(currentRegion: .selfHosted))
     }
 

@@ -7,18 +7,19 @@ import BitwardenResources
 extension RegionType {
     /// The regions the user can choose from in the region picker, in display order.
     static var userSelectableCases: [RegionType] {
-        [.selfHosted]
+        allCases.filter(\.isUserSelectable)
     }
 
-    /// The region's apex domain, used as the host for the HTTPS auth-connector callback (Cloud
-    /// regions only), or `nil` for self-hosted (which uses the `bitwarden://` custom scheme).
-    var authCallbackHost: String? {
+    /// The host of an HTTPS auth-connector callback. Always `nil` in Pass-Y: that callback and native WebAuthn
+    /// need an associated domain, which only Bitwarden's own app has for Bitwarden's domains. Every region uses
+    /// the `bitwarden://` custom scheme and the web connectors instead.
+    var authCallbackHost: String? { nil }
+
+    /// Whether this is a cloud environment operated by Bitwarden.
+    var isBitwardenCloud: Bool {
         switch self {
-        case .europe: "bitwarden.eu"
-        case .gov: "bitwarden-gov.com"
-        case .internal: "bitwarden.pw"
-        case .selfHosted: nil
-        case .unitedStates: "bitwarden.com"
+        case .europe, .gov, .unitedStates: true
+        case .internal, .selfHosted: false
         }
     }
 
@@ -74,8 +75,8 @@ extension RegionType {
     /// offered as a selectable option.
     var isUserSelectable: Bool {
         switch self {
-        case .selfHosted: true
-        case .europe, .gov, .internal, .unitedStates: false
+        case .europe, .selfHosted, .unitedStates: true
+        case .gov, .internal: false
         }
     }
 }

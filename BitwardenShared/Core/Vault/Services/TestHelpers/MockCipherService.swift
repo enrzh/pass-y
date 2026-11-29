@@ -20,6 +20,10 @@ class MockCipherService: CipherService {
 
     var cipherCountResult: Result<Int, Error> = .success(0)
 
+    var pendingChangeCipherIds = Set<String>()
+    var sendPendingChangesCalled = false
+    var sendPendingChangesResult: Result<PendingCipherChangesResult, Error> = .success(PendingCipherChangesResult())
+
     /// Optional `CipherChange` is used so that `nil` can serve as the required initial value,
     /// which `compactMap(\.self)` in `cipherChangesPublisher()` filters out to avoid an initial
     /// emission on subscription.
@@ -111,6 +115,17 @@ class MockCipherService: CipherService {
         bulkShareCiphersEncryptionContexts.append(encryptionContexts)
         bulkShareCiphersWithServerCollectionIds = collectionIds
         try bulkShareCiphersWithServerResult.get()
+    }
+
+    func hasPendingChange(cipherId id: String) async -> Bool {
+        pendingChangeCipherIds.contains(id)
+    }
+
+    func sendPendingChanges(
+        makeConflictCopy _: @escaping (Cipher) async throws -> EncryptionContext,
+    ) async throws -> PendingCipherChangesResult {
+        sendPendingChangesCalled = true
+        return try sendPendingChangesResult.get()
     }
 
     func cipherCount() async throws -> Int {

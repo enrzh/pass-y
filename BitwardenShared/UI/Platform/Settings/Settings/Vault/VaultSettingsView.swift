@@ -22,6 +22,8 @@ struct VaultSettingsView: View {
             importLoginsActionCard
 
             vaultSettings
+
+            offlineCopySection
         }
         .animation(.easeInOut, value: store.state.badgeState?.importLoginsSetupProgress == .complete)
         .navigationBar(title: Localizations.vault, titleDisplayMode: .inline)
@@ -32,6 +34,9 @@ struct VaultSettingsView: View {
         }
         .task {
             await store.perform(.streamSettingsBadge)
+        }
+        .task {
+            await store.perform(.streamOfflineCopyStatus)
         }
         .onAppear {
             Task { await store.perform(.loadEncryptedBackupStatus) }
@@ -55,6 +60,27 @@ struct VaultSettingsView: View {
                     await store.perform(.dismissImportLoginsActionCard)
                 },
             )
+        }
+    }
+
+    /// The iCloud offline copy switch.
+    private var offlineCopySection: some View {
+        Section {
+            PassYToggleRow(
+                Localizations.iCloudOfflineCopy,
+                subtitle: Localizations.iCloudOfflineCopyDescription,
+                systemImage: "icloud.fill",
+                tint: .blue,
+                isOn: store.bindingAsync(
+                    get: \.offlineCopyStatus.isEnabled,
+                    perform: VaultSettingsEffect.offlineCopyToggled,
+                ),
+                identifier: "ICloudOfflineCopyToggle",
+            )
+            .disabled(!store.state.isOfflineCopyToggleEnabled)
+        } footer: {
+            PassYFooterText(store.state.offlineCopyFooter)
+                .accessibilityIdentifier("ICloudOfflineCopyFooter")
         }
     }
 
