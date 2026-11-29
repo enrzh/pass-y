@@ -29,8 +29,8 @@ is not affiliated with Bitwarden, Inc. Pass-Y is a fork of the [Bitwarden iOS cl
   features that need Bitwarden Premium need an account that already has it. Cloud sign-in is not yet tested with a real
   account.
 - **No telemetry.** Firebase/Crashlytics and other crash or analytics reporting are removed; errors only go to the local OS log.
-- **No upsells.** Premium and billing flows are disabled and never offered; features an account cannot use say "Not
-  available for this account" without an upgrade button.
+- **No upsells.** The Premium purchase, upgrade and plan screens and all billing code are removed (not just hidden);
+  features an account cannot use say "Not available for this account" without an upgrade button.
 - **Help in the repo.** Help and every "learn more" link open [SUPPORT.md](SUPPORT.md), the privacy policy is
   [PRIVACY.md](PRIVACY.md); About has Contact support (support@aiity.de), Source code and a Licenses screen (GPLv3,
   the Bitwarden SDK and its Rust crates, SwiftUI-Introspect).

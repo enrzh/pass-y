@@ -58,7 +58,6 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
     /// The module types required by this coordinator for creating child coordinators.
     typealias Module = AddEditFolderModule
         & AuthModule
-        & BillingModule
         & ExportCXFModule
         & FlightRecorderModule
         & ImportLoginsModule
@@ -75,8 +74,6 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasAuthRepository
         & HasAuthService
         & HasAutofillCredentialService
-        & HasBillingRepository
-        & HasBillingService
         & HasBiometricsRepository
         & HasConfigService
         & HasDeviceAPIService
@@ -97,7 +94,6 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasPolicyService
         & HasSettingsRepository
         & HasStateService
-        & HasStorefrontService
         & HasSystemDevice
         & HasTimeProvider
         & HasUserSessionStateService
@@ -184,9 +180,8 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         case .deviceManagement:
             showDeviceManagement()
         case let .dismiss(action):
-            // If we're presenting a more complicated stack of view controllers (in particular, this could happen
-            // if the user navigates to the Premium upgrade flow) then we only want to dismiss the presented one,
-            // not the full stack.
+            // If we're presenting a more complicated stack of view controllers then we only want to dismiss
+            // the presented one, not the full stack.
             let completion = action?.action
             if let presentedViewController = stackNavigator?.rootViewController?.presentedViewController {
                 presentedViewController.dismiss(animated: UI.animated, completion: completion)
@@ -219,12 +214,6 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             showPasswordAutoFill(delegate: context as? PasswordAutoFillProcessorDelegate)
         case .pendingLoginRequests:
             showPendingLoginRequests()
-        case let .premiumPlan(subscription):
-            showPremiumPlan(subscription: subscription)
-        case .premiumUpgrade:
-            showPremiumUpgrade()
-        case .premiumUpgradeComplete:
-            showPremiumUpgradeCompleteScreen()
         case let .selectLanguage(currentLanguage: currentLanguage):
             showSelectLanguage(currentLanguage: currentLanguage, delegate: context as? SelectLanguageDelegate)
         case let .settings(presentationMode):
@@ -537,36 +526,6 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             state: PendingRequestsState(),
         )
         stackNavigator?.present(PendingRequestsView(store: Store(processor: processor)))
-    }
-
-    /// Shows the Premium plan screen.
-    ///
-    /// - Parameter subscription: An already-fetched subscription; pass `nil` to let the plan screen fetch it.
-    ///
-    private func showPremiumPlan(subscription: PremiumSubscription?) {
-        guard let stackNavigator else { return }
-        let coordinator = module.makeBillingCoordinator(stackNavigator: stackNavigator)
-        coordinator.navigate(to: .premiumPlan(subscription))
-    }
-
-    /// Shows the Premium upgrade screen.
-    ///
-    private func showPremiumUpgrade() {
-        guard let stackNavigator else { return }
-        let coordinator = module.makeBillingCoordinator(stackNavigator: stackNavigator)
-        coordinator.navigate(to: .premiumUpgrade)
-    }
-
-    /// Shows a standalone Premium upgrade complete screen in a new modal.
-    ///
-    private func showPremiumUpgradeCompleteScreen() {
-        // The pushed `PremiumUpgradeView` is still on top of this stack. Pop it so closing the
-        // celebration returns to Settings rather than a stale upgrade screen.
-        stackNavigator?.pop(animated: false)
-        let navigationController = module.makeNavigationController()
-        let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
-        coordinator.navigate(to: .premiumUpgradeCompleteStandalone)
-        stackNavigator?.present(navigationController)
     }
 
     /// Shows the select language screen.

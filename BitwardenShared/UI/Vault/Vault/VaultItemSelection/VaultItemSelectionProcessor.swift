@@ -15,9 +15,6 @@ class VaultItemSelectionProcessor: StateProcessor<
     // MARK: Types
 
     typealias Services = HasAuthRepository
-        & HasBillingRepository
-        & HasBillingService
-        & HasEnvironmentService
         & HasErrorReporter
         & HasEventService
         & HasPasteboardService
@@ -29,13 +26,6 @@ class VaultItemSelectionProcessor: StateProcessor<
 
     /// The `Coordinator` that handles navigation.
     private var coordinator: AnyCoordinator<VaultRoute, AuthAction>
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-    )
 
     /// The mediator between processors and search publisher/subscription behavior.
     private let searchProcessorMediator: SearchProcessorMediator
@@ -95,9 +85,6 @@ class VaultItemSelectionProcessor: StateProcessor<
                 delegate: moreOptionsEditDelegate,
                 handleDisplayToast: { [weak self] toast in
                     self?.state.toast = toast
-                },
-                handleNavigateToPremiumUpgrade: { [weak self] in
-                    await self?.navigateToPremiumUpgrade()
                 },
                 handleOpenURL: { [weak self] url in
                     self?.state.url = url
@@ -162,13 +149,6 @@ class VaultItemSelectionProcessor: StateProcessor<
     }
 
     // MARK: Private Methods
-
-    /// Navigates to the Premium upgrade flow. Uses the in-app upgrade path when available;
-    /// otherwise opens the web vault upgrade URL as a fallback.
-    ///
-    private func navigateToPremiumUpgrade() async {
-        await premiumUpgradeHelper.navigateToPremiumUpgrade()
-    }
 
     /// Handles receiving a `ProfileSwitcherAction`.
     ///

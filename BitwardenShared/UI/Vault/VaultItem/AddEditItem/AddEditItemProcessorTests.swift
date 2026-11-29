@@ -18,8 +18,6 @@ class AddEditItemProcessorTests: BitwardenTestCase {
 
     var authRepository: MockAuthRepository!
     var appExtensionDelegate: MockAppExtensionDelegate!
-    var billingRepository: MockBillingRepository!
-    var billingService: MockBillingService!
     var cameraService: MockCameraService!
     var cardTextParser: MockCardTextParser!
     var client: MockHTTPClient!
@@ -32,7 +30,6 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     var reviewPromptService: MockReviewPromptService!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
-    var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var settingsRepository: MockSettingsRepository!
     var stateService: MockStateService!
     var totpService: MockTOTPService!
@@ -49,8 +46,6 @@ class AddEditItemProcessorTests: BitwardenTestCase {
 
         authRepository = MockAuthRepository()
         appExtensionDelegate = MockAppExtensionDelegate()
-        billingRepository = MockBillingRepository()
-        billingService = MockBillingService()
         cameraService = MockCameraService()
         cardTextParser = MockCardTextParser()
         client = MockHTTPClient()
@@ -66,7 +61,6 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
         totpService = MockTOTPService()
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
         subject = AddEditItemProcessor(
@@ -75,8 +69,6 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
-                billingRepository: billingRepository,
-                billingService: billingService,
                 cameraService: cameraService,
                 cardTextParser: cardTextParser,
                 configService: configService,
@@ -104,15 +96,12 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             ),
             vaultItemActionHelper: vaultItemActionHelper,
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     override func tearDown() {
         super.tearDown()
         authRepository = nil
         appExtensionDelegate = nil
-        billingRepository = nil
-        billingService = nil
         cameraService = nil
         cardTextParser = nil
         client = nil
@@ -777,23 +766,6 @@ class AddEditItemProcessorTests: BitwardenTestCase {
 
         XCTAssertEqual(vaultItemActionHelper.archiveCalled, true)
         XCTAssertEqual(vaultItemActionHelper.archiveReceivedArguments?.cipher.id, "123")
-    }
-
-    /// `perform(_:)` with `.archivedPressed` delegates to the Premium upgrade helper.
-    @MainActor
-    func test_perform_archivedPressed_navigateToPremiumUpgrade() async {
-        subject.state = CipherItemState(
-            existing: .loginFixture(id: "123"),
-            hasPremium: false,
-        )!
-
-        await subject.perform(.archivedPressed)
-
-        XCTAssertEqual(vaultItemActionHelper.archiveCalled, true)
-        XCTAssertNotNil(vaultItemActionHelper.archiveReceivedArguments?.handleNavigateToPremiumUpgrade)
-
-        await vaultItemActionHelper.archiveReceivedArguments?.handleNavigateToPremiumUpgrade()
-        XCTAssertTrue(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `perform(_:)` with `.archivedPressed` handles completion.

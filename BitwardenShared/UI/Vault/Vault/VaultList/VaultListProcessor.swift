@@ -20,8 +20,6 @@ final class VaultListProcessor: StateProcessor<
     typealias Services = HasApplication
         & HasAuthRepository
         & HasAuthService
-        & HasBillingRepository
-        & HasBillingService
         & HasChangeKdfService
         & HasEnvironmentService
         & HasErrorReporter
@@ -60,16 +58,6 @@ final class VaultListProcessor: StateProcessor<
 
     /// The helper to handle master password reprompts.
     private let masterPasswordRepromptHelper: MasterPasswordRepromptHelper
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-        onPendingDismiss: { [weak self] in
-            self?.hidePremiumUpgradeActionCardForPendingUpgrade()
-        },
-    )
 
     /// The task that schedules the app review prompt.
     private(set) var reviewPromptTask: Task<Void, Never>?
@@ -167,11 +155,6 @@ final class VaultListProcessor: StateProcessor<
             await setImportLoginsProgress(.setUpLater)
         case let .dismissOrganizationBanner(fromActionButton):
             await dismissOrganizationBanner(fromActionButton: fromActionButton)
-        case .dismissPremiumUpgradeActionCard:
-            await dismissPremiumUpgradeActionCard()
-        case .dismissUpgradedToPremiumActionCard:
-            state.shouldShowUpgradedToPremiumActionCard = false
-            await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case let .deleteItems(items):
             deleteItems(items)
         case let .moveItems(items, folderId):
@@ -215,8 +198,6 @@ final class VaultListProcessor: StateProcessor<
             startVaultListStreamIfNeeded()
         case .tryAgainTapped:
             await tryAgainTapped()
-        case .upgradeToPremium:
-            await upgradeToPremium()
         }
     }
 
@@ -238,10 +219,6 @@ final class VaultListProcessor: StateProcessor<
             coordinator.navigate(to: .group(.archive, filter: state.vaultFilterType))
         case .pendingLoginRequestsTapped:
             coordinator.navigate(to: .pendingLoginRequests)
-        case .learnMoreAboutPremium:
-            state.url = ExternalLinksConstants.learnMoreAboutPremium
-            state.shouldShowUpgradedToPremiumActionCard = false
-            Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
         case .navigateToFlightRecorderSettings:
             coordinator.navigate(to: .flightRecorderSettings)
         case let .profileSwitcher(profileAction):
@@ -276,8 +253,6 @@ final class VaultListProcessor: StateProcessor<
             break
         case let .vaultFilterChanged(newValue):
             state.vaultFilterType = newValue
-        case .viewPlan:
-            coordinator.navigate(to: .premiumPlan)
         }
     }
 }
@@ -324,8 +299,6 @@ extension VaultListProcessor {
 
         await refreshVault(syncWithPeriodicCheck: true)
 
-        // Read after sync so the cache has been refreshed by onFetchSyncSucceeded if a sync ran.
-        await refreshPremiumActionCards()
         await handleNotifications()
         await checkPendingLoginRequests()
         await checkPersonalOwnershipPolicy()
@@ -447,16 +420,6 @@ extension VaultListProcessor {
         }
     }
 
-    /// Dismisses the Premium upgrade action card and persists the banner-dismissed preference.
-    private func dismissPremiumUpgradeActionCard() async {
-        do {
-            try await services.billingService.setPremiumUpgradeBannerDismissed()
-            state.shouldShowPremiumUpgradeActionCard = false
-        } catch {
-            services.errorReporter.log(error: error)
-        }
-    }
-
     /// Dismisses the toast shown while the vault is taking an unusually long time to load, if
     /// that's the toast currently displayed.
     ///
@@ -558,16 +521,6 @@ extension VaultListProcessor {
         }
     }
 
-    /// Hides the Premium upgrade action card without persisting a permanent dismissal. Used
-    /// while a Premium upgrade is pending — that's a temporary state, not the user asking to
-    /// stop seeing this card, so unlike `dismissPremiumUpgradeActionCard()` this doesn't touch
-    /// the banner-dismissed preference. `refreshPremiumActionCards()` re-evaluates the card on
-    /// the next appearance or completed sync.
-    ///
-    private func hidePremiumUpgradeActionCardForPendingUpgrade() {
-        state.shouldShowPremiumUpgradeActionCard = false
-    }
-
     /// Loads the organization user notification banner data, suppressing it when the user has already dismissed
     /// the banner for the current policy revision.
     private func loadOrganizationUserNotificationBannerData() async {
@@ -606,29 +559,6 @@ extension VaultListProcessor {
                 )
             }
         }
-    }
-
-    /// Refreshes the visibility of the premium-related action cards, ensuring the subscription
-    /// attention card and the upgrade card are mutually exclusive — the attention card takes
-    /// priority when a payment problem is detected.
-    ///
-    private func refreshPremiumActionCards() async {
-        state.shouldShowSubscriptionAttentionCard =
-            await services.billingService.shouldShowSubscriptionAttentionCard()
-        state.shouldShowUpgradedToPremiumActionCard =
-            await services.billingService.shouldShowUpgradedToPremiumActionCard()
-
-        let isBannerDismissed = await services.billingService.isPremiumUpgradeBannerDismissed()
-        guard await services.billingService.premiumUpgradeLifecycleState() == .notPremium,
-              !isBannerDismissed,
-              !state.shouldShowSubscriptionAttentionCard,
-              await !services.billingService.isSelfHosted()
-        else {
-            state.shouldShowPremiumUpgradeActionCard = false
-            return
-        }
-        state.shouldShowPremiumUpgradeActionCard =
-            await services.billingRepository.isPremiumUpgradeBannerAvailable()
     }
 
     /// Refreshes the vault's contents.
@@ -809,9 +739,6 @@ extension VaultListProcessor {
             handleDisplayToast: { [weak self] toast in
                 self?.state.toast = toast
             },
-            handleNavigateToPremiumUpgrade: { [weak self] in
-                await self?.navigateToPremiumUpgrade()
-            },
             handleOpenURL: { [weak self] url in
                 self?.state.url = url
             },
@@ -871,24 +798,6 @@ extension VaultListProcessor {
         if outcome.isComplete, state.selection.isEmpty {
             state.isSelecting = false
         }
-    }
-
-    /// Handles state updates after a Premium upgrade is confirmed.
-    ///
-    private func handlePremiumUpgradeConfirmed() async {
-        await refreshVault(syncWithPeriodicCheck: false)
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
-        state.shouldShowPremiumUpgradeActionCard = !state.hasPremium
-        state.shouldShowUpgradedToPremiumActionCard = state.hasPremium
-    }
-
-    /// Navigates to the Premium upgrade flow. Uses the in-app upgrade path when available;
-    /// otherwise opens the web vault upgrade URL as a fallback.
-    ///
-    private func navigateToPremiumUpgrade() async {
-        await premiumUpgradeHelper.navigateToPremiumUpgrade(onConfirmed: { [weak self] in
-            await self?.handlePremiumUpgradeConfirmed()
-        })
     }
 
     /// Shows the sync unsuccessful alert, with "Try again" wired to a non-periodic vault refresh.
@@ -969,7 +878,6 @@ extension VaultListProcessor {
     private func streamSyncComplete() async {
         for await _ in services.syncService.syncCompletePublisher() {
             await loadItemTypesUserCanCreate()
-            await refreshPremiumActionCards()
         }
     }
 
@@ -1079,14 +987,6 @@ extension VaultListProcessor {
     private func tryAgainTapped() async {
         state.loadingState = .loading(nil)
         await appeared()
-    }
-
-    /// Subscribes to Premium checkout status, then navigates to the upgrade screen, or shows the
-    /// upgrade pending alert instead if an upgrade is already pending.
-    private func upgradeToPremium() async {
-        await premiumUpgradeHelper.startInAppPremiumUpgrade(onConfirmed: { [weak self] in
-            await self?.handlePremiumUpgradeConfirmed()
-        })
     }
 }
 

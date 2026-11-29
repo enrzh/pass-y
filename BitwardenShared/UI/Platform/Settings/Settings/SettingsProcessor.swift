@@ -22,13 +22,10 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     // MARK: Types
 
     typealias Services = HasAuthRepository
-        & HasBillingRepository
-        & HasBillingService
         & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
         & HasStateService
-        & HasStorefrontService
         & HasVaultRepository
 
     // MARK: Private Properties
@@ -44,13 +41,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
 
     /// The "Sync layout with iCloud" setting.
     private let layoutCloudSync: any PassYLayoutCloudSyncing
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-    )
 
     /// The services used by this processor.
     private var services: Services
@@ -107,31 +97,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
 
     override func perform(_ effect: SettingsEffect) async {
         switch effect {
-        case .appeared:
-            guard state.presentationMode == .tab else { return }
-            let featureEnabled = await services.configService
-                .getFeatureFlag(.premiumUpgradePath, defaultValue: false)
-            let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
-            let hasPremium = await services.vaultRepository.doesActiveAccountHavePremium()
-            let hasPremiumPersonally = await services.stateService.doesActiveAccountHavePremiumPersonally()
-            let isSelfHosted = await services.billingService.isSelfHosted()
-            let isUSStorefront = await services.storefrontService.isUSStorefront()
-            state.hasPremium = hasPremium
-            // Users whose Premium comes only from their organization (not purchased personally)
-            // have no personal subscription to manage or upgrade, so the plan row is hidden for them.
-            // The same applies to users with personal Premium whose Stripe subscription doesn't exist.
-            let hasPremiumFromOrganizationOnly = hasPremium && !hasPremiumPersonally
-            let hasPremiumWithoutSubscription = hasPremiumPersonally && hasPersonalSubscription == false
-            state.showPlanRow = featureEnabled
-                && !isSelfHosted
-                && isUSStorefront
-                && !hasPremiumFromOrganizationOnly
-                && !hasPremiumWithoutSubscription
-            state.shouldShowUpgradedToPremiumActionCard = await services.billingService
-                .shouldShowUpgradedToPremiumActionCard()
-        case .dismissUpgradedToPremiumActionCard:
-            state.shouldShowUpgradedToPremiumActionCard = false
-            await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case .loadProfile:
             guard state.presentationMode == .tab else { return }
             state.serverURL = services.environmentService.baseURL.passYServerText
@@ -141,8 +106,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
                 shouldAlwaysHideAddAccount: true,
                 showPlaceholderToolbarIcon: false,
             )
-        case .planPressed:
-            await navigateToPlan()
         }
     }
 
@@ -167,10 +130,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         case let .layoutCloudSyncChanged(isOn):
             layoutCloudSync.setEnabled(isOn)
             state.isLayoutCloudSyncEnabled = layoutCloudSync.isEnabled
-        case .learnMoreAboutPremium:
-            state.url = ExternalLinksConstants.learnMoreAboutPremium
-            state.shouldShowUpgradedToPremiumActionCard = false
-            Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
         case .lockPressed:
             Task { await coordinator.handleEvent(.authAction(.lockVault(userId: nil, isManuallyLocking: true))) }
         case .logoutPressed:
@@ -187,34 +146,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
             coordinator.navigate(to: .other)
         case .vaultPressed:
             coordinator.navigate(to: .vault)
-        }
-    }
-
-    // MARK: Private Methods
-
-    /// Navigates to the appropriate plan screen based on the user's Premium and subscription status.
-    ///
-    private func navigateToPlan() async {
-        guard !state.hasPremium else {
-            coordinator.navigate(to: .premiumPlan(nil))
-            return
-        }
-
-        defer { coordinator.hideLoadingOverlay() }
-        coordinator.showLoadingOverlay(title: Localizations.loading)
-
-        do {
-            let subscription = try await services.billingService.getSubscription()
-            if subscription.status.isTroubleState {
-                coordinator.navigate(to: .premiumPlan(subscription))
-            } else {
-                await premiumUpgradeHelper.startInAppPremiumUpgrade(onConfirmed: nil)
-            }
-        } catch is GetSubscriptionRequestError {
-            await premiumUpgradeHelper.startInAppPremiumUpgrade(onConfirmed: nil)
-        } catch {
-            services.errorReporter.log(error: error)
-            await coordinator.showErrorAlert(error: error)
         }
     }
 }

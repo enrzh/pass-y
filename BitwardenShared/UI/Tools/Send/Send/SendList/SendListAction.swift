@@ -14,9 +14,6 @@ enum SendListAction: Equatable, Sendable {
     /// The info button was pressed.
     case infoButtonPressed
 
-    /// The "Learn more" button on the Upgraded to Premium action card was tapped.
-    case learnMoreAboutPremium
-
     /// The user has started or stopped searching.
     case searchStateChanged(isSearching: Bool)
 

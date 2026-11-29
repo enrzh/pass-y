@@ -160,37 +160,6 @@ class VaultGroupStateTests: BitwardenTestCase {
         XCTAssertNil(subjectTotp.noItemsTitle)
     }
 
-    /// `showArchivePremiumSubscriptionEndedCard` is always `false` (Pass-Y never shows Premium upsells).
-    func test_showArchivePremiumSubscriptionEndedCard() {
-        let subjectNoPremiumArchive = VaultGroupState(
-            group: .archive,
-            hasPremium: false,
-            vaultFilterType: .myVault,
-        )
-        XCTAssertFalse(subjectNoPremiumArchive.showArchivePremiumSubscriptionEndedCard)
-
-        let subjectHasPremiumArchive = VaultGroupState(
-            group: .archive,
-            hasPremium: true,
-            vaultFilterType: .myVault,
-        )
-        XCTAssertFalse(subjectHasPremiumArchive.showArchivePremiumSubscriptionEndedCard)
-
-        let subjectNoPremiumLogin = VaultGroupState(
-            group: .login,
-            hasPremium: false,
-            vaultFilterType: .myVault,
-        )
-        XCTAssertFalse(subjectNoPremiumLogin.showArchivePremiumSubscriptionEndedCard)
-
-        let subjectHasPremiumLogin = VaultGroupState(
-            group: .login,
-            hasPremium: true,
-            vaultFilterType: .myVault,
-        )
-        XCTAssertFalse(subjectHasPremiumLogin.showArchivePremiumSubscriptionEndedCard)
-    }
-
     /// `displayedItemCount` is the expected count while loading and the loaded count afterwards.
     func test_displayedItemCount() {
         var subject = VaultGroupState(expectedItemCount: 3, vaultFilterType: .allVaults)

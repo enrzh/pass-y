@@ -60,14 +60,4 @@ class SettingsViewTests: BitwardenTestCase {
             as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5],
         )
     }
-
-    /// Tests the view renders correctly with the plan row visible.
-    @MainActor
-    func disabletest_snapshot_viewRender_withPlanRow() {
-        processor.state.showPlanRow = true
-        assertSnapshots(
-            of: subject.navStackWrapped,
-            as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5],
-        )
-    }
 }

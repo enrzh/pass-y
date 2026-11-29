@@ -2037,10 +2037,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setUserKeyId(nil, userId: knownUserId)
         appSettingsStore.setV2UpgradeToken(nil, userId: knownUserId)
 
-        if userInitiated {
-            appSettingsStore.setPreviousPersonalPremium(nil, userId: knownUserId)
-        }
-
         // Reset the organization user notification banner dismissal so the banner can reappear on the next
         // login. A user-initiated (hard) logout always clears it; a soft logout (e.g. a vault-timeout logout)
         // clears it only when the banner is configured to show after every login.
@@ -2579,93 +2575,6 @@ struct AccountVolatileData {
 
     /// Whether the account has been unlocked with user interaction.
     var hasBeenUnlockedInteractively = false
-}
-
-// MARK: BillingStateService
-
-extension DefaultStateService: BillingStateService {
-    // MARK: Premium Upgrade Banner
-
-    func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.premiumUpgradeBannerDismissed(userId: userId)
-    }
-
-    func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setPremiumUpgradeBannerDismissed(dismissed, userId: userId)
-    }
-
-    // MARK: Premium Upgrade Eligibility
-
-    func isPremiumUpgradeEligible() async -> Bool {
-        guard await !doesActiveAccountHavePremium() else { return false }
-
-        // Check account age >= 7 days
-        guard let account = try? await getActiveAccount(),
-              let creationDate = account.profile.creationDate else { return false }
-        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
-    }
-
-    // MARK: Premium Upgrade Pending
-
-    func getPremiumUpgradePending(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.premiumUpgradePending(userId: userId)
-    }
-
-    func setPremiumUpgradePending(_ pending: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setPremiumUpgradePending(pending, userId: userId)
-    }
-
-    // MARK: Previous Personal Premium
-
-    func getPreviousPersonalPremium(userId: String?) async throws -> Bool? {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.previousPersonalPremium(userId: userId)
-    }
-
-    func setPreviousPersonalPremium(_ previousPersonalPremium: Bool?, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setPreviousPersonalPremium(previousPersonalPremium, userId: userId)
-    }
-
-    // MARK: Subscription
-
-    func getHasPersonalSubscription(userId: String?) async throws -> Bool? {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.hasPersonalSubscription(userId: userId)
-    }
-
-    func setHasPersonalSubscription(_ hasPersonalSubscription: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setHasPersonalSubscription(hasPersonalSubscription, userId: userId)
-    }
-
-    // MARK: Subscription Attention Card
-
-    func getSubscriptionAttentionCardVisible() async throws -> Bool {
-        let userId = try getActiveAccountUserId()
-        return appSettingsStore.subscriptionAttentionCardVisible(userId: userId)
-    }
-
-    func setSubscriptionAttentionCardVisible(_ visible: Bool) async throws {
-        let userId = try getActiveAccountUserId()
-        appSettingsStore.setSubscriptionAttentionCardVisible(visible, userId: userId)
-    }
-
-    // MARK: Upgraded to Premium Card
-
-    func getUpgradedToPremiumActionCardVisible(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.upgradedToPremiumActionCardVisible(userId: userId)
-    }
-
-    func setUpgradedToPremiumActionCardVisible(_ visible: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setUpgradedToPremiumActionCardVisible(visible, userId: userId)
-    }
 }
 
 // MARK: BiometricsStateService

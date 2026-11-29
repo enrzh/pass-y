@@ -68,7 +68,6 @@ Most of the app's functionality is implemented in the `BitwardenShared` and `Aut
 
 - `Auth`
 - `Autofill`
-- `Billing`
 - `Platform`
 - `Tools`
 - `Vault`
