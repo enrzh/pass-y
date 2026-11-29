@@ -17,7 +17,6 @@ protocol VaultItemMoreOptionsHelper {
     ///   - delegate: The delegate notified of operations performed on the item from within the
     ///     add/edit item view, used when the edit option is selected.
     ///   - handleDisplayToast: A closure called to handle displaying a toast.
-    ///   - handleNavigateToPremiumUpgrade: A closure called to navigate to the Premium upgrade flow.
     ///   - handleOpenURL: A closure called to open a URL.
     ///
     func performMoreOptionsAction( // swiftlint:disable:this function_parameter_count
@@ -25,7 +24,6 @@ protocol VaultItemMoreOptionsHelper {
         for item: VaultListItem,
         delegate: CipherItemOperationDelegate?,
         handleDisplayToast: @escaping (Toast) -> Void,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         handleOpenURL: @escaping (URL) -> Void,
     ) async
 
@@ -112,7 +110,6 @@ class DefaultVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
         for item: VaultListItem,
         delegate: CipherItemOperationDelegate?,
         handleDisplayToast: @escaping (Toast) -> Void,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         handleOpenURL: @escaping (URL) -> Void,
     ) async {
         do {
@@ -130,7 +127,6 @@ class DefaultVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
                 cipherView: cipherView,
                 delegate: delegate,
                 handleDisplayToast: handleDisplayToast,
-                handleNavigateToPremiumUpgrade: handleNavigateToPremiumUpgrade,
                 handleOpenURL: handleOpenURL,
                 hasPremium: hasPremium,
             )
@@ -223,12 +219,10 @@ class DefaultVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
     /// - Parameters:
     ///   - cipher: The cipher to archive.
     ///   - handleDisplayToast: A closure to display a toast.
-    ///   - handleNavigateToPremiumUpgrade: A closure called to navigate to the Premium upgrade flow.
     ///   - hasPremium: Whether the user has Premium account.
     private func archive(
         _ cipher: CipherView,
         handleDisplayToast: @escaping (Toast) -> Void,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         hasPremium: Bool,
     ) async {
         guard hasPremium else {
@@ -287,7 +281,6 @@ class DefaultVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
         cipherView: CipherView,
         delegate: CipherItemOperationDelegate?,
         handleDisplayToast: @escaping (Toast) -> Void,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         handleOpenURL: @escaping (URL) -> Void,
         hasPremium: Bool,
     ) async {
@@ -296,7 +289,6 @@ class DefaultVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
             await archive(
                 cipher,
                 handleDisplayToast: handleDisplayToast,
-                handleNavigateToPremiumUpgrade: handleNavigateToPremiumUpgrade,
                 hasPremium: hasPremium,
             )
         case let .copy(toast, value, requiresMasterPasswordReprompt, event, cipherId):

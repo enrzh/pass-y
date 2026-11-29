@@ -18,7 +18,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
     var errorReporter: MockErrorReporter!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
-    var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var sendRepository: MockSendRepository!
     var reviewPromptService: MockReviewPromptService!
     var subject: AddEditSendItemProcessor!
@@ -35,7 +34,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         errorReporter = MockErrorReporter()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         reviewPromptService = MockReviewPromptService()
         sendRepository = MockSendRepository()
         subject = AddEditSendItemProcessor(
@@ -50,7 +48,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
             ),
             state: AddEditSendItemState(),
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     override func tearDown() {
@@ -60,7 +57,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         errorReporter = nil
         pasteboardService = nil
         policyService = nil
-        premiumUpgradeHelper = nil
         sendRepository = nil
         reviewPromptService = nil
         subject = nil
@@ -531,10 +527,9 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         XCTAssertEqual(coordinator.alertShown, [.fileSendPremiumRequired()])
     }
 
-    /// `perform(_:)` with `.savePressed` tapping "Upgrade to Premium" in the Premium required
-    /// alert triggers the Premium upgrade flow.
+    /// `perform(_:)` with `.savePressed` shows a Premium required alert with only an OK action.
     @MainActor
-    func test_perform_savePressed_add_file_noPremium_upgradeAction() async throws {
+    func test_perform_savePressed_add_file_noPremium_okOnly() async throws {
         sendRepository.doesActivateAccountHavePremiumResult = false
         subject.state.name = "Name"
         subject.state.fileData = Data("example".utf8)
@@ -545,7 +540,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         let alert = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(alert.alertActions.map(\.title), [Localizations.ok])
         try await alert.tapAction(title: Localizations.ok)
-        XCTAssertFalse(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `perform(_:)` with `.savePressed` and valid file input saves the file Send.
@@ -1160,10 +1154,10 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         XCTAssertEqual(alert.message, Localizations.specificPeopleNotAvailableDescriptionLong)
     }
 
-    /// `receive(_:)` with `.accessTypeChanged` to specific people triggers the Premium upgrade
-    /// helper when user taps "Upgrade to Premium" in the alert.
+    /// `receive(_:)` with `.accessTypeChanged` to specific people shows an alert with only an OK
+    /// action for non-Premium users.
     @MainActor
-    func test_receive_accessTypeChanged_specificPeople_nonPremium_upgradeAction() async throws {
+    func test_receive_accessTypeChanged_specificPeople_nonPremium_okOnly() async throws {
         subject.state.hasPremium = false
         subject.state.accessType = .anyoneWithLink
         subject.receive(.accessTypeChanged(.specificPeople))
@@ -1171,8 +1165,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         let alert = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(alert.alertActions.map(\.title), [Localizations.ok])
         try await alert.tapAction(title: Localizations.ok)
-
-        XCTAssertFalse(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `receive(_:)` with `.addRecipientEmail` adds an empty email to the list and focuses it.

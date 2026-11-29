@@ -12,7 +12,6 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
     // MARK: Types
 
     typealias Module = AddEditFolderModule
-        & BillingModule
         & FileSelectionModule
         & GeneratorModule
         & NavigatorBuilderModule
@@ -24,8 +23,6 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         & HasAPIService
         & HasAppContextHelper
         & HasAuthRepository
-        & HasBillingRepository
-        & HasBillingService
         & HasCardTextParser
         & HasConfigService
         & HasEnvironmentService
@@ -143,10 +140,6 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
             showMoveToOrganization(cipher: cipher, delegate: context as? MoveToOrganizationProcessorDelegate)
         case let .passwordHistory(passwordHistory):
             showPasswordHistory(passwordHistory)
-        case .premiumUpgrade:
-            showPremiumUpgrade()
-        case .premiumUpgradeComplete:
-            showPremiumUpgradeCompleteScreen()
         case let .saveFile(temporaryUrl):
             showSaveFile(temporaryUrl)
         case .setupTotpManual:
@@ -458,24 +451,6 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         let coordinator = module.makePasswordHistoryCoordinator(stackNavigator: navigationController)
         coordinator.start()
         coordinator.navigate(to: .passwordHistoryList(.item(passwordHistory)))
-        stackNavigator?.present(navigationController)
-    }
-
-    /// Shows the Premium upgrade screen.
-    ///
-    private func showPremiumUpgrade() {
-        let navigationController = module.makeNavigationController()
-        let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
-        coordinator.navigate(to: .premiumUpgrade)
-        stackNavigator?.present(navigationController)
-    }
-
-    /// Shows a standalone Premium upgrade complete screen in a new modal.
-    ///
-    private func showPremiumUpgradeCompleteScreen() {
-        let navigationController = module.makeNavigationController()
-        let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
-        coordinator.navigate(to: .premiumUpgradeCompleteStandalone)
         stackNavigator?.present(navigationController)
     }
 

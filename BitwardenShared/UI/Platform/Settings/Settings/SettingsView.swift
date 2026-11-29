@@ -33,9 +33,6 @@ struct SettingsView: View {
             titleDisplayMode: store.state.presentationMode == .tab ? .large : .inline,
         )
         .task {
-            await store.perform(.appeared)
-        }
-        .task {
             await store.perform(.loadProfile)
         }
         .onChange(of: store.state.url) { newValue in
@@ -103,11 +100,6 @@ struct SettingsView: View {
                     badge: store.state.vaultBadgeValue,
                     id: "VaultSettingsButton",
                 ) { store.send(.vaultPressed) }
-                if store.state.showPlanRow {
-                    row(Localizations.plan, symbol: "creditcard.fill", tint: .teal, id: "PlanSettingsButton") {
-                        Task { await store.perform(.planPressed) }
-                    }
-                }
             }
             Section {
                 row(Localizations.appearance, symbol: "paintbrush.fill", tint: .indigo, id: "AppearanceSettingsButton") {

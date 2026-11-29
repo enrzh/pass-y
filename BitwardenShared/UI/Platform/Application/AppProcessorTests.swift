@@ -22,7 +22,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     var authRepository: MockAuthRepository!
     var authenticatorSyncService: MockAuthenticatorSyncService!
     var autofillCredentialService: MockAutofillCredentialService!
-    var billingService: MockBillingService!
     var clientService: MockClientService!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<AppRoute, AppEvent>!
@@ -64,7 +63,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         authRepository = MockAuthRepository()
         authenticatorSyncService = MockAuthenticatorSyncService()
         autofillCredentialService = MockAutofillCredentialService()
-        billingService = MockBillingService()
         clientService = MockClientService()
         configService = MockConfigService()
         coordinator = MockCoordinator()
@@ -100,7 +98,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 authRepository: authRepository,
                 authenticatorSyncService: authenticatorSyncService,
                 autofillCredentialService: autofillCredentialService,
-                billingService: billingService,
                 clientService: clientService,
                 configService: configService,
                 encryptedBackupService: encryptedBackupService,
@@ -142,7 +139,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appModule = nil
         authRepository = nil
         autofillCredentialService = nil
-        billingService = nil
         clientService = nil
         configService = nil
         coordinator = nil
@@ -1445,13 +1441,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
     }
 
-    /// `onFetchSyncSucceeded(userId:)` triggers a subscription status refresh on every sync.
-    func test_onFetchSyncSucceeded_refreshesSubscriptionStatus() async {
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.refreshSubscriptionStatusCalled)
-    }
-
     /// `onFetchSyncSucceeded(userId:)` doesn't do anything when
     /// `setHasPerformedSyncAfterLogin(hasBeenPerformed:, userId:)` throws.
     func test_onFetchSyncSucceeded_setHasPerformedSyncAfterLoginThrows() async throws {
@@ -1474,38 +1463,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
 
         XCTAssertTrue(authRepository.clearPinsCalled)
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
-    }
-
-    /// `onFetchSyncSucceeded(userId:)` completes a pending Premium upgrade for the account that
-    /// synced, on every sync — so an upgrade the checkout's own sync didn't confirm still clears
-    /// once a later sync reports it.
-    func test_onFetchSyncSucceeded_completesPendingPremiumUpgrade() async {
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.completeUpgradeIfPendingCalled)
-        XCTAssertEqual(billingService.completeUpgradeIfPendingReceivedUserId, "1")
-    }
-
-    /// `onFetchSyncSucceeded(userId:)` completes a pending Premium upgrade even on a repeat sync,
-    /// after the once-per-login work below it has been skipped.
-    func test_onFetchSyncSucceeded_completesPendingPremiumUpgradeOnRepeatSync() async {
-        stateService.hasPerformedSyncAfterLogin["1"] = true
-
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.completeUpgradeIfPendingCalled)
-        XCTAssertEqual(billingService.completeUpgradeIfPendingReceivedUserId, "1")
-    }
-
-    /// `onFetchSyncSucceeded(userId:)` runs out-of-band upgrade detection for the account that synced, even on
-    /// a repeat sync.
-    func test_onFetchSyncSucceeded_detectsOutOfBandUpgradeOnRepeatSync() async {
-        stateService.hasPerformedSyncAfterLogin["1"] = true
-
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.detectOutOfBandUpgradeCalled)
-        XCTAssertEqual(billingService.detectOutOfBandUpgradeReceivedUserId, "1")
     }
 
     /// `removeMasterPassword(organizationName:)` notifies the coordinator to show the remove

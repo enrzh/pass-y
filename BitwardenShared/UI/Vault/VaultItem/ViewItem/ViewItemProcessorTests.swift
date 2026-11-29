@@ -14,15 +14,12 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     // MARK: Properties
 
     var authRepository: MockAuthRepository!
-    var billingRepository: MockBillingRepository!
-    var billingService: MockBillingService!
     var client: MockHTTPClient!
     var coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>!
     var delegate: MockCipherItemOperationDelegate!
     var errorReporter: MockErrorReporter!
     var eventService: MockEventService!
     var pasteboardService: MockPasteboardService!
-    var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var rehydrationHelper: MockRehydrationHelper!
     var settingsRepository: MockSettingsRepository!
     var stateService: MockStateService!
@@ -35,8 +32,6 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     override func setUp() {
         super.setUp()
         authRepository = MockAuthRepository()
-        billingRepository = MockBillingRepository()
-        billingService = MockBillingService()
         client = MockHTTPClient()
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
         delegate = MockCipherItemOperationDelegate()
@@ -46,13 +41,10 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         rehydrationHelper = MockRehydrationHelper()
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
         let services = ServiceContainer.withMocks(
             authRepository: authRepository,
-            billingRepository: billingRepository,
-            billingService: billingService,
             errorReporter: errorReporter,
             eventService: eventService,
             httpClient: client,
@@ -70,14 +62,11 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
             state: ViewItemState(),
             vaultItemActionHelper: vaultItemActionHelper,
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     override func tearDown() {
         super.tearDown()
         authRepository = nil
-        billingRepository = nil
-        billingService = nil
         client = nil
         coordinator = nil
         errorReporter = nil
@@ -1121,28 +1110,6 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(vaultItemActionHelper.archiveReceivedArguments?.cipher.id, "123")
     }
 
-    /// `perform(_:)` with `.archivedPressed` delegates to the Premium upgrade helper.
-    @MainActor
-    func test_perform_archivedPressed_navigateToPremiumUpgrade() async {
-        let cipherState = CipherItemState(
-            existing: CipherView.loginFixture(id: "123"),
-            hasPremium: false,
-        )!
-
-        let state = ViewItemState(
-            loadingState: .data(cipherState),
-        )
-        subject.state = state
-
-        await subject.perform(.archivedPressed)
-
-        XCTAssertEqual(vaultItemActionHelper.archiveCalled, true)
-        XCTAssertNotNil(vaultItemActionHelper.archiveReceivedArguments?.handleNavigateToPremiumUpgrade)
-
-        await vaultItemActionHelper.archiveReceivedArguments?.handleNavigateToPremiumUpgrade()
-        XCTAssertTrue(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
-    }
-
     /// `perform(_:)` with `.archivedPressed` handles completion.
     @MainActor
     func test_perform_archivedPressed_withCompletion() async {
@@ -1881,7 +1848,6 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         let alert = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(alert.alertActions.map(\.title), [Localizations.ok])
         try await alert.tapAction(title: Localizations.ok)
-        XCTAssertFalse(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `receive` with `.passwordVisibilityPressed` while loading logs an error.

@@ -18,9 +18,6 @@ enum VaultGroupAction: Equatable, Sendable {
     ///
     case copyTOTPCode(_ code: String)
 
-    /// The user tapped in "Restart Premium" subscription for archive.
-    case restartPremiumSubscription
-
     /// The user has started or stopped searching.
     case searchStateChanged(isSearching: Bool)
 

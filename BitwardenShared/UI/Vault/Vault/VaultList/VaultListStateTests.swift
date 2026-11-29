@@ -10,9 +10,6 @@ struct VaultListStateTests {
     /// All action cards, in priority order from highest to lowest.
     static let actionCardsByPriority: [VaultListActionCard] = [
         .organizationBanner(.fixture()),
-        .upgradedToPremium,
-        .upgradeNeeded,
-        .subscriptionNeedsAttention,
         .introducingArchive,
         .importItems,
     ]
@@ -49,12 +46,6 @@ struct VaultListStateTests {
                 state.shouldShowArchiveOnboardingActionCard = true
             case let .organizationBanner(data):
                 state.organizationUserNotificationBannerData = data
-            case .subscriptionNeedsAttention:
-                state.shouldShowSubscriptionAttentionCard = true
-            case .upgradeNeeded:
-                state.shouldShowPremiumUpgradeActionCard = true
-            case .upgradedToPremium:
-                state.shouldShowUpgradedToPremiumActionCard = true
             }
         }
         let expected = Self.actionCardsByPriority.first { card in

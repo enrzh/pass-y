@@ -10,8 +10,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
 
     // MARK: Types
 
-    typealias Services = HasBillingService
-        & HasConfigService
+    typealias Services = HasConfigService
         & HasErrorReporter
         & HasGeneratorRepository
         & HasPasteboardService
@@ -91,16 +90,11 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
             await reloadGeneratorOptions()
             await generateValue(shouldSavePassword: true)
             await checkLearnGeneratorActionCardEligibility()
-            state.shouldShowUpgradedToPremiumActionCard = await services.billingService
-                .shouldShowUpgradedToPremiumActionCard()
         case .createLoginPressed:
             await createLogin()
         case .dismissLearnGeneratorActionCard:
             await services.stateService.setLearnGeneratorActionCardStatus(.complete)
             state.isLearnGeneratorActionCardEligible = false
-        case .dismissUpgradedToPremiumActionCard:
-            state.shouldShowUpgradedToPremiumActionCard = false
-            await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case .showLearnGeneratorGuidedTour:
             state.generatorType = .password
             await services.stateService.setLearnGeneratorActionCardStatus(.complete)
@@ -190,10 +184,6 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
             state.usernameState.usernameGeneratorType = usernameGeneratorType
         case let .guidedTourViewAction(action):
             state.guidedTourViewState.updateStateForGuidedTourViewAction(action)
-        case .learnMoreAboutPremium:
-            state.url = ExternalLinksConstants.learnMoreAboutPremium
-            state.shouldShowUpgradedToPremiumActionCard = false
-            Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
         }
 
         if let generateValueBehavior {

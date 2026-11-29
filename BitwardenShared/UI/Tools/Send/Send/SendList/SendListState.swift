@@ -36,9 +36,6 @@ struct SendListState: Sendable {
     /// An array of results matching the ``searchText``.
     var searchResults: [SendListItem] = []
 
-    /// Whether the "Upgraded to Premium" action card should be shown.
-    var shouldShowUpgradedToPremiumActionCard: Bool = false
-
     /// A toast message to show in the view.
     var toast: Toast?
 

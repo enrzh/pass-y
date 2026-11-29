@@ -12,8 +12,6 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
     // MARK: Types
 
     typealias Services = HasAuthRepository
-        & HasBillingRepository
-        & HasBillingService
         & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
@@ -32,13 +30,6 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
 
     /// The `Coordinator` that handles navigation for this processor.
     let coordinator: AnyCoordinator<SendItemRoute, AuthAction>
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-    )
 
     /// The services required by this processor.
     let services: Services

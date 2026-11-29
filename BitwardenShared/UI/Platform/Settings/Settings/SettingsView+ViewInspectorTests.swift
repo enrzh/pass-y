@@ -99,24 +99,6 @@ class SettingsViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.dispatchedActions.last, .otherPressed)
     }
 
-    /// The plan button is hidden when `showPlanRow` is `false`.
-    @MainActor
-    func test_planButton_hidden() throws {
-        processor.state.showPlanRow = false
-        XCTAssertThrowsError(try subject.inspect().find(button: Localizations.plan))
-    }
-
-    /// Tapping the plan button performs the `.planPressed` effect.
-    @MainActor
-    func test_planButton_tap() throws {
-        processor.state.showPlanRow = true
-        let button = try subject.inspect().find(button: Localizations.plan)
-        try button.tap()
-
-        waitFor { !self.processor.effects.isEmpty }
-        XCTAssertEqual(processor.effects.last, .planPressed)
-    }
-
     /// Tapping the vault button dispatches the `.vaultPressed` action.
     @MainActor
     func test_vaultButton_tap() throws {

@@ -32,8 +32,7 @@ final class GeneratorCoordinator: Coordinator, HasStackNavigator {
         & PasswordHistoryModule
         & VaultItemModule
 
-    typealias Services = HasBillingService
-        & HasConfigService
+    typealias Services = HasConfigService
         & HasErrorAlertServices.ErrorAlertServices
         & HasErrorReporter
         & HasGeneratorRepository

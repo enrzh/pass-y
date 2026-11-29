@@ -156,19 +156,6 @@ struct VaultGroupView: View {
         }
     }
 
-    /// The action card for Premium subscription ended for archive.
-    @ViewBuilder private var archivePremiumSubscriptionEndedCard: some View {
-        if store.state.showArchivePremiumSubscriptionEndedCard {
-            ActionCard(
-                title: Localizations.yourPremiumSubscriptionEnded,
-                message: Localizations.yourPremiumSubscriptionEndedArchiveDescriptionLong,
-                actionButtonState: ActionCard.ButtonState(title: Localizations.restartPremium) {
-                    store.send(.restartPremiumSubscription)
-                },
-            )
-        }
-    }
-
     /// The group list stays alive from the first frame (no spinner, no swap of scroll views: the large title stays
     /// bound to the same list); the search list only exists while searching, on top of the hidden group list.
     @ViewBuilder private var content: some View {
@@ -304,13 +291,6 @@ struct VaultGroupView: View {
     /// message on top of it.
     private var groupList: some View {
         List(selection: store.binding(get: \.selection, send: VaultGroupAction.selectionChanged)) {
-            if store.state.showArchivePremiumSubscriptionEndedCard {
-                archivePremiumSubscriptionEndedCard
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            }
-
             if case let .data(sections) = store.state.loadingState {
                 ForEach(sections) { section in
                     Section {

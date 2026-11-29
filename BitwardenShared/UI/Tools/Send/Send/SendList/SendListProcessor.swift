@@ -10,9 +10,7 @@ import Foundation
 final class SendListProcessor: StateProcessor<SendListState, SendListAction, SendListEffect> {
     // MARK: Types
 
-    typealias Services = HasBillingRepository
-        & HasBillingService
-        & HasConfigService
+    typealias Services = HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
         & HasPasteboardService
@@ -24,13 +22,6 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
 
     /// The `Coordinator` that handles navigation.
     private let coordinator: AnyCoordinator<SendRoute, Void>
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.infoUrl = url },
-    )
 
     /// The services required by this processor.
     private let services: Services
@@ -60,12 +51,6 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
         switch effect {
         case let .addItemPressed(sendType):
             await addNewSend(sendType: sendType)
-        case .appeared:
-            state.shouldShowUpgradedToPremiumActionCard = await services.billingService
-                .shouldShowUpgradedToPremiumActionCard()
-        case .dismissUpgradedToPremiumActionCard:
-            state.shouldShowUpgradedToPremiumActionCard = false
-            await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case .loadData:
             await loadData()
         case let .search(text):
@@ -130,10 +115,6 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
             case let .viewSend(sendView):
                 coordinator.navigate(to: .viewItem(sendView), context: self)
             }
-        case .learnMoreAboutPremium:
-            state.url = ExternalLinksConstants.learnMoreAboutPremium
-            state.shouldShowUpgradedToPremiumActionCard = false
-            Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
         case let .toastShown(toast):
             state.toast = toast
         }

@@ -18,15 +18,12 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     // MARK: Properties
 
     var authRepository: MockAuthRepository!
-    var billingRepository: MockBillingRepository!
-    var billingService: MockBillingService!
     var coordinator: MockCoordinator<VaultRoute, AuthAction>!
     var errorReporter: MockErrorReporter!
     let fixedDate = Date(year: 2023, month: 12, day: 31, minute: 0, second: 31)
     var masterPasswordRepromptHelper: MockMasterPasswordRepromptHelper!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
-    var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
     var stateService: MockStateService!
@@ -42,9 +39,6 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         super.setUp()
 
         authRepository = MockAuthRepository()
-        billingRepository = MockBillingRepository()
-        billingRepository.isInAppUpgradeAvailableReturnValue = false
-        billingService = MockBillingService()
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
         masterPasswordRepromptHelper = MockMasterPasswordRepromptHelper()
@@ -55,7 +49,6 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         searchProcessorMediatorFactory = MockSearchProcessorMediatorFactory()
         searchProcessorMediatorFactory.makeReturnValue = searchProcessorMediator
 
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         stateService = MockStateService()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(fixedDate))
@@ -68,8 +61,6 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             masterPasswordRepromptHelper: masterPasswordRepromptHelper,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
-                billingRepository: billingRepository,
-                billingService: billingService,
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
@@ -85,19 +76,15 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             ),
             vaultItemMoreOptionsHelper: vaultItemMoreOptionsHelper,
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     override func tearDown() {
         super.tearDown()
 
         authRepository = nil
-        billingRepository = nil
-        billingService = nil
         coordinator = nil
         errorReporter = nil
         masterPasswordRepromptHelper = nil
-        premiumUpgradeHelper = nil
         pasteboardService = nil
         policyService = nil
         searchProcessorMediator = nil
@@ -237,8 +224,6 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             masterPasswordRepromptHelper: masterPasswordRepromptHelper,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
-                billingRepository: billingRepository,
-                billingService: billingService,
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
@@ -429,19 +414,6 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         let url = URL.example
         vaultItemMoreOptionsHelper.performActionHandleOpenURL?(url)
         XCTAssertEqual(subject.state.url, url)
-    }
-
-    /// `perform(_:)` with `.accessibilityMoreOptionsActionPressed` delegates to the Premium upgrade
-    /// helper when the upgrade action is triggered.
-    @MainActor
-    func test_perform_accessibilityMoreOptionsActionPressed_navigateToPremiumUpgrade() async throws {
-        await subject.perform(.accessibilityMoreOptionsActionPressed(.fixture(), .archive))
-
-        let navigate = try XCTUnwrap(vaultItemMoreOptionsHelper.performActionHandlePremiumUpgrade)
-        await navigate()
-        try await waitForAsync { self.premiumUpgradeHelper.navigateToPremiumUpgradeCalled }
-
-        XCTAssertTrue(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `perform(_:)` with `.refreshed` requests a fetch sync update with the vault repository.
