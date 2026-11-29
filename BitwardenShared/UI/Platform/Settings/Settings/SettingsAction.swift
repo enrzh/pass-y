@@ -19,9 +19,6 @@ enum SettingsAction: Equatable {
     /// The auto-fill button was pressed.
     case autoFillPressed
 
-    /// Clears the URL after it has been opened.
-    case clearUrl
-
     /// The close button was tapped.
     case dismiss
 

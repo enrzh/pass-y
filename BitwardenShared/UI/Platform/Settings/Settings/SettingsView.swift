@@ -9,9 +9,6 @@ import SwiftUI
 struct SettingsView: View {
     // MARK: Properties
 
-    /// An object used to open urls from this view.
-    @Environment(\.openURL) private var openURL
-
     /// The `Store` for this view.
     @ObservedObject var store: Store<SettingsState, SettingsAction, SettingsEffect>
 
@@ -34,11 +31,6 @@ struct SettingsView: View {
         )
         .task {
             await store.perform(.loadProfile)
-        }
-        .onChange(of: store.state.url) { newValue in
-            guard let url = newValue else { return }
-            openURL(url)
-            store.send(.clearUrl)
         }
         .toolbar {
             closeToolbarItem(hidden: store.state.presentationMode != .preLogin) {

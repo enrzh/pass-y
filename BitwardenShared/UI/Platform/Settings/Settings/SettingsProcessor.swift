@@ -123,8 +123,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
             coordinator.navigate(to: .customize)
         case .autoFillPressed:
             coordinator.navigate(to: .autoFill)
-        case .clearUrl:
-            state.url = nil
         case .dismiss:
             coordinator.navigate(to: .dismiss())
         case let .layoutCloudSyncChanged(isOn):

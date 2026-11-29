@@ -11,6 +11,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 - Removed unused assets: 67 image, icon and colour sets (about 590 KB of source), the unused Inter font files (`UIAppFonts`, SwiftGen fonts, third-party notice entry) and the unused Fonts.swift generation step.
 - Removed the dead "sync TOTP codes to the Bitwarden Authenticator app" feature (it could not work with Pass-Y's own app group): the `AuthenticatorSyncService` that started at every launch, the `AuthenticatorBridgeKit` framework, the shared-timeout writes, the hidden Account security row and its per-account setting; `bitwarden://authenticator/newItem` links are now ignored.
 - Removed 178 orphaned localization keys (Premium purchase, Authenticator sync, onboarding and other dead screens) from all 14 languages plus the plural file (about 270 KB of source strings).
+- Further clean-up: removed the dead `upgradeToPremiumURL` and `learnMoreAboutPremium` links, the unused Settings URL-opening state, the unused `logoBitwarden`, splash colour, TouchBarBezel assets and the empty Illustrations catalog, the stale `XSAppIconAssets` plist keys and the test-only packages from the in-app acknowledgements (LicensePlist now excludes them).
 
 ## Unreleased - v1.31.0 (build 9) - push for login requests
 

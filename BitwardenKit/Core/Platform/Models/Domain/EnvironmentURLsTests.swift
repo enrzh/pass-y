@@ -30,9 +30,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://send.bitwarden.com/#")!,
                 settingsURL: URL(string: "https://vault.bitwarden.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://vault.bitwarden.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://vault.bitwarden.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://vault.bitwarden.com")!,
             ),
         )
@@ -62,9 +59,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://vault.bitwarden.eu/#/send")!,
                 settingsURL: URL(string: "https://vault.bitwarden.eu/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://vault.bitwarden.eu/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://vault.bitwarden.eu/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://vault.bitwarden.eu")!,
             ),
         )
@@ -95,9 +89,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://example.com/#/send")!,
                 settingsURL: URL(string: "https://example.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://example.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://example.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://example.com")!,
             ),
         )
@@ -127,9 +118,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://vault.bitwarden.eu/#/send")!,
                 settingsURL: URL(string: "https://vault.bitwarden.eu/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://vault.bitwarden.eu/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://vault.bitwarden.eu/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://vault.bitwarden.eu")!,
             ),
         )
@@ -159,9 +147,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://send.bitwarden.com/#")!,
                 settingsURL: URL(string: "https://vault.bitwarden.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://vault.bitwarden.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://vault.bitwarden.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://vault.bitwarden.com")!,
             ),
         )
@@ -191,9 +176,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://example.com/#/send")!,
                 settingsURL: URL(string: "https://example.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://example.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://example.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://example.com/")!,
             ),
         )
@@ -229,9 +211,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://example.com/#/send")!,
                 settingsURL: URL(string: "https://example.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://example.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    string: "https://example.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://example.com")!,
             ),
         )
@@ -257,7 +236,6 @@ struct EnvironmentURLsTests { // swiftlint:disable:this type_body_length
                 sendShareURL: URL(string: "https://server-not-configured.invalid/#/send")!,
                 settingsURL: URL(string: "https://server-not-configured.invalid")!,
                 setUpTwoFactorURL: URL(string: "https://server-not-configured.invalid")!,
-                upgradeToPremiumURL: URL(string: "https://server-not-configured.invalid")!,
                 webVaultURL: URL(string: "https://server-not-configured.invalid")!,
             ),
         )
