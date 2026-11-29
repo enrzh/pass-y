@@ -10,9 +10,6 @@ import SwiftUI
 struct VaultAutofillListView: View {
     // MARK: Properties
 
-    /// The GroupSearchDelegate used to bridge UIKit to SwiftUI
-    var searchHandler: VaultAutofillSearchHandler?
-
     /// The `Store` for this view.
     @ObservedObject var store: Store<VaultAutofillListState, VaultAutofillListAction, VaultAutofillListEffect>
 

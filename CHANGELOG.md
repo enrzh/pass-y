@@ -7,6 +7,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 ## Unreleased - v1.30.0 (build 6) - offline copy and offline saving, Bitwarden cloud sign-in
 
 - Login screen: the "App settings" gear is no longer cut off at the bottom.
+- AutoFill "insert text": a type or folder page shows one search field instead of two.
 - Sign in to Bitwarden's cloud: the first screen offers bitwarden.com, bitwarden.eu or a self-hosted server (no
   default). Cloud regions use the `bitwarden://` callback and the web WebAuthn connector (no associated domain), show
   no "Create account", and keep Premium purchases off. Not tested with a real cloud account.
