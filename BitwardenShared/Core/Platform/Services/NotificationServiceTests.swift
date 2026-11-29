@@ -80,11 +80,62 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
 
     // MARK: Tests
 
+    /// `didRegister(withToken:)` sends nothing for an account that did not ask for notifications.
+    func test_didRegister_loginPushOff() async throws {
+        stateService.setIsAuthenticated()
+
+        await subject.didRegister(withToken: Data("token".utf8))
+
+        XCTAssertTrue(client.requests.isEmpty)
+    }
+
+    /// `setLoginRequestPush(_:)` removes the token from the server before turning the setting off.
+    func test_setLoginRequestPush_off() async throws {
+        stateService.loginPushEnabled = true
+        appIDSettingsStore.appID = "10"
+        client.result = .httpSuccess(testData: .emptyResponse)
+
+        try await subject.setLoginRequestPush(false)
+
+        XCTAssertEqual(
+            client.requests.last?.url.absoluteString,
+            "https://example.com/api/devices/identifier/10/clear-token",
+        )
+        XCTAssertFalse(stateService.loginPushEnabled)
+    }
+
+    /// `setLoginRequestPush(_:)` stays on when the server cannot be told.
+    func test_setLoginRequestPush_off_error() async throws {
+        stateService.loginPushEnabled = true
+        client.result = .httpFailure(BitwardenTestError.example)
+
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            try await subject.setLoginRequestPush(false)
+        }
+        XCTAssertTrue(stateService.loginPushEnabled)
+    }
+
+    /// The notification Pass-Y's push relay sends is decoded as a login request.
+    func test_pushRelayPayload_decodes() throws {
+        let data: [AnyHashable: Any] = [
+            "type": 15,
+            "contextId": "laptop",
+            "payload": #"{"userId":"user-1","id":"request-1"}"#,
+        ]
+        let notification = try PushNotificationData(userInfo: ["data": data])
+
+        XCTAssertEqual(notification.type, .authRequest)
+        XCTAssertEqual(notification.contextId, "laptop")
+        let request: LoginRequestNotification = try notification.data()
+        XCTAssertEqual(request, LoginRequestNotification(id: "request-1", userId: "user-1"))
+    }
+
     /// `didRegister(withToken:)` decodes and saves the token.
     func test_didRegister() async throws {
         // Set up the mock data.
         let tokenData = try XCTUnwrap("Hi there :3".data(using: .utf8))
         stateService.setIsAuthenticated()
+        stateService.loginPushEnabled = true
         appIDSettingsStore.appID = "10"
         client.result = .httpSuccess(testData: .emptyResponse)
 
@@ -101,6 +152,7 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         // Set up the mock data.
         let tokenData = try XCTUnwrap("Hi there :3".data(using: .utf8))
         stateService.setIsAuthenticated()
+        stateService.loginPushEnabled = true
         appIDSettingsStore.appID = "10"
         client.result = .httpFailure(BitwardenTestError.example)
 

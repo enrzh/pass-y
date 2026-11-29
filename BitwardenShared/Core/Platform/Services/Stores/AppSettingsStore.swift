@@ -126,6 +126,20 @@ protocol AppSettingsStore: AnyObject {
     ///
     func allowSyncOnRefresh(userId: String) -> Bool
 
+    /// Whether this account asked for push notifications about login requests (Pass-Y, off by default).
+    ///
+    /// - Parameter userId: The user ID of the account.
+    ///
+    func loginPushEnabled(userId: String) -> Bool
+
+    /// Sets whether this account asked for push notifications about login requests.
+    ///
+    /// - Parameters:
+    ///   - enabled: Whether the notifications are wanted.
+    ///   - userId: The user ID of the account.
+    ///
+    func setLoginPushEnabled(_ enabled: Bool, userId: String)
+
     /// Indicates whether the vault content should be copied to the Universal Clipboard.
     ///
     /// - Parameter userId: The user ID associated with the Universal Clipboard setting.
@@ -993,6 +1007,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case accountSetupVaultUnlock(userId: String)
         case addSitePromptShown
         case allowSyncOnRefresh(userId: String)
+        case loginPushEnabled(userId: String)
         case allowUniversalClipboard(userId: String)
         case appID
         case appLocale
@@ -1078,6 +1093,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "accountSetupVaultUnlock_\(userId)"
             case .addSitePromptShown:
                 "addSitePromptShown"
+            case let .loginPushEnabled(userId):
+                key = "passYLoginPush_\(userId)"
             case let .allowSyncOnRefresh(userId):
                 "syncOnRefresh_\(userId)"
             case let .allowUniversalClipboard(userId):
@@ -1356,6 +1373,14 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func accountSetupVaultUnlock(userId: String) -> AccountSetupProgress? {
         fetch(for: .accountSetupVaultUnlock(userId: userId))
+    }
+
+    func loginPushEnabled(userId: String) -> Bool {
+        fetch(for: .loginPushEnabled(userId: userId))
+    }
+
+    func setLoginPushEnabled(_ enabled: Bool, userId: String) {
+        store(enabled, for: .loginPushEnabled(userId: userId))
     }
 
     func allowSyncOnRefresh(userId: String) -> Bool {

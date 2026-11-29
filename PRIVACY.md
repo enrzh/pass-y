@@ -68,6 +68,13 @@ does not leave your device. Diagnostic logs stay on the device unless you share 
 
 If you write to support@aiity.de, your email address and message are used to answer you.
 
+## Notifications about login requests
+
+Off by default. If you switch it on, Pass-Y sends Apple's push token for this device to the server of your
+account. If that server uses the Pass-Y push relay, the relay stores the token with your user and device ids and,
+for each login request, sends Apple a notification with a fixed text, the user id and the request id. No vault
+data is sent. Switching it off removes the token from your server and the relay.
+
 ## Your control
 
 Remove an account in the app (log out) to delete its data from the device (the iCloud offline copy and changes not yet sent stay, see above). Delete your account on the server in
@@ -141,3 +148,10 @@ Einstellungen > Kontosicherheit > Konto löschen. Eine iCloud-Offline-Kopie blei
 iCloud, bis du sie löschst (Schalter ausschalten oder in den iOS-Einstellungen unter deinem Namen > iCloud >
 Speicher verwalten). Für Rechte nach der DSGVO zu Daten, die du an den Entwickler
 gesendet hast, schreibe an support@aiity.de.
+
+### Mitteilungen zu Anmeldeanfragen
+
+Standardmäßig aus. Schaltest du sie ein, sendet Pass-Y Apples Push-Token dieses Geräts an den Server deines Kontos.
+Nutzt der Server den Push-Relay von Pass-Y, speichert dieser das Token mit deiner Benutzer- und Gerätekennung und
+schickt Apple je Anmeldeanfrage eine Mitteilung mit festem Text, Benutzerkennung und Anfragekennung. Tresordaten
+werden nicht gesendet. Beim Ausschalten wird das Token auf deinem Server und im Relay entfernt.

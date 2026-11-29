@@ -83,6 +83,9 @@ struct AccountSecurityState: Equatable {
     /// Whether the user has a master password.
     var hasMasterPassword = true
 
+    /// Whether push notifications about login requests are on.
+    var isLoginPushOn: Bool = false
+
     /// Whether the user has enabled the sync with the authenticator app..
     var isAuthenticatorSyncEnabled = false
 

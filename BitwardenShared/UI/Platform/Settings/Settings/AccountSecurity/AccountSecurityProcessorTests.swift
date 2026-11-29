@@ -11,11 +11,13 @@ class AccountSecurityProcessorTests: BitwardenTestCase { // swiftlint:disable:th
     // MARK: Properties
 
     var appSettingsStore: MockAppSettingsStore!
+    var application: MockApplication!
     var authRepository: MockAuthRepository!
     var biometricsRepository: MockBiometricsRepository!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<SettingsRoute, SettingsEvent>!
     var errorReporter: MockErrorReporter!
+    var notificationService: MockNotificationService!
     var policyService: MockPolicyService!
     var settingsRepository: MockSettingsRepository!
     var stateService: MockStateService!
@@ -30,11 +32,13 @@ class AccountSecurityProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         super.setUp()
 
         appSettingsStore = MockAppSettingsStore()
+        application = MockApplication()
         authRepository = MockAuthRepository()
         biometricsRepository = MockBiometricsRepository()
         configService = MockConfigService()
         coordinator = MockCoordinator<SettingsRoute, SettingsEvent>()
         errorReporter = MockErrorReporter()
+        notificationService = MockNotificationService()
         policyService = MockPolicyService()
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
@@ -48,10 +52,12 @@ class AccountSecurityProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         subject = AccountSecurityProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                application: application,
                 authRepository: authRepository,
                 biometricsRepository: biometricsRepository,
                 configService: configService,
                 errorReporter: errorReporter,
+                notificationService: notificationService,
                 policyService: policyService,
                 settingsRepository: settingsRepository,
                 stateService: stateService,
@@ -67,11 +73,13 @@ class AccountSecurityProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         super.tearDown()
 
         appSettingsStore = nil
+        application = nil
         authRepository = nil
         biometricsRepository = nil
         configService = nil
         coordinator = nil
         errorReporter = nil
+        notificationService = nil
         policyService = nil
         settingsRepository = nil
         subject = nil
@@ -80,6 +88,42 @@ class AccountSecurityProcessorTests: BitwardenTestCase { // swiftlint:disable:th
     }
 
     // MARK: Tests
+
+    /// `perform(_:)` with `.toggleLoginPush` asks for permission, stores the setting and registers the device.
+    @MainActor
+    func test_perform_toggleLoginPush_on() async {
+        await subject.perform(.toggleLoginPush(true))
+
+        XCTAssertEqual(notificationService.setLoginRequestPushValues, [true])
+        XCTAssertTrue(application.registerForRemoteNotificationsCalled)
+        XCTAssertTrue(subject.state.isLoginPushOn)
+    }
+
+    /// `perform(_:)` with `.toggleLoginPush` stays off and says why when notifications are not allowed.
+    @MainActor
+    func test_perform_toggleLoginPush_notAllowed() async {
+        notificationService.authorizationStatus = .denied
+        notificationService.requestAuthorizationResult = .success(false)
+
+        await subject.perform(.toggleLoginPush(true))
+
+        XCTAssertTrue(notificationService.setLoginRequestPushValues.isEmpty)
+        XCTAssertFalse(application.registerForRemoteNotificationsCalled)
+        XCTAssertFalse(subject.state.isLoginPushOn)
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.loginRequestPushNotAllowed)
+    }
+
+    /// `perform(_:)` with `.toggleLoginPush` turns the setting off without asking for permission.
+    @MainActor
+    func test_perform_toggleLoginPush_off() async {
+        subject.state.isLoginPushOn = true
+
+        await subject.perform(.toggleLoginPush(false))
+
+        XCTAssertEqual(notificationService.setLoginRequestPushValues, [false])
+        XCTAssertNil(notificationService.requestedOptions)
+        XCTAssertFalse(subject.state.isLoginPushOn)
+    }
 
     /// `perform(_:)` with `.appeared` sets the state's timeout action
     /// using the data stored in the `AppSettingsStore`.
