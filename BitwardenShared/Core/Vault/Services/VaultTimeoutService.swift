@@ -1,4 +1,3 @@
-import AuthenticatorBridgeKit
 import BitwardenKit
 import BitwardenSdk
 import Combine
@@ -135,9 +134,6 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
     /// The service for managing the polices for the user.
     private let policyService: PolicyService
 
-    /// A service that manages account timeout between apps.
-    private let sharedTimeoutService: SharedTimeoutService
-
     /// The state service used by this Default Service.
     private let stateService: StateService
 
@@ -161,7 +157,6 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - flightRecorder: The service used by the application for recording temporary debug logs.
     ///   - policyService: The service for managing the polices for the user.
-    ///   - sharedTimeoutService: The service that manages account timeout between apps.
     ///   - stateService: The StateService used by DefaultVaultTimeoutService.
     ///   - timeProvider: Provides the current time.
     ///   - userSessionStateService: A service that provides state management functionality around user session values.
@@ -173,7 +168,6 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
         errorReporter: ErrorReporter,
         flightRecorder: FlightRecorder,
         policyService: PolicyService,
-        sharedTimeoutService: SharedTimeoutService,
         stateService: StateService,
         timeProvider: TimeProvider,
         userSessionStateService: UserSessionStateService,
@@ -184,7 +178,6 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
         self.errorReporter = errorReporter
         self.flightRecorder = flightRecorder
         self.policyService = policyService
-        self.sharedTimeoutService = sharedTimeoutService
         self.stateService = stateService
         self.timeProvider = timeProvider
         self.userSessionStateService = userSessionStateService
@@ -312,23 +305,10 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
         try await userSessionStateService.setLastActiveTime(now, userId: userId)
         try await userSessionStateService.setLastActiveMonotonicTime(currentMonotonic, userId: userId)
         try await userSessionStateService.setLastActiveBootEpoch(bootEpoch, userId: userId)
-        let vaultTimeout = try await sessionTimeoutValue(userId: userId)
-        try await updateSharedTimeout(
-            lastActiveTime: now,
-            timeoutValue: vaultTimeout,
-            userId: userId,
-        )
     }
 
     func setVaultTimeout(value: SessionTimeoutValue, userId: String?) async throws {
         try await userSessionStateService.setVaultTimeout(value, userId: userId)
-        guard let userId else { return }
-        let lastActiveTime = try await userSessionStateService.getLastActiveTime(userId: userId)
-        try await updateSharedTimeout(
-            lastActiveTime: lastActiveTime,
-            timeoutValue: value,
-            userId: userId,
-        )
     }
 
     func unlockVault(userId: String?, hadUserInteraction: Bool) async throws {
@@ -353,35 +333,5 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
             }
             .removeDuplicates()
             .eraseToAnyPublisher()
-    }
-
-    /// Updates the shared timeout value in the SharedTimeoutService, so that BWA can log users out
-    /// on timeout. In the event that the user should not be automatically logged out after a time,
-    /// it will clear the timeout value.
-    private func updateSharedTimeout(
-        lastActiveTime: Date?,
-        timeoutValue: SessionTimeoutValue,
-        userId: String,
-    ) async throws {
-        let vaultTimeout = try await sessionTimeoutValue(userId: userId)
-        switch vaultTimeout {
-        case .never,
-             .onAppRestart:
-            // For timeouts of `.never` or `.onAppRestart`, timeouts cannot be calculated.
-            // Therefore we can't have one saved.
-            try await sharedTimeoutService.clearTimeout(forUserId: userId)
-        default:
-            let timeoutAction = try await sessionTimeoutAction(userId: userId)
-            switch timeoutAction {
-            case .lock:
-                try await sharedTimeoutService.clearTimeout(forUserId: userId)
-            case .logout:
-                try await sharedTimeoutService.updateTimeout(
-                    forUserId: userId,
-                    lastActiveDate: lastActiveTime,
-                    timeoutLength: timeoutValue,
-                )
-            }
-        }
     }
 }

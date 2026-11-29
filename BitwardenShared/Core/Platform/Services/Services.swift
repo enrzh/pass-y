@@ -1,4 +1,3 @@
-import AuthenticatorBridgeKit
 import BitwardenKit
 import BitwardenSdk
 
@@ -58,7 +57,6 @@ typealias Services = HasAPIService
     & HasServerCommunicationConfigAPIService
     & HasServerCommunicationConfigClientSingleton
     & HasSettingsRepository
-    & HasSharedTimeoutService
     & HasStateService
     & HasSyncService
     & HasSystemDevice

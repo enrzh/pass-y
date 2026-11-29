@@ -642,14 +642,6 @@ protocol AppSettingsStore: AnyObject {
     ///
     func setSiriAndShortcutsAccess(_ siriAndShortcutsAccess: Bool, userId: String)
 
-    /// Sets the sync to Authenticator setting for the user.
-    ///
-    /// - Parameters:
-    ///   - syncToAuthenticator: Whether to sync TOTP codes to the Authenticator app.
-    ///   - userId: The user ID associated with the sync to Authenticator value.
-    ///
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String)
-
     /// Sets the user's timeout action.
     ///
     /// - Parameters:
@@ -719,14 +711,6 @@ protocol AppSettingsStore: AnyObject {
     /// - Returns: Whether Siri & Shortcuts access is enabled.
     ///
     func siriAndShortcutsAccess(userId: String) -> Bool
-
-    /// Gets the sync to Authenticator setting for the user.
-    ///
-    /// - Parameter userId: The user ID associated with the sync to Authenticator value.
-    ///
-    /// - Returns: Whether to sync TOTP codes with the Authenticator app.
-    ///
-    func syncToAuthenticator(userId: String) -> Bool
 
     /// Returns the action taken upon a session timeout.
     ///
@@ -964,7 +948,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case serverConfig(userId: String)
         case shouldTrustDevice(userId: String)
         case siriAndShortcutsAccess(userId: String)
-        case syncToAuthenticator(userId: String)
         case state
         case twoFactorToken(email: String)
         case userKeyId(userId: String)
@@ -1101,8 +1084,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "state"
             case let .siriAndShortcutsAccess(userId):
                 "siriAndShortcutsAccess_\(userId)"
-            case let .syncToAuthenticator(userId):
-                "shouldSyncToAuthenticator_\(userId)"
             case let .twoFactorToken(email):
                 "twoFactorToken_\(email)"
             case let .userKeyId(userId):
@@ -1550,10 +1531,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         store(shouldTrustDevice, for: .shouldTrustDevice(userId: userId))
     }
 
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String) {
-        store(syncToAuthenticator, for: .syncToAuthenticator(userId: userId))
-    }
-
     func setTimeoutAction(key: SessionTimeoutAction, userId: String) {
         store(key, for: .vaultTimeoutAction(userId: userId))
     }
@@ -1588,10 +1565,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func siriAndShortcutsAccess(userId: String) -> Bool {
         fetch(for: .siriAndShortcutsAccess(userId: userId))
-    }
-
-    func syncToAuthenticator(userId: String) -> Bool {
-        fetch(for: .syncToAuthenticator(userId: userId))
     }
 
     func timeoutAction(userId: String) -> Int? {

@@ -1,4 +1,3 @@
-import AuthenticatorBridgeKit
 import BitwardenKit
 import BitwardenSdk
 import UIKit
@@ -50,9 +49,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
 
     /// The service used by the application to handle authentication tasks.
     let authService: AuthService
-
-    /// The service used by the application to sync TOTP codes with the Authenticator app.
-    let authenticatorSyncService: AuthenticatorSyncService?
 
     /// The service which manages the ciphers exposed to the system for AutoFill suggestions.
     let autofillCredentialService: AutofillCredentialService
@@ -187,9 +183,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The repository used by the application to manage data for the UI layer.
     let settingsRepository: SettingsRepository
 
-    /// The service that manages account timeout between apps.
-    public let sharedTimeoutService: SharedTimeoutService
-
     /// The service used by the application to manage account state.
     let stateService: StateService
 
@@ -252,7 +245,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - asSettingsMediator: The mediator to call ``ASSettingsHelper`` functions with additional business logic.
     ///   - authRepository: The repository used by the application to manage auth data for the UI layer.
     ///   - authService: The service used by the application to handle authentication tasks.
-    ///   - authenticatorSyncService: The service used by the application to sync TOTP codes with the Authenticator app.
     ///   - autofillCredentialService: The service which manages the ciphers exposed to the system
     ///     for AutoFill suggestions.
     ///   - biometricsRepository: The repository to manage biometric unlock policies and access
@@ -303,7 +295,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - serverCommunicationConfigClientSingleton: The lazily-initialized, cached holder for a
     ///   `ServerCommunicationConfigClientProtocol` instance.
     ///   - settingsRepository: The repository used by the application to manage data for the UI layer.
-    ///   - sharedTimeoutService: The service that manages account timeout between apps.
     ///   - stateService: The service used by the application to manage account state.
     ///   - syncService: The service used to handle syncing vault data with the API.
     ///   - systemDevice: The object used by the application to retrieve information about this device.
@@ -330,7 +321,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         asSettingsMediator: ASSettingsMediator,
         authRepository: AuthRepository,
         authService: AuthService,
-        authenticatorSyncService: AuthenticatorSyncService,
         autofillCredentialService: AutofillCredentialService,
         biometricsRepository: BiometricsRepository,
         biometricsService: BiometricsService,
@@ -375,7 +365,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         serverCommunicationConfigAPIService: ServerCommunicationConfigAPIService,
         serverCommunicationConfigClientSingleton: ServerCommunicationConfigClientSingleton,
         settingsRepository: SettingsRepository,
-        sharedTimeoutService: SharedTimeoutService,
         stateService: StateService,
         syncService: SyncService,
         systemDevice: SystemDevice,
@@ -400,7 +389,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.asSettingsMediator = asSettingsMediator
         self.authRepository = authRepository
         self.authService = authService
-        self.authenticatorSyncService = authenticatorSyncService
         self.autofillCredentialService = autofillCredentialService
         self.biometricsRepository = biometricsRepository
         self.biometricsService = biometricsService
@@ -445,7 +433,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.serverCommunicationConfigAPIService = serverCommunicationConfigAPIService
         self.serverCommunicationConfigClientSingleton = serverCommunicationConfigClientSingleton
         self.settingsRepository = settingsRepository
-        self.sharedTimeoutService = sharedTimeoutService
         self.stateService = stateService
         self.syncService = syncService
         self.systemDevice = systemDevice
@@ -732,21 +719,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             tokenService: tokenService,
         )
 
-        let sharedKeychainServiceFacade = DefaultKeychainServiceFacade(
-            appSecAttrAccessGroup: Bundle.main.sharedAppGroupIdentifier,
-            keychainService: keychainService,
-            namespacing: .shared,
-        )
-
-        let sharedKeychainRepository = DefaultSharedKeychainRepository(
-            keychainServiceFacade: sharedKeychainServiceFacade,
-        )
-
-        let sharedTimeoutService = DefaultSharedTimeoutService(
-            sharedKeychainRepository: sharedKeychainRepository,
-            timeProvider: timeProvider,
-        )
-
         let vaultTimeoutService = DefaultVaultTimeoutService(
             biometricsRepository: biometricsRepository,
             clientService: clientService,
@@ -754,7 +726,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             errorReporter: errorReporter,
             flightRecorder: flightRecorder,
             policyService: policyService,
-            sharedTimeoutService: sharedTimeoutService,
             stateService: stateService,
             timeProvider: timeProvider,
             userSessionStateService: stateService,
@@ -1105,52 +1076,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultRepository: vaultRepository,
         )
 
-        let authenticatorDataStore = AuthenticatorBridgeDataStore(
-            errorReporter: errorReporter,
-            groupIdentifier: Bundle.main.sharedAppGroupIdentifier,
-            storeType: .persisted,
-        )
-
-        let sharedCryptographyService = DefaultAuthenticatorCryptographyService(
-            sharedKeychainRepository: sharedKeychainRepository,
-        )
-
-        let authBridgeItemService = DefaultAuthenticatorBridgeItemService(
-            cryptoService: sharedCryptographyService,
-            dataStore: authenticatorDataStore,
-            sharedKeychainRepository: sharedKeychainRepository,
-            sharedTimeoutService: sharedTimeoutService,
-        )
-
-        // Note: `DefaultAuthenticatorSyncService` gets it's own `ClientService` that's separate
-        // from what the rest of the app uses. That ensures its vault unlock and syncing doesn't
-        // affect anything outside of authenticator syncing.
-        let authenticatorClientService = DefaultClientService(
-            clientBuilder: clientBuilder,
-            configService: configService,
-            errorReporter: errorReporter,
-            sdkRepositoryFactory: DefaultSdkRepositoryFactory(
-                cipherDataStore: dataStore,
-                serverCommunicationConfigStateService: stateService,
-                stateService: stateService,
-            ),
-            sdkStateBridgeStateService: stateService,
-            stateService: stateService,
-        )
-        let authenticatorSyncService = DefaultAuthenticatorSyncService(
-            authBridgeItemService: authBridgeItemService,
-            authenticatorClientService: authenticatorClientService,
-            cipherDataStore: dataStore,
-            clientService: clientService,
-            errorReporter: errorReporter,
-            keychainRepository: keychainRepository,
-            organizationService: organizationService,
-            sharedKeychainRepository: sharedKeychainRepository,
-            stateService: stateService,
-            vaultTimeoutService: vaultTimeoutService,
-        )
-        Task { await authenticatorSyncService.start() }
-
         let encryptedBackupService = DefaultEncryptedBackupService(
             appContextHelper: appContextHelper,
             appSettingsStore: appSettingsStore,
@@ -1190,7 +1115,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             asSettingsMediator: asSettingsMediator,
             authRepository: authRepository,
             authService: authService,
-            authenticatorSyncService: authenticatorSyncService,
             autofillCredentialService: autofillCredentialService,
             biometricsRepository: biometricsRepository,
             biometricsService: biometricsService,
@@ -1235,7 +1159,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             serverCommunicationConfigAPIService: serverCommunicationConfigAPIService,
             serverCommunicationConfigClientSingleton: serverCommunicationConfigClientSingleton,
             settingsRepository: settingsRepository,
-            sharedTimeoutService: sharedTimeoutService,
             stateService: stateService,
             syncService: syncService,
             systemDevice: UIDevice.current,

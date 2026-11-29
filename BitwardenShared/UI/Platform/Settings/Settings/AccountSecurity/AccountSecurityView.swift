@@ -25,12 +25,6 @@ struct AccountSecurityView: View {
                 unlockOptionsSection
             }
 
-            // Pass-Y: no "Authenticator sync" row; the sync with Bitwarden's Authenticator app cannot work with
-            // Pass-Y's own bundle IDs/app group/team (see `DefaultStateService.isAuthenticatorSyncAvailable`).
-            if DefaultStateService.isAuthenticatorSyncAvailable {
-                authenticatorSyncSection
-            }
-
             sessionTimeoutSection
 
             if store.state.isLoginPushVisible {
@@ -244,22 +238,6 @@ struct AccountSecurityView: View {
             )
         } footer: {
             PassYFooterText(Localizations.loginRequestPushFooter)
-        }
-    }
-
-    /// The authenticator sync section.
-    @ViewBuilder private var authenticatorSyncSection: some View {
-        Section(Localizations.authenticatorSync) {
-            PassYToggleRow(
-                Localizations.allowAuthenticatorSyncing,
-                systemImage: "arrow.triangle.2.circlepath",
-                tint: .teal,
-                isOn: store.bindingAsync(
-                    get: \.isAuthenticatorSyncEnabled,
-                    perform: AccountSecurityEffect.toggleSyncWithAuthenticator,
-                ),
-                identifier: Localizations.allowAuthenticatorSyncing,
-            )
         }
     }
 

@@ -1,5 +1,4 @@
 import AuthenticationServices
-import AuthenticatorBridgeKit
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
@@ -20,7 +19,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     var appIntentMediator: MockAppIntentMediator!
     var appModule: MockAppModule!
     var authRepository: MockAuthRepository!
-    var authenticatorSyncService: MockAuthenticatorSyncService!
     var autofillCredentialService: MockAutofillCredentialService!
     var clientService: MockClientService!
     var configService: MockConfigService!
@@ -61,7 +59,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appIntentMediator = MockAppIntentMediator()
         appModule = MockAppModule()
         authRepository = MockAuthRepository()
-        authenticatorSyncService = MockAuthenticatorSyncService()
         autofillCredentialService = MockAutofillCredentialService()
         clientService = MockClientService()
         configService = MockConfigService()
@@ -96,7 +93,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             debugWillEnterForeground: { [weak self] in self?.willEnterForegroundCalled += 1 },
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
-                authenticatorSyncService: authenticatorSyncService,
                 autofillCredentialService: autofillCredentialService,
                 clientService: clientService,
                 configService: configService,
@@ -749,91 +745,14 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(coordinator.events, [.setAuthCompletionRoute(.tab(.settings(.accountSecurity)))])
     }
 
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link with the vault unlocked and an
-    /// invalid item is found. It shows a generic error alert and does not produce a route.
+    /// `openUrl(_:)` ignores the former bitwarden Authenticator new item deep link and
+    /// silently returns with a no-op.
     @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_invalidItem() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = AuthenticatorBridgeItemDataView(
-            accountDomain: nil,
-            accountEmail: nil,
-            favorite: false,
-            id: "",
-            name: "",
-            totpKey: nil,
-            username: nil,
-        )
-
+    func test_openUrl_bitwardenAuthenticatorNewItem_failSilently() async throws {
         await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.alertShown.first,
-                       .defaultAlert(title: Localizations.somethingWentWrong,
-                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
+
+        XCTAssertEqual(coordinator.alertShown, [])
         XCTAssertEqual(coordinator.routes, [])
-    }
-
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link when no temporary item is
-    /// found in the shared store. It shows a generic error alert and does not produce a route.
-    @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_noItemFound() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = nil
-
-        await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.alertShown.first,
-                       .defaultAlert(title: Localizations.somethingWentWrong,
-                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
-        XCTAssertEqual(coordinator.routes, [])
-    }
-
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link with the vault unlocked and the
-    /// item is found, but the item has no TOTP key.  It shows a generic error alert and does not produce a route.
-    @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_noTotpKey() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = AuthenticatorBridgeItemDataView(
-            accountDomain: nil,
-            accountEmail: nil,
-            favorite: false,
-            id: "",
-            name: "",
-            totpKey: nil,
-            username: nil,
-        )
-
-        await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.alertShown.first,
-                       .defaultAlert(title: Localizations.somethingWentWrong,
-                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
-        XCTAssertEqual(coordinator.routes, [])
-    }
-
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link with the vault unlocked and the
-    /// item is found.
-    @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_success() async throws {
-        let account = Account.fixture()
-        let otpKey: String = .otpAuthUriKeyComplete
-        let model = TOTPKeyModel(authenticatorKey: otpKey)
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = AuthenticatorBridgeItemDataView(
-            accountDomain: nil,
-            accountEmail: nil,
-            favorite: false,
-            id: "",
-            name: "",
-            totpKey: otpKey,
-            username: nil,
-        )
-
-        await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.routes.last, .tab(.vault(.vaultItemSelection(model))))
     }
 
     /// `openUrl(_:)` handles receiving a bitwarden link with an invalid path and

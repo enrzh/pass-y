@@ -3,7 +3,7 @@
 # Run Sourcery for a given framework, ensuring BITWARDEN_SDK_PATH is set so that
 # the SDK SPM package sources in sourcery.yml can be resolved.
 #
-# Usage: ./Scripts/generate-mocks.sh [BitwardenShared|AuthenticatorShared|BitwardenKit|AuthenticatorBridgeKit]
+# Usage: ./Scripts/generate-mocks.sh [BitwardenShared|AuthenticatorShared|BitwardenKit]
 #
 # Intended to be run as an Xcode build phase script, where $BUILD_DIR and $TARGET_NAME
 # are already set in the environment by Xcode. When no framework argument is given,

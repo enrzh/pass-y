@@ -14,15 +14,6 @@ packages:
     url: https://github.com/siteline/SwiftUI-Introspect
     exactVersion: 27.1.0
 schemes:
-  AuthenticatorBridgeKit:
-    build:
-      targets:
-        AuthenticatorBridgeKit: all
-        AuthenticatorBridgeKitTests: [test]
-    test:
-      gatherCoverageData: true
-      targets:
-        - AuthenticatorBridgeKitTests
   BitwardenKit:
     build:
       targets:
@@ -60,61 +51,6 @@ schemes:
       targets:
         - NetworkingTests
 targets:
-  AuthenticatorBridgeKit:
-    type: framework
-    platform: iOS
-    configFiles:
-      Debug: Configs/AuthenticatorBridgeKit.xcconfig
-      Release: Configs/AuthenticatorBridgeKit.xcconfig
-    settings:
-      base:
-        APPLICATION_EXTENSION_API_ONLY: true
-        INFOPLIST_FILE: AuthenticatorBridgeKit/Info.plist
-        SWIFT_STRICT_CONCURRENCY: complete
-    templates:
-      - CommonTarget
-      - SourceryTarget
-    templateAttributes:
-      sourcesPath: AuthenticatorBridgeKit
-    dependencies:
-      - target: BitwardenKit
-  AuthenticatorBridgeKitTests:
-    type: bundle.unit-test
-    platform: iOS
-    settings:
-      base:
-        INFOPLIST_FILE: AuthenticatorBridgeKit/Tests/TestHelpers/Support/Info.plist
-        SWIFT_STRICT_CONCURRENCY: complete
-    templates:
-      - TestTarget
-    templateAttributes:
-      sourcesPath: AuthenticatorBridgeKit
-    dependencies:
-      - target: AuthenticatorBridgeKit
-      - target: AuthenticatorBridgeKitMocks
-      - target: BitwardenKit
-      - target: BitwardenKitMocks
-      - target: TestHelpers
-    randomExecutionOrder: true
-  AuthenticatorBridgeKitMocks:
-    type: framework
-    platform: iOS
-    settings:
-      base:
-        ENABLE_TESTING_SEARCH_PATHS: YES
-        INFOPLIST_FILE: AuthenticatorBridgeKit/MocksInfo.plist
-        SWIFT_STRICT_CONCURRENCY: complete
-    templates:
-      - MocksTarget
-    templateAttributes:
-      sourcesPath: AuthenticatorBridgeKit
-    sources:
-      - path: AuthenticatorBridgeKit/Sourcery/Generated/AutoMockable.generated.swift
-        optional: true
-    dependencies:
-      - target: AuthenticatorBridgeKit
-      - target: BitwardenKit
-      - target: TestHelpers
   BitwardenKit:
     type: framework
     platform: iOS
@@ -176,7 +112,6 @@ targets:
     templateAttributes:
       sourcesPath: BitwardenKit
     dependencies:
-      - target: AuthenticatorBridgeKitMocks
       - target: BitwardenKit
       - target: BitwardenKitMocks
       - target: TestHelpers
@@ -195,7 +130,6 @@ targets:
     templateAttributes:
       sourcesPath: BitwardenKit
     dependencies:
-      - target: AuthenticatorBridgeKitMocks
       - target: BitwardenKit
       - target: BitwardenKitMocks
       - target: TestHelpers
@@ -212,7 +146,6 @@ targets:
     templateAttributes:
       sourcesPath: BitwardenKit
     dependencies:
-      - target: AuthenticatorBridgeKitMocks
       - target: BitwardenKit
       - target: BitwardenKitMocks
       - target: TestHelpers

@@ -89,9 +89,6 @@ struct AccountSecurityState: Equatable {
     /// Whether the login push setting is shown: the account's server uses the push relay, or it is already on.
     var isLoginPushVisible: Bool = false
 
-    /// Whether the user has enabled the sync with the authenticator app..
-    var isAuthenticatorSyncEnabled = false
-
     /// Whether the manage devices feature is enabled.
     var isManageDevicesEnabled = false
 
