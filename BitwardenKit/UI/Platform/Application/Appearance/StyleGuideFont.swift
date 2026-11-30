@@ -39,21 +39,6 @@ public struct StyleGuideFont: Sendable {
 }
 
 extension StyleGuideFont {
-    /// Initialize a `StyleGuideFont` from a `FontConvertible`.
-    ///
-    /// - Parameters:
-    ///   - font: The `FontConvertible` font for this style.
-    ///   - lineHeight: The line height for this style, in px.
-    ///   - size: The default font size for this style, in px.
-    ///   - textStyle: The text style for the font, used to determine how the font scales with dynamic type.
-    ///
-    init(font: FontConvertible, lineHeight: CGFloat, size: CGFloat, textStyle: SwiftUI.Font.TextStyle) {
-        self.font = font.swiftUIFont(size: size, relativeTo: textStyle)
-        self.lineHeight = lineHeight
-        self.size = size
-        self.textStyle = textStyle
-    }
-
     /// Returns a `StyleGuideFont` that uses the system font (SF) and scales with Dynamic Type.
     ///
     /// - Parameters:
