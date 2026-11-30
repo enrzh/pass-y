@@ -29,18 +29,18 @@ is not affiliated with Bitwarden, Inc. Pass-Y is a fork of the [Bitwarden iOS cl
   features that need Bitwarden Premium need an account that already has it. Cloud sign-in is not yet tested with a real
   account.
 - **No telemetry.** Firebase/Crashlytics and other crash or analytics reporting are removed; errors only go to the local OS log.
-- **No upsells.** Premium and billing flows are disabled and never offered; features an account cannot use say "Not
-  available for this account" without an upgrade button.
+- **No upsells.** The Premium purchase, upgrade and plan screens and all billing code are removed (not just hidden);
+  features an account cannot use say "Not available for this account" without an upgrade button.
 - **Help in the repo.** Help and every "learn more" link open [SUPPORT.md](SUPPORT.md), the privacy policy is
   [PRIVACY.md](PRIVACY.md); About has Contact support (support@aiity.de), Source code and a Licenses screen (GPLv3,
-  the Bitwarden SDK and its Rust crates, SwiftUI-Introspect, the Inter font).
+  the Bitwarden SDK and its Rust crates, SwiftUI-Introspect).
 - **Own identity.** Name "Pass-Y", own icon, own bundle IDs (`de.aiity.passy*`), own App Group and Keychain group.
 - **Apple-Passwords-like UI.** Native SwiftUI lists and forms, SF Symbols, large titles, a floating bottom bar with search and a
   `+` menu, soft fades instead of blur blocks, no splash screen. Navigation between screens is still UIKit coordinators.
 - **No pull-to-refresh on the vault home, by design.** Apple Passwords has none. Use **Sync now** in the avatar menu; sync also
   runs when the home appears. Send, device and pending-request pages keep pull-to-refresh.
-- Removed from upstream: the Authenticator app, TestHarness, Bitwarden CI workflows, fastlane release automation, the
-  "web vault" links in the app.
+- Removed from upstream: the Authenticator app and the sync of TOTP codes to it (AuthenticatorBridgeKit), TestHarness,
+  Bitwarden CI workflows, fastlane release automation, the "web vault" links in the app.
 - Cryptography is **not** reimplemented: it stays in the Bitwarden SDK (`sdk-swift`).
 
 ## Features

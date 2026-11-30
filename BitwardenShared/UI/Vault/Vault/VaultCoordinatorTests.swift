@@ -278,14 +278,6 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(delegate.switchToSettingsTabRoute, .pendingLoginRequests)
     }
 
-    /// `navigate(to:)` with `.premiumPlan` notifies the delegate to switch to the premium plan
-    /// screen in the settings tab.
-    @MainActor
-    func test_navigateTo_premiumPlan() throws {
-        subject.navigate(to: .premiumPlan)
-        XCTAssertEqual(delegate.switchToSettingsTabRoute, .premiumPlan(nil))
-    }
-
     /// `navigate(to:)` with `.autofillListForGroup` pushes the vault autofill list view
     /// onto the stack navigator filtered by a group.
     @MainActor
@@ -465,27 +457,6 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
         task.cancel()
         let userInitiated = try XCTUnwrap(delegate.userInitiated)
         XCTAssertFalse(userInitiated)
-    }
-
-    /// `navigate(to:)` with `.premiumUpgrade` presents the Premium upgrade view via the billing coordinator.
-    @MainActor
-    func test_navigateTo_premiumUpgrade() throws {
-        subject.navigate(to: .premiumUpgrade)
-
-        let action = try XCTUnwrap(stackNavigator.actions.last)
-        XCTAssertEqual(action.type, .presented)
-        XCTAssertEqual(module.billingCoordinator.routes, [.premiumUpgrade])
-    }
-
-    /// `navigate(to:)` with `.premiumUpgradeComplete` presents a standalone Premium upgrade
-    /// complete screen via the billing coordinator.
-    @MainActor
-    func test_navigateTo_premiumUpgradeComplete() throws {
-        subject.navigate(to: .premiumUpgradeComplete)
-
-        let action = try XCTUnwrap(stackNavigator.actions.last)
-        XCTAssertEqual(action.type, .presented)
-        XCTAssertEqual(module.billingCoordinator.routes, [.premiumUpgradeCompleteStandalone])
     }
 
     /// `navigate(to:)` with `.switchAccount(userId:, isUnlocked: isUnlocked)`calls the associated delegate method.

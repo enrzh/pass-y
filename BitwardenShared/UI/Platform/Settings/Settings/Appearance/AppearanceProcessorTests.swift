@@ -44,9 +44,9 @@ class AppearanceProcessorTests: BitwardenTestCase {
     func test_languageSelected() {
         XCTAssertEqual(subject.state.currentLanguage, .default)
 
-        subject.languageSelected(.custom(languageCode: "th"))
+        subject.languageSelected(.custom(languageCode: "ja"))
 
-        XCTAssertEqual(subject.state.currentLanguage, .custom(languageCode: "th"))
+        XCTAssertEqual(subject.state.currentLanguage, .custom(languageCode: "ja"))
     }
 
     /// `perform(_:)` with `.loadData` sets the value in the state.
@@ -81,11 +81,11 @@ class AppearanceProcessorTests: BitwardenTestCase {
     /// `receive(_:)` with `.languageTapped` navigates to the select language view.
     @MainActor
     func test_receive_languageTapped() async throws {
-        subject.state.currentLanguage = .custom(languageCode: "th")
+        subject.state.currentLanguage = .custom(languageCode: "ja")
 
         subject.receive(.languageTapped)
 
-        XCTAssertEqual(coordinator.routes.last, .selectLanguage(currentLanguage: LanguageOption("th")))
+        XCTAssertEqual(coordinator.routes.last, .selectLanguage(currentLanguage: LanguageOption("ja")))
     }
 
     /// `receive(_:)` with `.toggleShowWebsiteIcons` updates the value in the state and the cache.

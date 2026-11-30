@@ -133,12 +133,6 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         assertSnapshots(of: subject, as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5])
     }
 
-    @MainActor
-    func disabletest_snapshot_emptySubscriptionAttention() {
-        processor.state.loadingState = .data([])
-        processor.state.shouldShowSubscriptionAttentionCard = true
-        assertSnapshots(of: subject, as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5])
-    }
 
     @MainActor
     func disabletest_snapshot_myVault() {
@@ -149,25 +143,7 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         )
     }
 
-    @MainActor
-    func disabletest_snapshot_myVaultUpgradedToPremium() {
-        processor.state.shouldShowUpgradedToPremiumActionCard = true
-        processor.state.loadingState = .data(VaultListViewTests.defaultVaultData)
-        assertSnapshots(
-            of: subject,
-            as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5],
-        )
-    }
 
-    @MainActor
-    func disabletest_snapshot_myVaultUpgradeToPremium() {
-        processor.state.shouldShowPremiumUpgradeActionCard = true
-        processor.state.loadingState = .data(VaultListViewTests.defaultVaultData)
-        assertSnapshots(
-            of: subject,
-            as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5],
-        )
-    }
 
     @MainActor
     func disabletest_snapshot_myVaultArchiveOnboarding() {
@@ -179,15 +155,6 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         )
     }
 
-    @MainActor
-    func disabletest_snapshot_myVaultSubscriptionAttention() {
-        processor.state.shouldShowSubscriptionAttentionCard = true
-        processor.state.loadingState = .data(VaultListViewTests.defaultVaultData)
-        assertSnapshots(
-            of: subject,
-            as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5],
-        )
-    }
 
     @MainActor
     func disabletest_snapshot_myVaultCollections() {
@@ -300,13 +267,6 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         assertSnapshot(of: subject, as: .defaultPortrait)
     }
 
-    @MainActor
-    func disabletest_snapshot_myVaultSubscriptionAttentionWithArchive() {
-        processor.state.shouldShowArchiveOnboardingActionCard = true
-        processor.state.loadingState = .data(VaultListViewTests.defaultVaultData)
-        processor.state.shouldShowSubscriptionAttentionCard = true
-        assertSnapshots(of: subject, as: [.defaultPortrait, .defaultPortraitDark, .defaultPortraitAX5])
-    }
 
     @MainActor
     func disabletest_snapshot_orgBanner_descriptionOnly() {

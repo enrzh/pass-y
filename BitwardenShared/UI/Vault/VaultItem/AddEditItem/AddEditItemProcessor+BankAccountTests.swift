@@ -19,8 +19,6 @@ struct AddEditItemProcessorBankAccountTests {
 
     let authRepository: MockAuthRepository
     let appExtensionDelegate: MockAppExtensionDelegate
-    let billingRepository: MockBillingRepository
-    let billingService: MockBillingService
     let cameraService: MockCameraService
     let cardTextParser: MockCardTextParser
     let client: MockHTTPClient
@@ -33,7 +31,6 @@ struct AddEditItemProcessorBankAccountTests {
     let reviewPromptService: MockReviewPromptService
     let pasteboardService: MockPasteboardService
     let policyService: MockPolicyService
-    let premiumUpgradeHelper: MockPremiumUpgradeHelper
     let settingsRepository: MockSettingsRepository
     let stateService: MockStateService
     let totpService: MockTOTPService
@@ -46,8 +43,6 @@ struct AddEditItemProcessorBankAccountTests {
     init() { // swiftlint:disable:this function_body_length
         authRepository = MockAuthRepository()
         appExtensionDelegate = MockAppExtensionDelegate()
-        billingRepository = MockBillingRepository()
-        billingService = MockBillingService()
         cameraService = MockCameraService()
         cardTextParser = MockCardTextParser()
         client = MockHTTPClient()
@@ -63,7 +58,6 @@ struct AddEditItemProcessorBankAccountTests {
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
         totpService = MockTOTPService()
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
         subject = AddEditItemProcessor(
@@ -72,8 +66,6 @@ struct AddEditItemProcessorBankAccountTests {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
-                billingRepository: billingRepository,
-                billingService: billingService,
                 cameraService: cameraService,
                 cardTextParser: cardTextParser,
                 configService: configService,
@@ -101,7 +93,6 @@ struct AddEditItemProcessorBankAccountTests {
             ),
             vaultItemActionHelper: vaultItemActionHelper,
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     // MARK: Tests

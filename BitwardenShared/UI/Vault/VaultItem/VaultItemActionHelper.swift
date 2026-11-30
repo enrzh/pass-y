@@ -9,11 +9,9 @@ protocol VaultItemActionHelper { // sourcery: AutoMockable
     ///
     /// - Parameters:
     ///   - cipher: The cipher to archive.
-    ///   - handleNavigateToPremiumUpgrade: A closure called to navigate to the Premium upgrade flow.
     ///   - completionHandler: The closure to execute when completing the archive process.
     func archive(
         cipher: CipherView,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         completionHandler: @escaping () -> Void,
     ) async
 
@@ -63,7 +61,6 @@ class DefaultVaultItemActionHelper: VaultItemActionHelper {
 
     func archive(
         cipher: CipherView,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         completionHandler: @escaping () -> Void,
     ) async {
         guard await services.vaultRepository.doesActiveAccountHavePremium() else {

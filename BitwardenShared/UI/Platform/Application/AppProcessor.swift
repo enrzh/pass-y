@@ -531,16 +531,6 @@ extension AppProcessor {
         switch url.absoluteString {
         case BitwardenDeepLinkConstants.accountSecurity:
             return AppRoute.tab(.settings(.accountSecurity))
-        case BitwardenDeepLinkConstants.authenticatorNewItem:
-            guard let item = await services.authenticatorSyncService?.getTemporaryTotpItem(),
-                  let totpKey = item.totpKey else {
-                coordinator?.showAlert(.defaultAlert(title: Localizations.somethingWentWrong,
-                                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
-                return nil
-            }
-
-            let totpKeyModel = TOTPKeyModel(authenticatorKey: totpKey)
-            return AppRoute.tab(.vault(.vaultItemSelection(totpKeyModel)))
         default:
             return nil
         }
@@ -755,15 +745,6 @@ extension AppProcessor: SyncServiceDelegate {
         // First, since the once-after-login part below returns early. Fire and forget: delayed and off the main path.
         services.encryptedBackupService.scheduleAutomaticBackup()
         services.offlineCopyService.scheduleUpdate()
-
-        // Refresh the cached subscription status on every sync so it always reflects the current
-        // state without making a live API call where it is read.
-        await services.billingService.refreshSubscriptionStatus(subscription: nil)
-
-        // An upgrade the checkout's own sync didn't report has to be completed by whichever
-        // later sync does, so this runs after every sync rather than just that one.
-        await services.billingService.completeUpgradeIfPending(userId: userId)
-        await services.billingService.detectOutOfBandUpgrade(userId: userId)
 
         do {
             let hasPerformedSyncAfterLogin = try await services.stateService.getHasPerformedSyncAfterLogin(

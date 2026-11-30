@@ -3,11 +3,11 @@ import XCTest
 @testable import BitwardenShared
 
 class PassYThirdPartyNoticesTests: BitwardenTestCase {
-    /// The bundled notices load, name what ships (SDK, Introspect, Inter, the SDK's crates) and carry the GPL.
+    /// The bundled notices load, name what ships (SDK, Introspect, the SDK's crates) and carry the GPL.
     func test_bundled_loadsShippedComponents() throws {
         let notices = PassYThirdPartyNotices.bundled
 
-        XCTAssertEqual(notices.components.map(\.name), ["Bitwarden SDK", "SwiftUI-Introspect", "Inter"])
+        XCTAssertEqual(notices.components.map(\.name), ["Bitwarden SDK", "SwiftUI-Introspect"])
         XCTAssertGreaterThan(notices.crates.count, 100)
         XCTAssertTrue(notices.gpl.contains("GNU GENERAL PUBLIC LICENSE"))
         XCTAssertTrue(notices.gpl.contains("Version 3, 29 June 2007"))

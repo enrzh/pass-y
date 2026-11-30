@@ -74,15 +74,6 @@ struct VaultListState: Equatable {
     /// Whether the Archive Onboarding action card should be shown.
     var shouldShowArchiveOnboardingActionCard: Bool = false
 
-    /// Whether the Premium Upgrade action card should be shown.
-    var shouldShowPremiumUpgradeActionCard: Bool = false
-
-    /// Whether the "subscription needs attention" action card should be shown.
-    var shouldShowSubscriptionAttentionCard: Bool = false
-
-    /// Whether the Upgraded to Premium action card should be shown.
-    var shouldShowUpgradedToPremiumActionCard: Bool = false
-
     /// Whether to show the special web icons.
     var showWebIcons = true
 
@@ -103,12 +94,6 @@ struct VaultListState: Equatable {
     var activeActionCard: VaultListActionCard? {
         if let organizationUserNotificationBannerData {
             .organizationBanner(organizationUserNotificationBannerData)
-        } else if shouldShowUpgradedToPremiumActionCard {
-            .upgradedToPremium
-        } else if shouldShowPremiumUpgradeActionCard {
-            .upgradeNeeded
-        } else if shouldShowSubscriptionAttentionCard {
-            .subscriptionNeedsAttention
         } else if shouldShowArchiveOnboardingActionCard, !isVaultEmpty {
             .introducingArchive
         } else if shouldShowImportLoginsActionCard, isVaultEmpty {
@@ -171,15 +156,6 @@ struct VaultListState: Equatable {
 enum VaultListActionCard: Equatable {
     /// The organization user notification banner, with the data to display.
     case organizationBanner(OrganizationUserNotificationBannerData)
-
-    /// The post-upgrade confirmation card.
-    case upgradedToPremium
-
-    /// The upgrade-to-premium banner for free users.
-    case upgradeNeeded
-
-    /// The subscription needs attention card for past-due or update-payment users.
-    case subscriptionNeedsAttention
 
     /// The archive onboarding card.
     case introducingArchive

@@ -58,7 +58,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var fillAssistEnabledByUserId = [String: Bool]()
     var fillAssistLastFetchTimestampByUserId = [String: Date]()
     var hasPerformedSyncAfterLogin = [String: Bool]()
-    var hasPersonalSubscriptionByUserId = [String: Bool]()
     var lastActiveTime = [String: Date]()
     var lastRequestToTurnOnCredentialProviderDate: Date? // swiftlint:disable:this identifier_name
     var lastSyncMonotonicTimeByUserId = [String: TimeInterval?]()
@@ -71,16 +70,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var passwordGenerationOptions = [String: PasswordGenerationOptions]()
     var pinProtectedUserKey = [String: String]()
     var pinProtectedUserKeyEnvelope = [String: String]()
-    var premiumUpgradeBannerDismissedByUserId = [String: Bool]()
-    var premiumUpgradePendingByUserId = [String: Bool]()
-    var previousPersonalPremiumByUserId = [String: Bool]()
-    var subscriptionAttentionCardVisibleByUserId = [String: Bool]()
-    var upgradedToPremiumCardVisibleByUserId = [String: Bool]()
     var accountCreationEnvironmentURLs = [String: EnvironmentURLData]()
     var serverConfig = [String: ServerConfig]()
     var shouldTrustDevice = [String: Bool?]()
     var siriAndShortcutsAccess = [String: Bool]()
-    var syncToAuthenticatorByUserId = [String: Bool]()
     var timeoutAction = [String: Int]()
     var twoFactorTokens = [String: String]()
     var userKeyIdByUserId = [String: String]()
@@ -199,10 +192,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
         hasPerformedSyncAfterLogin[userId] ?? false
     }
 
-    func hasPersonalSubscription(userId: String) -> Bool? {
-        hasPersonalSubscriptionByUserId[userId]
-    }
-
     func lastActiveTime(userId: String) -> Date? {
         lastActiveTime[userId]
     }
@@ -252,26 +241,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func pinProtectedUserKeyEnvelope(userId: String) -> String? {
         pinProtectedUserKeyEnvelope[userId]
-    }
-
-    func premiumUpgradeBannerDismissed(userId: String) -> Bool {
-        premiumUpgradeBannerDismissedByUserId[userId] ?? false
-    }
-
-    func premiumUpgradePending(userId: String) -> Bool {
-        premiumUpgradePendingByUserId[userId] ?? false
-    }
-
-    func previousPersonalPremium(userId: String) -> Bool? {
-        previousPersonalPremiumByUserId[userId]
-    }
-
-    func subscriptionAttentionCardVisible(userId: String) -> Bool {
-        subscriptionAttentionCardVisibleByUserId[userId] ?? false
-    }
-
-    func upgradedToPremiumActionCardVisible(userId: String) -> Bool {
-        upgradedToPremiumCardVisibleByUserId[userId] ?? false
     }
 
     func accountCreationEnvironmentURLs(email: String) -> EnvironmentURLData? {
@@ -386,10 +355,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
         hasPerformedSyncAfterLogin[userId] = hasBeenPerformed
     }
 
-    func setHasPersonalSubscription(_ hasPersonalSubscription: Bool?, userId: String) {
-        hasPersonalSubscriptionByUserId[userId] = hasPersonalSubscription
-    }
-
     func setLastActiveTime(_ date: Date?, userId: String) {
         lastActiveTime[userId] = date
     }
@@ -445,26 +410,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
         pinProtectedUserKeyEnvelope[userId] = key
     }
 
-    func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String) {
-        premiumUpgradeBannerDismissedByUserId[userId] = dismissed
-    }
-
-    func setPremiumUpgradePending(_ pending: Bool, userId: String) {
-        premiumUpgradePendingByUserId[userId] = pending
-    }
-
-    func setPreviousPersonalPremium(_ previousPersonalPremium: Bool?, userId: String) {
-        previousPersonalPremiumByUserId[userId] = previousPersonalPremium
-    }
-
-    func setSubscriptionAttentionCardVisible(_ visible: Bool, userId: String) {
-        subscriptionAttentionCardVisibleByUserId[userId] = visible
-    }
-
-    func setUpgradedToPremiumActionCardVisible(_ visible: Bool, userId: String) {
-        upgradedToPremiumCardVisibleByUserId[userId] = visible
-    }
-
     func setAccountCreationEnvironmentURLs(environmentURLData: EnvironmentURLData, email: String) {
         accountCreationEnvironmentURLs[email] = environmentURLData
     }
@@ -479,10 +424,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setSiriAndShortcutsAccess(_ siriAndShortcutsAccess: Bool, userId: String) {
         self.siriAndShortcutsAccess[userId] = siriAndShortcutsAccess
-    }
-
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String) {
-        syncToAuthenticatorByUserId[userId] = syncToAuthenticator
     }
 
     func setTimeoutAction(key: SessionTimeoutAction, userId: String) {
@@ -535,10 +476,6 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func siriAndShortcutsAccess(userId: String) -> Bool {
         siriAndShortcutsAccess[userId] ?? false
-    }
-
-    func syncToAuthenticator(userId: String) -> Bool {
-        syncToAuthenticatorByUserId[userId] ?? false
     }
 
     func timeoutAction(userId: String) -> Int? {

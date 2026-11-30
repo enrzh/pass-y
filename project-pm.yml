@@ -12,8 +12,8 @@ options:
     "icon":
       file: true 
 settings:
-  MARKETING_VERSION: 1.31.0    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
-  CURRENT_PROJECT_VERSION: 9
+  MARKETING_VERSION: 1.32.0    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
+  CURRENT_PROJECT_VERSION: 10
 projectReferences:
   BitwardenKit:
     path: BitwardenKit.xcodeproj
@@ -40,7 +40,6 @@ schemes:
         - BitwardenAutoFillExtension
         - BitwardenShareExtension
         - BitwardenShared
-        - BitwardenKit/AuthenticatorBridgeKit
         - BitwardenKit/BitwardenKit
         - BitwardenKit/Networking
       targets:
@@ -51,7 +50,6 @@ schemes:
         - BitwardenSharedTests
         - BitwardenSharedSnapshotTests
         - BitwardenSharedViewInspectorTests
-        - BitwardenKit/AuthenticatorBridgeKitTests
         - BitwardenKit/BitwardenKitTests
         - BitwardenKit/NetworkingTests
       testPlans:
@@ -200,7 +198,6 @@ targets:
       # The notification service extension is not embedded: push is off (no relay), so it would never run.
       - target: BitwardenShareExtension
       - target: BitwardenWatchApp
-      - target: BitwardenKit/AuthenticatorBridgeKit
       - target: BitwardenKit/BitwardenKit
       - target: BitwardenKit/BitwardenResources
       - target: BitwardenKit/Networking
@@ -385,7 +382,6 @@ targets:
       - path: BitwardenWatchShared
     dependencies:
       - package: BitwardenSdk
-      - target: BitwardenKit/AuthenticatorBridgeKit
       - target: BitwardenKit/BitwardenKit
       - target: BitwardenKit/BitwardenResources
       - target: BitwardenKit/Networking
@@ -438,7 +434,6 @@ targets:
       - target: Bitwarden
       - target: BitwardenShared
       - target: BitwardenSharedMocks
-      - target: BitwardenKit/AuthenticatorBridgeKitMocks
       - target: BitwardenKit/BitwardenKitMocks
       - target: BitwardenKit/BitwardenSdkMocks
       - target: BitwardenKit/TestHelpers
@@ -467,7 +462,6 @@ targets:
       - target: Bitwarden
       - target: BitwardenShared
       - target: BitwardenSharedMocks
-      - target: BitwardenKit/AuthenticatorBridgeKitMocks
       - target: BitwardenKit/BitwardenKitMocks
       - target: BitwardenKit/BitwardenSdkMocks
       - target: BitwardenKit/TestHelpers
@@ -497,7 +491,6 @@ targets:
       - target: Bitwarden
       - target: BitwardenShared
       - target: BitwardenSharedMocks
-      - target: BitwardenKit/AuthenticatorBridgeKitMocks
       - target: BitwardenKit/BitwardenKitMocks
       - target: BitwardenKit/BitwardenSdkMocks
       - target: BitwardenKit/TestHelpers

@@ -273,7 +273,6 @@ struct SendListView: View {
                     send: SendListAction.toastShown,
                 ),
             )
-            .task { await store.perform(.appeared) }
             .task { await store.perform(.loadData) }
             .task(id: store.state.restrictedSendType) { await store.perform(.streamSendList) }
             .searchDebouncedTask(id: store.state.searchText) {

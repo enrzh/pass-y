@@ -12,7 +12,6 @@ class AttachmentsProcessorTests: BitwardenTestCase {
 
     var coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>!
     var errorReporter: MockErrorReporter!
-    var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var subject: AttachmentsProcessor!
     var vaultRepository: MockVaultRepository!
 
@@ -23,7 +22,6 @@ class AttachmentsProcessorTests: BitwardenTestCase {
 
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultRepository = MockVaultRepository()
 
         subject = AttachmentsProcessor(
@@ -34,7 +32,6 @@ class AttachmentsProcessorTests: BitwardenTestCase {
             ),
             state: AttachmentsState(),
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     override func tearDown() {
@@ -42,7 +39,6 @@ class AttachmentsProcessorTests: BitwardenTestCase {
 
         coordinator = nil
         errorReporter = nil
-        premiumUpgradeHelper = nil
         subject = nil
         vaultRepository = nil
     }
@@ -90,7 +86,6 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         let alert = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(alert.alertActions.map(\.title), [Localizations.ok])
         try await alert.tapAction(title: Localizations.ok)
-        XCTAssertFalse(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `perform(_:)` with `.save` saves the attachment and updates the view.

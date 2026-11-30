@@ -81,8 +81,6 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
             await streamSettingsBadge()
         case let .toggleLoginPush(isOn):
             await setLoginPush(isOn)
-        case let .toggleSyncWithAuthenticator(isOn):
-            await setSyncToAuthenticator(isOn)
         case let .toggleUnlockWithBiometrics(isOn):
             await setBioMetricAuth(isOn)
         case let .toggleUnlockWithPINCode(isOn):
@@ -221,8 +219,6 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
                 state.isUnlockWithPINCodeOn = true
             }
 
-            state.isAuthenticatorSyncEnabled = try await services.stateService.getSyncToAuthenticator()
-
             state.isLoginPushOn = await services.stateService.getLoginPushEnabled()
             let server = try await services.stateService.getEnvironmentURLs()?.base
             state.isLoginPushVisible = state.isLoginPushOn || Self.usesPushRelay(server)
@@ -259,28 +255,6 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
     private func refreshVaultTimeoutAction() async {
         if let sessionTimeoutAction = try? await services.authRepository.sessionTimeoutAction() {
             state.sessionTimeoutAction = sessionTimeoutAction
-        }
-    }
-
-    /// Sets the user's sync with Authenticator setting
-    ///
-    /// - Parameter enabled: Whether or not the the user wants to enable sync with Authenticator.
-    ///
-    private func setSyncToAuthenticator(_ enabled: Bool) async {
-        do {
-            if enabled {
-                Task {
-                    do {
-                        try await services.settingsRepository.fetchSync(forceSync: false)
-                    } catch {
-                        services.errorReporter.log(error: error)
-                    }
-                }
-            }
-            try await services.stateService.setSyncToAuthenticator(enabled)
-            state.isAuthenticatorSyncEnabled = enabled
-        } catch {
-            services.errorReporter.log(error: error)
         }
     }
 

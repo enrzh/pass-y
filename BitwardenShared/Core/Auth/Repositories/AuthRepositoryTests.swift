@@ -2933,7 +2933,6 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         vaultTimeoutService.isClientLocked[account.profile.userId] = false
         stateService.pinProtectedUserKeyValue["1"] = "1"
         stateService.encryptedPinByUserId["1"] = "1"
-        stateService.syncToAuthenticatorByUserId["1"] = true
 
         try await subject.logout(userInitiated: true)
 
@@ -2948,7 +2947,6 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(vaultTimeoutService.removedIds, [anneAccount.profile.userId])
         XCTAssertEqual(stateService.pinProtectedUserKeyValue["1"], "1")
         XCTAssertEqual(stateService.encryptedPinByUserId["1"], "1")
-        XCTAssertEqual(stateService.syncToAuthenticatorByUserId["1"], false)
     }
 
     /// Regression test for PM-17704: biometric unlock setting is lost after logout and re-login.

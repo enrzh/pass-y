@@ -51,14 +51,12 @@ The iOS repository contains two main apps: Bitwarden Password Manager and Bitwar
 
 - `BitwardenKit`: A shared framework providing common functionality across apps.
 - `BitwardenResources`: A framework containing shared resources (assets, localizations, etc.).
-- `AuthenticatorBridgeKit`: A framework for communication between the Password Manager and Authenticator apps.
 - `Networking`: A local Swift package that implements the app's networking layer on top of `URLSession`.
 
 ### Test Helpers
 
 - `GlobalTestHelpers`: Shared functionality between the app's test targets.
 - `BitwardenKitMocks`: Mock implementations for BitwardenKit components.
-- `AuthenticatorBridgeKitMocks`: Mock implementations for AuthenticatorBridgeKit components.
 - `TestHelpers`: Additional test utilities and helpers.
 - `ViewInspectorTestHelpers`: ViewInspector-specific test helpers for UI testing.
 
@@ -68,7 +66,6 @@ Most of the app's functionality is implemented in the `BitwardenShared` and `Aut
 
 - `Auth`
 - `Autofill`
-- `Billing`
 - `Platform`
 - `Tools`
 - `Vault`

@@ -1,5 +1,4 @@
 import AuthenticationServices
-import AuthenticatorBridgeKit
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
@@ -20,9 +19,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     var appIntentMediator: MockAppIntentMediator!
     var appModule: MockAppModule!
     var authRepository: MockAuthRepository!
-    var authenticatorSyncService: MockAuthenticatorSyncService!
     var autofillCredentialService: MockAutofillCredentialService!
-    var billingService: MockBillingService!
     var clientService: MockClientService!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<AppRoute, AppEvent>!
@@ -62,9 +59,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appIntentMediator = MockAppIntentMediator()
         appModule = MockAppModule()
         authRepository = MockAuthRepository()
-        authenticatorSyncService = MockAuthenticatorSyncService()
         autofillCredentialService = MockAutofillCredentialService()
-        billingService = MockBillingService()
         clientService = MockClientService()
         configService = MockConfigService()
         coordinator = MockCoordinator()
@@ -98,9 +93,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             debugWillEnterForeground: { [weak self] in self?.willEnterForegroundCalled += 1 },
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
-                authenticatorSyncService: authenticatorSyncService,
                 autofillCredentialService: autofillCredentialService,
-                billingService: billingService,
                 clientService: clientService,
                 configService: configService,
                 encryptedBackupService: encryptedBackupService,
@@ -142,7 +135,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appModule = nil
         authRepository = nil
         autofillCredentialService = nil
-        billingService = nil
         clientService = nil
         configService = nil
         coordinator = nil
@@ -753,91 +745,14 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(coordinator.events, [.setAuthCompletionRoute(.tab(.settings(.accountSecurity)))])
     }
 
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link with the vault unlocked and an
-    /// invalid item is found. It shows a generic error alert and does not produce a route.
+    /// `openUrl(_:)` ignores the former bitwarden Authenticator new item deep link and
+    /// silently returns with a no-op.
     @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_invalidItem() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = AuthenticatorBridgeItemDataView(
-            accountDomain: nil,
-            accountEmail: nil,
-            favorite: false,
-            id: "",
-            name: "",
-            totpKey: nil,
-            username: nil,
-        )
-
+    func test_openUrl_bitwardenAuthenticatorNewItem_failSilently() async throws {
         await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.alertShown.first,
-                       .defaultAlert(title: Localizations.somethingWentWrong,
-                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
+
+        XCTAssertEqual(coordinator.alertShown, [])
         XCTAssertEqual(coordinator.routes, [])
-    }
-
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link when no temporary item is
-    /// found in the shared store. It shows a generic error alert and does not produce a route.
-    @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_noItemFound() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = nil
-
-        await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.alertShown.first,
-                       .defaultAlert(title: Localizations.somethingWentWrong,
-                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
-        XCTAssertEqual(coordinator.routes, [])
-    }
-
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link with the vault unlocked and the
-    /// item is found, but the item has no TOTP key.  It shows a generic error alert and does not produce a route.
-    @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_noTotpKey() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = AuthenticatorBridgeItemDataView(
-            accountDomain: nil,
-            accountEmail: nil,
-            favorite: false,
-            id: "",
-            name: "",
-            totpKey: nil,
-            username: nil,
-        )
-
-        await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.alertShown.first,
-                       .defaultAlert(title: Localizations.somethingWentWrong,
-                                     message: Localizations.unableToMoveTheSelectedItemPleaseTryAgain))
-        XCTAssertEqual(coordinator.routes, [])
-    }
-
-    /// `openUrl(_:)` handles receiving a bitwarden Authenticator new item deep link with the vault unlocked and the
-    /// item is found.
-    @MainActor
-    func test_openUrl_bitwardenAuthenticatorNewItem_success() async throws {
-        let account = Account.fixture()
-        let otpKey: String = .otpAuthUriKeyComplete
-        let model = TOTPKeyModel(authenticatorKey: otpKey)
-        stateService.activeAccount = .fixture()
-        vaultTimeoutService.isClientLocked[account.profile.userId] = false
-        authenticatorSyncService.tempItem = AuthenticatorBridgeItemDataView(
-            accountDomain: nil,
-            accountEmail: nil,
-            favorite: false,
-            id: "",
-            name: "",
-            totpKey: otpKey,
-            username: nil,
-        )
-
-        await subject.openUrl(.bitwardenAuthenticatorNewItem)
-        XCTAssertEqual(coordinator.routes.last, .tab(.vault(.vaultItemSelection(model))))
     }
 
     /// `openUrl(_:)` handles receiving a bitwarden link with an invalid path and
@@ -1445,13 +1360,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
     }
 
-    /// `onFetchSyncSucceeded(userId:)` triggers a subscription status refresh on every sync.
-    func test_onFetchSyncSucceeded_refreshesSubscriptionStatus() async {
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.refreshSubscriptionStatusCalled)
-    }
-
     /// `onFetchSyncSucceeded(userId:)` doesn't do anything when
     /// `setHasPerformedSyncAfterLogin(hasBeenPerformed:, userId:)` throws.
     func test_onFetchSyncSucceeded_setHasPerformedSyncAfterLoginThrows() async throws {
@@ -1474,38 +1382,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
 
         XCTAssertTrue(authRepository.clearPinsCalled)
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
-    }
-
-    /// `onFetchSyncSucceeded(userId:)` completes a pending Premium upgrade for the account that
-    /// synced, on every sync — so an upgrade the checkout's own sync didn't confirm still clears
-    /// once a later sync reports it.
-    func test_onFetchSyncSucceeded_completesPendingPremiumUpgrade() async {
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.completeUpgradeIfPendingCalled)
-        XCTAssertEqual(billingService.completeUpgradeIfPendingReceivedUserId, "1")
-    }
-
-    /// `onFetchSyncSucceeded(userId:)` completes a pending Premium upgrade even on a repeat sync,
-    /// after the once-per-login work below it has been skipped.
-    func test_onFetchSyncSucceeded_completesPendingPremiumUpgradeOnRepeatSync() async {
-        stateService.hasPerformedSyncAfterLogin["1"] = true
-
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.completeUpgradeIfPendingCalled)
-        XCTAssertEqual(billingService.completeUpgradeIfPendingReceivedUserId, "1")
-    }
-
-    /// `onFetchSyncSucceeded(userId:)` runs out-of-band upgrade detection for the account that synced, even on
-    /// a repeat sync.
-    func test_onFetchSyncSucceeded_detectsOutOfBandUpgradeOnRepeatSync() async {
-        stateService.hasPerformedSyncAfterLogin["1"] = true
-
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.detectOutOfBandUpgradeCalled)
-        XCTAssertEqual(billingService.detectOutOfBandUpgradeReceivedUserId, "1")
     }
 
     /// `removeMasterPassword(organizationName:)` notifies the coordinator to show the remove

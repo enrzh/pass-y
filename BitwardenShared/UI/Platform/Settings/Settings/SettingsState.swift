@@ -8,9 +8,6 @@ struct SettingsState: Equatable {
     /// The state of the badges in the settings tab.
     var badgeState: SettingsBadgeState?
 
-    /// Whether the active account has a Premium subscription.
-    var hasPremium = false
-
     /// The accounts known to the app and the active one (shown in the account row at the top).
     var profileState = ProfileSwitcherState.empty(allowLockAndLogout: true)
 
@@ -23,15 +20,6 @@ struct SettingsState: Equatable {
 
     /// The connected server (host and port) shown under the e-mail of the account row.
     var serverURL = ""
-
-    /// Whether the "Upgraded to Premium" action card should be shown.
-    var shouldShowUpgradedToPremiumActionCard: Bool = false
-
-    /// Whether the Premium plan row should be shown.
-    var showPlanRow = false
-
-    /// The URL to open externally (e.g. learn more about Premium).
-    var url: URL?
 
     // MARK: Computed Properties
 

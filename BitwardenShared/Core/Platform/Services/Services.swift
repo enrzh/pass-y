@@ -1,4 +1,3 @@
-import AuthenticatorBridgeKit
 import BitwardenKit
 import BitwardenSdk
 
@@ -15,9 +14,6 @@ typealias Services = HasAPIService
     & HasAuthRepository
     & HasAuthService
     & HasAutofillCredentialService
-    & HasBillingAPIService
-    & HasBillingRepository
-    & HasBillingService
     & HasBiometricsRepository
     & HasCameraService
     & HasCardTextParser
@@ -61,9 +57,7 @@ typealias Services = HasAPIService
     & HasServerCommunicationConfigAPIService
     & HasServerCommunicationConfigClientSingleton
     & HasSettingsRepository
-    & HasSharedTimeoutService
     & HasStateService
-    & HasStorefrontService
     & HasSyncService
     & HasSystemDevice
     & HasTOTPExpirationManagerFactory
@@ -152,27 +146,6 @@ protocol HasAuthService {
 protocol HasAutofillCredentialService {
     /// /// The service which manages the ciphers exposed to the system for AutoFill suggestions..
     var autofillCredentialService: AutofillCredentialService { get }
-}
-
-/// Protocol for an object that provides a `BillingAPIService`.
-///
-protocol HasBillingAPIService {
-    /// The service used by the application to make billing-related API requests.
-    var billingAPIService: BillingAPIService { get }
-}
-
-/// Protocol for an object that provides a `BillingRepository`.
-///
-protocol HasBillingRepository {
-    /// The repository used by the application to manage billing data for the UI layer.
-    var billingRepository: BillingRepository { get }
-}
-
-/// Protocol for an object that provides a `BillingService`.
-///
-protocol HasBillingService {
-    /// The service used by the application to manage billing operations.
-    var billingService: BillingService { get }
 }
 
 /// Protocol for obtaining the device's biometric authentication type.
@@ -423,13 +396,6 @@ protocol HasSettingsRepository {
 protocol HasStateService {
     /// The service used by the application to manage account state.
     var stateService: StateService { get }
-}
-
-/// Protocol for an object that provides a `StorefrontService`.
-///
-protocol HasStorefrontService {
-    /// The service used by the application to retrieve App Store storefront information.
-    var storefrontService: StorefrontService { get }
 }
 
 /// Protocol for an object that provides a `UserSessionStateService`.

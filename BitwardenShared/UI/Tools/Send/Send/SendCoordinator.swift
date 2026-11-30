@@ -17,9 +17,7 @@ final class SendCoordinator: Coordinator, HasStackNavigator {
         & SendItemCoordinator.Module
         & SendItemModule
 
-    typealias Services = HasBillingRepository
-        & HasBillingService
-        & HasConfigService
+    typealias Services = HasConfigService
         & HasEnvironmentService
         & HasErrorAlertServices.ErrorAlertServices
         & HasErrorReporter
@@ -85,10 +83,6 @@ final class SendCoordinator: Coordinator, HasStackNavigator {
             showGroup(type)
         case .list:
             showList()
-        case .premiumUpgrade:
-            showPremiumUpgrade()
-        case .premiumUpgradeComplete:
-            showPremiumUpgradeCompleteScreen()
         case let .share(url):
             showShareSheet(for: [url])
         case let .viewItem(sendView):
@@ -156,24 +150,6 @@ final class SendCoordinator: Coordinator, HasStackNavigator {
         let store = Store(processor: processor)
         let view = SendListView(store: store)
         stackNavigator?.replace(view)
-    }
-
-    /// Shows the Premium upgrade screen.
-    ///
-    private func showPremiumUpgrade() {
-        let navigationController = module.makeNavigationController()
-        let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
-        coordinator.navigate(to: .premiumUpgrade)
-        stackNavigator?.present(navigationController)
-    }
-
-    /// Shows a standalone Premium upgrade complete screen in a new modal.
-    ///
-    private func showPremiumUpgradeCompleteScreen() {
-        let navigationController = module.makeNavigationController()
-        let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
-        coordinator.navigate(to: .premiumUpgradeCompleteStandalone)
-        stackNavigator?.present(navigationController)
     }
 
     /// Presents the system share sheet for the specified items.

@@ -194,15 +194,6 @@ class SettingsProcessorTests: BitwardenTestCase {
         XCTAssertEqual(coordinator.routes.last, .vault)
     }
 
-    /// `perform(.appeared)` does nothing in pre-login presentation mode.
-    @MainActor
-    func test_perform_appeared_preLogin_doesNothing() async {
-        setUpSubject(presentationMode: .preLogin)
-        await subject.perform(.appeared)
-        XCTAssertFalse(subject.state.hasPremium)
-        XCTAssertFalse(subject.state.showPlanRow)
-    }
-
     /// `perform(.loadProfile)` loads the accounts for the account row at the top.
     @MainActor
     func test_perform_loadProfile() async {
@@ -240,15 +231,6 @@ class SettingsProcessorTests: BitwardenTestCase {
             coordinator.events.last,
             .authAction(.switchAccount(isAutomatic: false, userId: account.userId, authCompletionRoute: nil)),
         )
-    }
-
-    /// `receive(.clearUrl)` clears the URL from state.
-    @MainActor
-    func test_receive_clearUrl() {
-        subject.state.url = .example
-        subject.receive(.clearUrl)
-
-        XCTAssertNil(subject.state.url)
     }
 }
 

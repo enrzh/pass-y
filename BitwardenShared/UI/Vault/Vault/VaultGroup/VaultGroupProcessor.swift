@@ -15,9 +15,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     // MARK: Types
 
     typealias Services = HasAuthRepository
-        & HasBillingRepository
-        & HasBillingService
-        & HasEnvironmentService
         & HasErrorReporter
         & HasEventService
         & HasPasteboardService
@@ -41,13 +38,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
 
     /// The helper to handle master password reprompts.
     private let masterPasswordRepromptHelper: MasterPasswordRepromptHelper
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-    )
 
     /// The services for this processor.
     private var services: Services
@@ -203,8 +193,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         case let .copyTOTPCode(code):
             services.pasteboardService.copy(code)
             state.toast = Toast(title: Localizations.valueHasBeenCopied(Localizations.verificationCode))
-        case .restartPremiumSubscription:
-            state.url = services.environmentService.upgradeToPremiumURL
         case let .selectionChanged(selection):
             state.selection = selection
         case let .setSelecting(isSelecting):
@@ -316,16 +304,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         state.itemTypesUserCanCreate = itemTypes
     }
 
-    /// Dismisses the Premium upgrade action card and persists the banner-dismissed preference.
-    ///
-    private func dismissPremiumUpgradeActionCard() async {
-        do {
-            try await services.billingService.setPremiumUpgradeBannerDismissed()
-        } catch {
-            services.errorReporter.log(error: error)
-        }
-    }
-
     /// Handles the user tapping a vault list item to open it.
     ///
     /// - Parameter item: The item that was tapped.
@@ -347,15 +325,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         }
     }
 
-    /// Navigates to the Premium upgrade flow. Uses the in-app upgrade path when available;
-    /// otherwise opens the web vault upgrade URL as a fallback.
-    ///
-    private func navigateToPremiumUpgrade() async {
-        await premiumUpgradeHelper.navigateToPremiumUpgrade(onConfirmed: { [weak self] in
-            await self?.refreshVaultGroup()
-        })
-    }
-
     /// Performs the more-options action identified by `kind` for the given vault item, activated
     /// via a VoiceOver custom accessibility action.
     ///
@@ -370,9 +339,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
             delegate: self,
             handleDisplayToast: { [weak self] toast in
                 self?.state.toast = toast
-            },
-            handleNavigateToPremiumUpgrade: { [weak self] in
-                await self?.navigateToPremiumUpgrade()
             },
             handleOpenURL: { [weak self] url in
                 self?.state.url = url

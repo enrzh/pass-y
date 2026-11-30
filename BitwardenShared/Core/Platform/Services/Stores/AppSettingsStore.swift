@@ -252,16 +252,6 @@ protocol AppSettingsStore: AnyObject {
     ///
     func hasPerformedSyncAfterLogin(userId: String) -> Bool
 
-    /// Gets whether the given user has a Stripe subscription for personal Premium, as last reported
-    /// by the server.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID.
-    /// - Returns: Whether the user has a Stripe subscription, or `nil` if the server hasn't yet
-    ///   answered.
-    ///
-    func hasPersonalSubscription(userId: String) -> Bool?
-
     /// Get the user's Biometric Authentication Preference.
     ///
     /// - Parameter userId: The user ID associated with the biometric authentication preference.
@@ -340,44 +330,6 @@ protocol AppSettingsStore: AnyObject {
     /// - Returns: The pin protected user key envelope.
     ///
     func pinProtectedUserKeyEnvelope(userId: String) -> String?
-
-    /// Whether the Premium upgrade banner has been dismissed for the user.
-    ///
-    /// - Parameter userId: The user ID associated with the Premium upgrade banner dismissed value.
-    /// - Returns: Whether the Premium upgrade banner has been dismissed.
-    ///
-    func premiumUpgradeBannerDismissed(userId: String) -> Bool
-
-    /// Gets whether a Premium upgrade is pending for the given user.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID.
-    /// - Returns: Whether a Premium upgrade is pending.
-    ///
-    func premiumUpgradePending(userId: String) -> Bool
-
-    /// Gets the personal Premium value last recorded for the given user.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID.
-    /// - Returns: The personal Premium value last recorded, or `nil` if no value has been recorded
-    ///   for the user.
-    ///
-    func previousPersonalPremium(userId: String) -> Bool?
-
-    /// Gets whether the "subscription needs attention" action card should be shown for the given user.
-    ///
-    /// - Parameter userId: The user ID.
-    /// - Returns: Whether the action card should be shown.
-    ///
-    func subscriptionAttentionCardVisible(userId: String) -> Bool
-
-    /// Gets whether the "Upgraded to Premium" action card should be shown for the given user.
-    ///
-    /// - Parameter userId: The user ID.
-    /// - Returns: Whether the action card should be shown.
-    ///
-    func upgradedToPremiumActionCardVisible(userId: String) -> Bool
 
     /// Gets the environment URLs used to start the account creation flow.
     ///
@@ -579,15 +531,6 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the sync after login.
     func setHasPerformedSyncAfterLogin(_ hasBeenPerformed: Bool?, userId: String)
 
-    /// Sets whether the given user has a Stripe subscription for personal Premium.
-    ///
-    /// - Parameters:
-    ///   - hasPersonalSubscription: Whether the user has a Stripe subscription, or `nil` to clear
-    ///     the stored value.
-    ///   - userId: The user ID.
-    ///
-    func setHasPersonalSubscription(_ hasPersonalSubscription: Bool?, userId: String)
-
     /// Sets the time of the last request to turn on credential provider for the user ID.
     ///
     /// - Parameter date: The time of the last request to turn on credential provider.
@@ -669,47 +612,6 @@ protocol AppSettingsStore: AnyObject {
     ///
     func setPinProtectedUserKeyEnvelope(key: String?, userId: String)
 
-    /// Sets whether the Premium upgrade banner has been dismissed for the user.
-    ///
-    /// - Parameters:
-    ///   - dismissed: Whether the Premium upgrade banner has been dismissed.
-    ///   - userId: The user ID associated with the Premium upgrade banner dismissed value.
-    ///
-    func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String)
-
-    /// Sets whether a Premium upgrade is pending for the given user.
-    ///
-    /// - Parameters:
-    ///   - pending: Whether a Premium upgrade is pending.
-    ///   - userId: The user ID.
-    ///
-    func setPremiumUpgradePending(_ pending: Bool, userId: String)
-
-    /// Sets the personal Premium value last recorded for the given user.
-    ///
-    /// - Parameters:
-    ///   - previousPersonalPremium: The personal Premium value to record, or `nil` to clear the
-    ///     recorded value.
-    ///   - userId: The user ID.
-    ///
-    func setPreviousPersonalPremium(_ previousPersonalPremium: Bool?, userId: String)
-
-    /// Sets whether the "subscription needs attention" action card should be shown for the given user.
-    ///
-    /// - Parameters:
-    ///   - visible: Whether the action card should be shown.
-    ///   - userId: The user ID.
-    ///
-    func setSubscriptionAttentionCardVisible(_ visible: Bool, userId: String)
-
-    /// Sets whether the "Upgraded to Premium" action card should be shown for the given user.
-    ///
-    /// - Parameters:
-    ///   - visible: Whether the action card should be shown.
-    ///   - userId: The user ID.
-    ///
-    func setUpgradedToPremiumActionCardVisible(_ visible: Bool, userId: String)
-
     /// Sets the environment URLs used to start the account creation flow.
     ///
     /// - Parameters:
@@ -739,14 +641,6 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID.
     ///
     func setSiriAndShortcutsAccess(_ siriAndShortcutsAccess: Bool, userId: String)
-
-    /// Sets the sync to Authenticator setting for the user.
-    ///
-    /// - Parameters:
-    ///   - syncToAuthenticator: Whether to sync TOTP codes to the Authenticator app.
-    ///   - userId: The user ID associated with the sync to Authenticator value.
-    ///
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String)
 
     /// Sets the user's timeout action.
     ///
@@ -817,14 +711,6 @@ protocol AppSettingsStore: AnyObject {
     /// - Returns: Whether Siri & Shortcuts access is enabled.
     ///
     func siriAndShortcutsAccess(userId: String) -> Bool
-
-    /// Gets the sync to Authenticator setting for the user.
-    ///
-    /// - Parameter userId: The user ID associated with the sync to Authenticator value.
-    ///
-    /// - Returns: Whether to sync TOTP codes with the Authenticator app.
-    ///
-    func syncToAuthenticator(userId: String) -> Bool
 
     /// Returns the action taken upon a session timeout.
     ///
@@ -1032,7 +918,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case fillAssistLastFetchTimestamp(userId: String)
         case flightRecorderData
         case hasPerformedSyncAfterLogin(userId: String)
-        case hasPersonalSubscription(userId: String)
         case introCarouselShown
         case learnNewLoginActionCardStatus
         case lastRequestToTurnOnCredentialProvider
@@ -1057,20 +942,14 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case preAuthEnvironmentURLs
         case accountCreationEnvironmentURLs(email: String)
         case preAuthServerConfig
-        case premiumUpgradeBannerDismissed(userId: String)
-        case premiumUpgradePending(userId: String)
-        case previousPersonalPremium(userId: String)
         case rememberedEmail
         case rememberedOrgIdentifier
         case reviewPromptData
         case serverConfig(userId: String)
         case shouldTrustDevice(userId: String)
         case siriAndShortcutsAccess(userId: String)
-        case syncToAuthenticator(userId: String)
         case state
-        case subscriptionAttentionCardVisible(userId: String)
         case twoFactorToken(email: String)
-        case upgradedToPremiumActionCardVisible(userId: String)
         case userKeyId(userId: String)
         case usernameGenerationOptions(userId: String)
         case usesKeyConnector(userId: String)
@@ -1145,8 +1024,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "flightRecorderData"
             case let .hasPerformedSyncAfterLogin(userId):
                 "hasPerformedSyncAfterLogin_\(userId)"
-            case let .hasPersonalSubscription(userId):
-                "hasPersonalSubscription_\(userId)"
             case .introCarouselShown:
                 "introCarouselShown"
             case .learnNewLoginActionCardStatus:
@@ -1187,12 +1064,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "accountCreationEnvironmentUrls_\(email)"
             case .preAuthServerConfig:
                 "preAuthServerConfig"
-            case let .premiumUpgradeBannerDismissed(userId):
-                "premiumUpgradeBannerDismissed_\(userId)"
-            case let .premiumUpgradePending(userId):
-                "premiumUpgradePending_\(userId)"
-            case let .previousPersonalPremium(userId):
-                "previousPersonalPremium_\(userId)"
             case .rememberedEmail:
                 "rememberedEmail"
             case .rememberedOrgIdentifier:
@@ -1213,14 +1084,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "state"
             case let .siriAndShortcutsAccess(userId):
                 "siriAndShortcutsAccess_\(userId)"
-            case let .subscriptionAttentionCardVisible(userId):
-                "subscriptionAttentionCardVisible_\(userId)"
-            case let .syncToAuthenticator(userId):
-                "shouldSyncToAuthenticator_\(userId)"
             case let .twoFactorToken(email):
                 "twoFactorToken_\(email)"
-            case let .upgradedToPremiumActionCardVisible(userId):
-                "upgradedToPremiumActionCardVisible_\(userId)"
             case let .userKeyId(userId):
                 "userKeyId_\(userId)"
             case let .usernameGenerationOptions(userId):
@@ -1459,10 +1324,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .hasPerformedSyncAfterLogin(userId: userId))
     }
 
-    func hasPersonalSubscription(userId: String) -> Bool? {
-        fetch(for: .hasPersonalSubscription(userId: userId))
-    }
-
     func isBiometricAuthenticationEnabled(userId: String) -> Bool {
         fetch(for: .biometricAuthEnabled(userId: userId))
     }
@@ -1511,26 +1372,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func pinProtectedUserKeyEnvelope(userId: String) -> String? {
         fetch(for: .pinProtectedUserKeyEnvelope(userId: userId))
-    }
-
-    func premiumUpgradeBannerDismissed(userId: String) -> Bool {
-        fetch(for: .premiumUpgradeBannerDismissed(userId: userId))
-    }
-
-    func premiumUpgradePending(userId: String) -> Bool {
-        fetch(for: .premiumUpgradePending(userId: userId))
-    }
-
-    func previousPersonalPremium(userId: String) -> Bool? {
-        fetch(for: .previousPersonalPremium(userId: userId))
-    }
-
-    func subscriptionAttentionCardVisible(userId: String) -> Bool {
-        fetch(for: .subscriptionAttentionCardVisible(userId: userId))
-    }
-
-    func upgradedToPremiumActionCardVisible(userId: String) -> Bool {
-        fetch(for: .upgradedToPremiumActionCardVisible(userId: userId))
     }
 
     func accountCreationEnvironmentURLs(email: String) -> EnvironmentURLData? {
@@ -1635,10 +1476,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         store(hasBeenPerformed, for: .hasPerformedSyncAfterLogin(userId: userId))
     }
 
-    func setHasPersonalSubscription(_ hasPersonalSubscription: Bool?, userId: String) {
-        store(hasPersonalSubscription, for: .hasPersonalSubscription(userId: userId))
-    }
-
     func setLastRequestToTurnOnCredentialProvider(_ date: Date?) {
         store(date?.timeIntervalSince1970, for: .lastRequestToTurnOnCredentialProvider)
     }
@@ -1682,26 +1519,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         store(key, for: .pinProtectedUserKeyEnvelope(userId: userId))
     }
 
-    func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String) {
-        store(dismissed, for: .premiumUpgradeBannerDismissed(userId: userId))
-    }
-
-    func setPremiumUpgradePending(_ pending: Bool, userId: String) {
-        store(pending, for: .premiumUpgradePending(userId: userId))
-    }
-
-    func setPreviousPersonalPremium(_ previousPersonalPremium: Bool?, userId: String) {
-        store(previousPersonalPremium, for: .previousPersonalPremium(userId: userId))
-    }
-
-    func setSubscriptionAttentionCardVisible(_ visible: Bool, userId: String) {
-        store(visible, for: .subscriptionAttentionCardVisible(userId: userId))
-    }
-
-    func setUpgradedToPremiumActionCardVisible(_ visible: Bool, userId: String) {
-        store(visible, for: .upgradedToPremiumActionCardVisible(userId: userId))
-    }
-
     func setAccountCreationEnvironmentURLs(environmentURLData: EnvironmentURLData, email: String) {
         store(environmentURLData, for: .accountCreationEnvironmentURLs(email: email))
     }
@@ -1712,10 +1529,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setShouldTrustDevice(shouldTrustDevice: Bool?, userId: String) {
         store(shouldTrustDevice, for: .shouldTrustDevice(userId: userId))
-    }
-
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String) {
-        store(syncToAuthenticator, for: .syncToAuthenticator(userId: userId))
     }
 
     func setTimeoutAction(key: SessionTimeoutAction, userId: String) {
@@ -1752,10 +1565,6 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func siriAndShortcutsAccess(userId: String) -> Bool {
         fetch(for: .siriAndShortcutsAccess(userId: userId))
-    }
-
-    func syncToAuthenticator(userId: String) -> Bool {
-        fetch(for: .syncToAuthenticator(userId: userId))
     }
 
     func timeoutAction(userId: String) -> Int? {

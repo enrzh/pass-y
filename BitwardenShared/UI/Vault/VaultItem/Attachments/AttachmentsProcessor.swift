@@ -10,9 +10,7 @@ import Foundation
 class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, AttachmentsEffect> {
     // MARK: Types
 
-    typealias Services = HasBillingRepository
-        & HasBillingService
-        & HasConfigService
+    typealias Services = HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
         & HasVaultRepository
@@ -21,13 +19,6 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
 
     /// The `Coordinator` that handles navigation.
     private var coordinator: AnyCoordinator<VaultItemRoute, VaultItemEvent>
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-    )
 
     /// The services used by this processor.
     private var services: Services
@@ -117,13 +108,6 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
         if !state.hasPremium {
             coordinator.showAlert(.attachmentsUnavailable())
         }
-    }
-
-    /// Navigates to the Premium upgrade flow. Uses the in-app upgrade path when available;
-    /// otherwise opens the web vault upgrade URL as a fallback.
-    ///
-    private func navigateToPremiumUpgrade() async {
-        await premiumUpgradeHelper.navigateToPremiumUpgrade()
     }
 
     /// Presents the file selection alert.

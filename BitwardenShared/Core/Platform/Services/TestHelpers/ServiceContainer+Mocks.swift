@@ -1,5 +1,3 @@
-import AuthenticatorBridgeKit
-import AuthenticatorBridgeKitMocks
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenSdk
@@ -21,10 +19,7 @@ extension ServiceContainer {
         asSettingsMediator: ASSettingsMediator = MockASSettingsMediator(),
         authRepository: AuthRepository = MockAuthRepository(),
         authService: AuthService = MockAuthService(),
-        authenticatorSyncService: AuthenticatorSyncService = MockAuthenticatorSyncService(),
         autofillCredentialService: AutofillCredentialService = MockAutofillCredentialService(),
-        billingRepository: BillingRepository = MockBillingRepository(),
-        billingService: BillingService = MockBillingService(),
         biometricsRepository: BiometricsRepository = MockBiometricsRepository(),
         biometricsService: BiometricsService = MockBiometricsService(),
         cameraService: CameraService = MockCameraService(),
@@ -71,9 +66,7 @@ extension ServiceContainer {
         // swiftlint:disable:next line_length
         serverCommunicationConfigClientSingleton: ServerCommunicationConfigClientSingleton = MockServerCommunicationConfigClientSingleton(),
         settingsRepository: SettingsRepository = MockSettingsRepository(),
-        sharedTimeoutService: SharedTimeoutService = MockSharedTimeoutService(),
         stateService: StateService = MockStateService(),
-        storefrontService: StorefrontService = MockStorefrontService(),
         syncService: SyncService = MockSyncService(),
         systemDevice: SystemDevice = MockSystemDevice(),
         textAutofillHelperFactory: TextAutofillHelperFactory = MockTextAutofillHelperFactory(),
@@ -113,10 +106,7 @@ extension ServiceContainer {
             asSettingsMediator: asSettingsMediator,
             authRepository: authRepository,
             authService: authService,
-            authenticatorSyncService: authenticatorSyncService,
             autofillCredentialService: autofillCredentialService,
-            billingRepository: billingRepository,
-            billingService: billingService,
             biometricsRepository: biometricsRepository,
             biometricsService: biometricsService,
             cameraService: cameraService,
@@ -160,9 +150,7 @@ extension ServiceContainer {
             serverCommunicationConfigAPIService: serverCommunicationConfigAPIService,
             serverCommunicationConfigClientSingleton: serverCommunicationConfigClientSingleton,
             settingsRepository: settingsRepository,
-            sharedTimeoutService: sharedTimeoutService,
             stateService: stateService,
-            storefrontService: storefrontService,
             syncService: syncService,
             systemDevice: systemDevice,
             textAutofillHelperFactory: textAutofillHelperFactory,
