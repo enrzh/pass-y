@@ -54,10 +54,6 @@ protocol SettingsRepository: AnyObject {
     /// Get the current value of the Siri & Shortcut access setting.
     func getSiriAndShortcutsAccess() async throws -> Bool
 
-    /// Get the current value of the sync to Authenticator setting.
-    ///
-    func getSyncToAuthenticator() async throws -> Bool
-
     /// A publisher for the last sync time.
     ///
     /// - Returns: A publisher for the last sync time.
@@ -91,12 +87,6 @@ protocol SettingsRepository: AnyObject {
     /// Update the cached value of the Siri & Shortcuts setting.
     /// - Parameter siriAndShortcutsAccess: Whether access is enabled.
     func updateSiriAndShortcutsAccess(_ siriAndShortcutsAccess: Bool) async throws
-
-    /// Update the cached value of the sync to authenticator setting.
-    ///
-    /// - Parameter syncToAuthenticator: Whether to sync TOTP codes to the Authenticator app.
-    ///
-    func updateSyncToAuthenticator(_ syncToAuthenticator: Bool) async throws
 
     // MARK: Publishers
 
@@ -219,10 +209,6 @@ extension DefaultSettingsRepository: SettingsRepository {
         try await stateService.getSiriAndShortcutsAccess()
     }
 
-    func getSyncToAuthenticator() async throws -> Bool {
-        try await stateService.getSyncToAuthenticator()
-    }
-
     func lastSyncTimePublisher() async throws -> AsyncPublisher<AnyPublisher<Date?, Never>> {
         try await stateService.lastSyncTimePublisher().values
     }
@@ -245,10 +231,6 @@ extension DefaultSettingsRepository: SettingsRepository {
 
     func updateSiriAndShortcutsAccess(_ siriAndShortcutsAccess: Bool) async throws {
         try await stateService.setSiriAndShortcutsAccess(siriAndShortcutsAccess)
-    }
-
-    func updateSyncToAuthenticator(_ syncToAuthenticator: Bool) async throws {
-        try await stateService.setSyncToAuthenticator(syncToAuthenticator)
     }
 
     // MARK: Publishers

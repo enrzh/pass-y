@@ -28,7 +28,6 @@
 "FolderCreated" = "Nueva carpeta creada";
 "FolderDeleted" = "Carpeta eliminada.";
 "FolderNone" = "Sin carpeta";
-"Folders" = "Carpetas";
 "FolderUpdated" = "Carpeta guardar";
 "MyFolder" = "Mi carpeta";
 "MyFolders" = "Mis carpetas";
@@ -39,7 +38,6 @@
 "Launch" = "Iniciar";
 "LaunchBrowser" = "Abrir el navegador";
 "LogIn" = "Iniciar sesión";
-"LoginCredentials" = "Credenciales de inicio de sesión";
 "LogOut" = "Cerrar sesión";
 "LogoutConfirmation" = "¿Estás seguro de querer cerrar sesión?";
 "RemoveAccount" = "Eliminar cuenta";
@@ -61,7 +59,6 @@
 "Move" = "Mover";
 "Saving" = "Guardando…";
 "Settings" = "Ajustes";
-"ShowNextCode" = "Mostrar siguiente código";
 "ItemDeleted" = "Elemento eliminado";
 "Submit" = "Enviar";
 "UseFingerprintToUnlock" = "Usar huella dactilar para desbloquear";
@@ -94,16 +91,8 @@
 "EditItem" = "Editar elemento";
 "EnableAutomaticSyncing" = "Habilitar sincronización automática";
 "EnterEmailForHint" = "Introduce el correo electrónico de tu cuenta para recibir la pista de tu contraseña maestra.";
-"ReactivateAppExtension" = "Reactivar extensión de la aplicación";
-"ExtensionAlmostDone" = "¡Casi estamos!";
-"ExtensionEnable" = "Activar extensión de la aplicación";
-"ExtensionInSafari" = "En Safari, busca Pass-Y en el icono compartir (pista: desplazate a la derecha en la última fila del menú).";
-"ExtensionInstantAccess" = "¡Obtén acceso instantáneo a tus contraseñas!";
-"ExtensionReady" = "¡Estás listo para iniciar sesión!";
 "ExtensionSetup" = "Sus inicios de sesión son ahora fácilmente accesibles desde Safari, Chrome y otras aplicaciones soportadas.";
 "ExtensionSetup2" = "En Safari y Chrome, busca Pass-Y en el icono compartir (pista: desplazate a la derecha en la última fila del menú).";
-"ExtensionTapIcon" = "Pulsa en el icono de Pass-Y del menú para iniciar la extensión.";
-"ExtensionTurnOn" = "Para activar Pass-Y en Safari y otras aplicaciones, toca el ícono “más” en la fila inferior del menú.";
 "Favorite" = "Favorito";
 "Fingerprint" = "Huella dactilar";
 "GeneratePassword" = "Generar contraseña";
@@ -139,7 +128,6 @@
 "SyncingLogins" = "Sincronizando inicios de sesión...";
 "SyncingComplete" = "Sincronización completada";
 "TouchID" = "Touch ID";
-"TwoStepLogin" = "Autenticación en dos pasos";
 "UnlockWithBiometrics" = "Desbloquear con biométricos";
 "UnlockWithFaceID" = "Desbloquear con Face ID";
 "UnlockWithTouchID" = "Desbloquear con Touch ID";
@@ -156,8 +144,6 @@
 "AutofillEnabled" = "Autorelleno habilitado";
 "MatchingItems" = "Elementos que coinciden";
 "Search" = "Buscar";
-"LearnAboutNewLogins" = "Aprende sobre nuevos inicios de sesión";
-"WeWillWalkYouThroughTheKeyFeaturesToAddANewLogin" = "Te guiaremos a través de las funciones clave para añadir un nuevo inicio de sesión.";
 "LearnOrg" = "Aprende sobre organizaciones";
 "AuthenticatorAppTitle" = "Aplicación de autenticación";
 "EnterVerificationCodeApp" = "Introduce el código de verificación de 6 dígitos de tu aplicación autenticadora.";
@@ -261,11 +247,8 @@
 "IconsUrl" = "URL del servidor de iconos";
 "AutofillWithBitwarden" = "Autorellenar con Pass-Y";
 /* Section header and screen title for viewing/managing a cipher's collections. */
-"Collections" = "Colecciones";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Carpetas compartidas";
-/* Empty state message shown when a collection has no items. */
-"NoItemsCollection" = "No hay elementos en esta coleccion";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "No hay elementos en esta carpeta compartida";
 "NoItemsFolder" = "No hay elementos en esta carpeta";
@@ -288,19 +271,12 @@
 "StartsWith" = "Empieza con";
 "MatchDetection" = "Detección de coincidencia";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"Organization" = "Organización";
 "HoldYubikeyNearTop" = "Mantén tu Yubikey cerca de la parte superior del dispositivo.";
 "TryAgain" = "Inténtelo de nuevo";
 "YubiKeyInstructionIos" = "Para continuar, mantén tu YubiKey NEO contra la parte trasera de tu dispositivo.";
 "AutofillActivated" = "¡Autorellenado activado!";
 "AutofillSetup" = "Sus inicios de sesión ahora son fácilmente accesibles directamente desde su teclado mientras inician sesión en aplicaciones y sitios web.";
 "AutofillSetup2" = "Te recomendamos deshabilitar cualquier otra aplicación de Autorellenado desde Ajustes si no piensas utilizarlas.";
-"AutofillTurnOn" = "Para configurar autocompletar contraseña en tu dispositivo, sigue estas instrucciones:";
-"AutofillTurnOn1" = "1. Ve a la aplicación \"Ajustes\" de iOS";
-"AutofillTurnOn2" = "2. Pulse \"Contraseñas\"";
-"AutofillTurnOn3" = "3. Pulsa en \"Autorellenado de contraseñas\"";
-"AutofillTurnOn4" = "4. Habilita el autorellenado";
-"AutofillTurnOn5" = "5. Selecciona \"Pass-Y\"";
 "PasswordAutofill" = "Autorellenado de contraseña";
 "BitwardenAutofillAlert2" = "La forma más fácil de añadir nuevos inicios de sesión a tu caja fuerte es usando la extensión Pass-Y Password AutoFill. Obtén más información sobre el uso de la extensión Pass-Y Password AutoFill navegando a la pantalla “Ajustes”.";
 "InvalidEmail" = "Dirección de correo electrónico inválida.";
@@ -324,27 +300,18 @@
 "NoItemsToList" = "No hay elementos que listar.";
 "MoveDown" = "Mover hacia abajo";
 "MoveUp" = "Mover hacia arriba";
-/* Empty state message on the Collections screen shown when a user has no collections. */
-"NoCollectionsToList" = "No hay colecciones que listar.";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "No hay carpetas compartidas que mostrar.";
 "MovedItemToOrg" = "%1$@ se movió a %2$@.";
-/* Alert message shown when saving an item with no collection selected. */
-"SelectOneCollection" = "Debe seleccionar al menos una colección.";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "Debes seleccionar al menos una carpeta compartida.";
 "Share" = "Compartir";
 "ShareAll" = "Compartir todo";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
-"MoveToOrganization" = "Mover a la Organización";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No cajas fuertes que mostrar.";
-/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
-"NoOrgsToList" = "No hay organizaciones que listar.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Elige la caja fuerte a la que deseas trasladar este elemento. Al trasladarlo a otra caja fuerte, la titularidad del elemento pasa a esa organización. Una vez trasladado, ya no serás el titular directo de este elemento.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
-"MoveToOrgDesc" = "Elige una organización a la que deseas mover este objeto. Mover a una organización transfiere la propiedad del objeto a esa organización. Ya no serás el dueño directo de este objeto una vez que haya sido movido.";
 "NumberOfWords" = "Número de palabras";
 "Passphrase" = "Frase de contraseña";
 "WordSeparator" = "Separador de palabras";
@@ -416,7 +383,6 @@
 "MasterPasswordPolicyValidationTitle" = "Contraseña no válida";
 "MasterPasswordPolicyValidationMessage" = "La contraseña no cumple con los requisitos de la organización. Por favor, compruebe la información de la política e inténtelo de nuevo.";
 "Loading" = "Cargando";
-"LoadingSubscription" = "Cargando suscripción…";
 "AcceptPoliciesError" = "Todavía no has aceptado los términos del servicio y la política de privacidad.";
 "PrivacyPolicy" = "Política de privacidad";
 "PersonalOwnershipPolicyInEffect" = "Una política de organización está afectando sus opciones de propiedad.";
@@ -448,7 +414,6 @@
 "AboutSend" = "Acerca de Send";
 "HideEmail" = "Ocultar mi dirección de correo electrónico a los destinatarios.";
 "SendOptionsPolicyInEffect" = "Una o más políticas de organización están afectando sus opciones del Send.";
-"SendFilePremiumRequired" = "Las cuentas gratuitas están restringidas a compartir texto solamente. Se requiere una membresía premium para usar archivos con Send.";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
 "DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
@@ -492,7 +457,6 @@
 "Verifying" = "Verificando...";
 "ResendCode" = "Reenviar código";
 "EnterTheVerificationCodeThatWasSentToYourEmail" = "Introduce el código de verificación enviado a tu correo electrónico";
-"SubmitCrashLogs" = "Enviar registros de fallos";
 "UppercaseAtoZ" = "Mayúsculas (A a la Z)";
 "LowercaseAtoZ" = "Minúsculas (A a la Z)";
 "NumbersZeroToNine" = "Números (0 al 9)";
@@ -507,9 +471,6 @@
 "All" = "Todo";
 "Totp" = "TOTP";
 "VerificationCodes" = "Códigos de verificación";
-"PremiumSubscriptionRequired" = "Se requiere una Suscripción Premium";
-"APremiumPlanGivesYouMoreToolsDescriptionLong" = "Una suscripción Premium te ofrece más herramientas para mantenerte seguro y en control";
-"UnlockAdvancedSecurityFeatures" = "Desbloquea características de seguridad avanzadas";
 "CannotAddAuthenticatorKey" = "¿No se puede agregar la clave del autenticador?";
 "ScanQRCode" = "Escanear código QR";
 "CannotScanQRCode" = "¿No se puede escanear el código QR?";
@@ -527,7 +488,6 @@
 "ConfirmLogIn" = "Confirmar inicio de sesión";
 "DenyLogIn" = "Denegar inicio de sesión";
 "LogInDenied" = "Inicio de sesión denegado";
-"ApproveLoginRequests" = "Aprobar solicitudes de inicio de sesión";
 "ConfirmLogInAttemptForX" = "Confirmar intento de inicio de sesión para %1$@";
 "UsernameType" = "Tipo de nombre de usuario";
 "PlusAddressedEmail" = "Dirección adicional de correo electrónico";
@@ -555,7 +515,6 @@
 "ConnectToWatch" = "Conectar al reloj";
 "LoginRequestHasAlreadyExpired" = "La solicitud de acceso ya ha caducado.";
 "LoginAttemptFromXDoYouWantToSwitchToThisAccount" = "Intento de inicio de sesión desde:\n%1$@\n¿Desea cambiar a esta cuenta?";
-"NewAroundHere" = "¿Nuevo por aquí?";
 "GetMasterPasswordwordHint" = "Obtener pista de contraseña maestra";
 "NotYou" = "¿No eres tú?";
 "LogInWithMasterPassword" = "Iniciar sesión con contraseña maestra";
@@ -628,7 +587,6 @@
 "Vault" = "Caja fuerte";
 "Appearance" = "Apariencia";
 "AccountSecurity" = "Seguridad de la cuenta";
-"BitwardenHelpCenter" = "Centro de ayuda de Pass-Y";
 "SyncNow" = "Sincronizar ahora";
 "UnlockOptions" = "Opciónes de desbloqueo";
 "SessionTimeout" = "Tiempo de espera de sesión";
@@ -636,10 +594,8 @@
 "AccountFingerprintPhrase" = "Frase de huella digital de su cuenta";
 "AdditionalOptions" = "Opciones adicionales";
 "ContinueToWebApp" = "¿Continuar a la aplicación web?";
-"ContinueToPrivacyPolicy" = "¿Continuar a la política de privacidad?";
 "ContinueToAppStore" = "¿Continuar a la App Store?";
 "ContinueWithoutSyncing" = "Continuar sin sincronizar";
-"YouCanImportDataToYourVaultOnX" = "Puedes importar datos a tu caja fuerte en %1$@.";
 "RateAppDescriptionLong" = "Ayuda a otros a averiguar si Pass-Y es correcto para ellos. Visita la tienda de aplicaciones y deja una calificación ahora.";
 "CreatedX" = "Creado %1$@";
 "YourOrganizationPermissionsWereUpdatedRequeringYouToSetAMasterPassword" = "Los permisos de su organización han sido actualizados, requiriendo que establezca una contraseña maestra.";
@@ -674,8 +630,6 @@
 "ByContinuingYouAgreeToTheTermsOfServiceAndPrivacyPolicy" = "Al continuar, aceptas los **[Términos de Servicio](%1$@)** y la **[Política de Privacidad](%2$@)**";
 "GetAdviceAnnouncementsAndResearchOpportunitiesFromBitwardenInYourInboxUnsubscribeAtAnyTime." = "Recibe consejos, anuncios y oportunidades de investigación de Pass-Y en tu bandeja de entrada. **[Cancela la suscripción](%1$@)** en cualquier momento.";
 "UserVerificationForPasskey" = "Verificación de usuario para passkey";
-"ExploreTheGenerator" = "Explora el generador";
-"LearnMoreAboutGeneratingSecureLoginCredentialsWithAGuidedTour" = "Saber más acerca de generar credenciales seguras de inicio de sesión con un tour guiado.";
 "ExportVaultFilePwProtectInfo" = "Esta exportación de archivo estará protegida por contraseña, y requerirá la contraseña del archivo para descifrarla.";
 "IntroCarouselPage1Title" = "Seguridad, priorizada";
 "IntroCarouselPage1Message" = "Guarda inicios de sesión, tarjetas e identidades en tu caja fuerte segura. Pass-Y utiliza cifrado de conocimiento cero y de extremo a extremo para proteger lo que es importante para ti.";
@@ -703,7 +657,6 @@
 "MakeItYoursDescriptionLong" = "**Añade un número o símbolo** para hacerla aún más fuerte. ¡Ahora tienes una frase de contraseña única, segura y memorable!";
 "NeedSomeInspiration?" = "¿Necesitas inspiración?";
 "CheckOutThePassphraseGenerator" = "Echa un vistazo al generador de frases de contraseña";
-"WhatMakesAPasswordStrong" = "¿Qué hace segura una contraseña?";
 "PreventAccountLockout" = "Prevenir el bloqueo de la cuenta";
 "NeverLoseAccessToYourVault" = "Nunca pierdas acceso a tu caja fuerte";
 "TheBestWayToMakeSureYouCanAlwaysAccessYourAccountIsToSetUpSafeguardsFromTheStart" = "La mejor manera de asegurarte de que siempre puedas acceder a tu cuenta es configurar salvaguardas desde el principio.";
@@ -736,8 +689,6 @@
 "FromYourDeviceSettingsToggleOnAutoFillPasswordsAndPasskeys" = "Desde los ajustes de tu dispositivo, **activa el autocompletado de Contraseñas y Claves de acceso.**";
 "ToggleOffICloudToMakeBitwardenYourDefaultAutoFillSource" = "**Desactiva iCloud Keychain** para que Pass-Y sea tu fuente de autocompletado predeterminada.";
 "ToggleOnBitwardenToUseYourSavedPasswordsToLogIntoYourAccounts" = "**Activa Pass-Y** para usar tus contraseñas guardadas e iniciar sesión en tus cuentas.";
-"TurnOnAutoFill" = "Activar autocompletado";
-"UseAutoFillToLogIntoYourAccountsWithASingleTap" = "Utiliza el autocompletado para iniciar sesión en tus cuentas con un solo toque.";
 "NeedHelpCheckOutAutofillHelp" = "¿Necesitas ayuda? Consulta la **[ayuda sobre autocompletado](%1$@)**";
 "TurnOnLater" = "Activar más tarde";
 "TurnOnAutoFillLaterQuestion" = "¿Activar autocompletado más tarde?";
@@ -798,10 +749,8 @@
 "FillOutTheFormAndImportYourSavedPasswordFile" = "Rellena el formulario e **importa tu archivo de contraseñas guardado.**";
 "ForYourSecurityBeSureToDeleteYourSavedPasswordFile" = "Por tu seguridad, asegúrate de **eliminar tu archivo de contraseñas guardado.**";
 "ImportSuccessful" = "¡Importación exitosa!";
-"DownloadTheBrowserExtension" = "Descarga la extensión del navegador";
 "AutofillPasswords" = "Autorellenar contraseñas";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "Configura el autocompletado en todos tus dispositivos para iniciar sesión con un solo toque en cualquier lugar.";
-"GoBack" = "Volver";
 "GotIt" = "Entendido";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "Borrar masterPasswordUnlock";
@@ -809,15 +758,12 @@
 "GenerateCrash" = "Generar bloqueo";
 "GenerateErrorReport" = "Generar informe de error";
 "GenerateSdkErrorReport" = "Generar informe de error del SDK";
-"AllowAuthenticatorSyncing" = "Permitir la sincronización del autenticador";
-"AuthenticatorSync" = "Sincronización del autenticador";
 "NoAccountFoundPleaseLogInAgainIfYouContinueToSeeThisError" = "No se encontró ninguna cuenta. Por favor, inicia sesión de nuevo si continúas viendo este error.";
 "ImportError" = "Error de importación";
 "NoLoginsWereImported" = "No se importaron inicios de sesión";
 "LoginsImported" = "Inicios de sesión importados";
 "RememberToDeleteYourImportedPasswordFileFromYourComputer" = "Recuerda eliminar el archivo de contraseñas importado de tu ordenador.";
 "SomethingWentWrong" = "Algo salió mal";
-"UnableToMoveTheSelectedItemPleaseTryAgain" = "No se puede mover el elemento seleccionado. Por favor, inténtalo de nuevo.";
 "Done" = "Hecho";
 "Next" = "Siguiente";
 "NextCode" = "Siguiente código";
@@ -854,7 +800,6 @@
 "ThisIsTakingLongerThanExpected" = "Esto está tardando más de lo esperado";
 "ItemsToExport" = "Elementos para exportar";
 "TextToShare" = "Texto a compartir";
-"SendDetails" = "Detalles del Send";
 "SendNameRequired" = "Enviar nombre (requerido)";
 "CheckPasswordForDataBreaches" = "Propietario";
 "PrivateNote" = "Nota privada";
@@ -862,19 +807,12 @@
 "APasskeyAlreadyExistsForThisApplication" = "Ya existe una clave de acceso para esta aplicación.";
 "APasskeyAlreadyExistsForThisApplicationButAnErrorOccurredWhileLoadingIt" = "Ya existe una clave de acceso para esta aplicación, pero se produjo un error al cargarla.";
 "ItemNameRequired" = "Nombre del item (requerido)";
-"AutofillOptions" = "Opciones de autocompletado";
 "WebsiteURI" = "Sitio web (URI)";
 "AddWebsite" = "Añadir página web";
 "CannotDeleteAccount" = "No se puede eliminar la cuenta";
 "CannotDeleteAccountDescriptionLong" = "Esta acción no se puede completar porque tu cuenta es de propiedad de una organización. Contacta con el administrador de tu organización para más detalles.";
 "AddItem" = "Añadir elemento";
 "SetUpAuthenticatorKey" = "Configurar clave de autenticador";
-"ItemDetails" = "Detalles del elemento";
-"CardDetails" = "Datos de la tarjeta";
-"PersonalDetails" = "Datos personales";
-"ContactInfo" = "Información de contacto";
-"Identification" = "Identificación";
-"Owner" = "Propietario";
 "VerifyYourIdentity" = "Verifica tu identidad";
 "ThisOperationIsNotAllowedOnThisAccount" = "Esta operación no está permitida en esta cuenta";
 "AnErrorOccurredWhileTryingToLockTheCurrentUser" = "Se ha producido un error al intentar bloquear al usuario actual";
@@ -892,13 +830,9 @@
 "ShowMore" = "Mostrar más";
 "ShowLess" = "Mostrar menos";
 "ItemNameX" = "Nombre del elemento, %1$@";
-"OwnerX" = "Propietario, %1$@";
 "VaultX" = "Caja fuerte: %1$@";
-/* VoiceOver accessibility label for a collection the item belongs to. */
-"CollectionX" = "Colección, %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Carpeta compartida, %1$@";
-"FolderX" = "Carpeta, %1$@";
 "MyFolderX" = "Mi carpeta, %1$@";
 "ItemXOfY" = "Elemento %1$@ de %2$@";
 "ViewRecordedLogs" = "Ver registros grabados";
@@ -950,71 +884,21 @@
 "DecryptionError" = "Error de descifrado";
 "CopyErrorReport" = "Copiar informe de error";
 "ErrorCannotDecrypt" = "[error: no se puede descifrar]";
-"AccountsSyncedFromBitwardenApp" = "Cuentas sincronizadas desde la aplicación de Pass-Y";
-"AddANewCodeToSecure" = "Añade un nuevo código para proteger tus cuentas.";
-"AddCode" = "Añadir código";
 "Advanced" = "Avanzado";
 "Algorithm" = "Algoritmo";
-"AllowAuthenticatorAppSyncingInSettingsToViewAllYourVerificationCodesHere" = "Permite la sincronización de la aplicación Authenticator en la configuración para ver todos tus códigos de verificación aquí.";
-"Backup" = "Copia de seguridad";
-"BitwardenAuthenticator" = "Autenticador de Pass-Y";
-"BitwardenAuthenticatorDataIsBackedUpAndCanBeRestored" = "Se ha hecho una copia de seguridad de los datos de Pass-Y Authenticator y se pueden restaurar con las copias de seguridad de tu dispositivo programadas regularmente.";
-"CopyToBitwardenVault" = "Copiar a caja fuerte de Pass-Y";
-"CreateVerificationCode" = "Crear código de verificación";
 "Data" = "Datos";
-"DefaultSaveOption" = "Ajuste de guardado por defecto";
-"DownloadTheBitwardenApp" = "Descarga la aplicación Pass-Y";
-"EnsureItsValidJsonAndTryAgain" = "Asegúrate de que sea un JSON válido e inténtalo de nuevo.";
-"FileCouldNotBeProcessed" = "No se ha podido leer el archivo";
-"GetVerificationCodesForAllYourAccounts" = "Obtén códigos de verificación para todas tus cuentas utilizando la verificación en 2 pasos.";
 "Help" = "Ayuda";
 "Import" = "Importar";
-"ImportingFromTwoFasPasswordProtectedNotSupported" = "No se admite la importación desde archivos protegidos con contraseña 2FAS. Inténtalo de nuevo con un archivo exportado que no esté protegido con contraseña.";
-"ItemInformation" = "Información del elemento";
-"ItemsExported" = "Códigos de verificación exportados";
-"ItemsImported" = "Códigos de verificación importados";
 "Key" = "Clave";
-"KeyReadError" = "No se puede leer la clave.";
-"LaunchTutorial" = "Iniciar tutorial";
 "LearnMoreLink" = "[Más información](%1$@)";
 "LocalCodes" = "Códigos locales";
-"NeedHelpVisitOurHelpCenterForGuidance" = "¿Necesitas ayuda? Visita nuestro Centro de Ayuda para obtener orientación.";
-"NoAskMe" = "No, pregúntame";
-"NoCodes" = "No tienes ningún código para mostrar";
 "None" = "Ninguno";
 "NumberOfDigits" = "Número de dígitos";
-"OtpType" = "Tipo OTP";
-"RefreshPeriod" = "Período de actualización";
-"RequiredInformationIsMissing" = "Falta información requerida en %1$@. Por favor, revise el campo e inténtelo de nuevo.";
-"RequiredInformationMissing" = "Información requerida faltante";
-"SaveHere" = "Guardar aquí";
-"SaveThisAuthenticatorKeyHereOrAddItToALoginInYourBitwardenApp" = "Guarda esta clave de autenticador aquí o agrégala a un inicio de sesión en tu aplicación de Pass-Y.";
-"SaveToBitwarden" = "Guardar en Pass-Y";
 "ScanCard" = "Escanear tarjeta";
 "PositionYourCardInTheFrameToScanIt" = "Coloca tu tarjeta en el marco para escanearla";
 "EnableCameraPermissionInSettingsToScanYourCard" = "Activa el acceso a la cámara en Ajustes para escanear tu tarjeta.";
-"ScanComplete" = "Escaneo completo";
-"ScanTheQRCodeInYourSettings" = "Escanea el código QR en los ajustes de verificación en 2 pasos de cualquier cuenta.";
-"SecureYourAssetsWithBitwardenAuthenticator" = "Protege tus cuentas con Pass-Y Authenticator";
-"SetSaveLocallyAsYourDefaultSaveOption" = "¿Establecer \"Guardar localmente\" como tu opción de guardado predeterminada?";
-"SetSaveToBitwardenAsYourDefaultSaveOption" = "¿Establecer \"Guardar en Pass-Y\" como tu opción de guardado predeterminada?";
-"SignInUsingUniqueCodes" = "Inicia sesión utilizando códigos únicos";
-"Skip" = "Omitir";
-"Steam" = "Vapor";
-"StoreAllOfYourLoginsAndSyncVerificationCodesDirectlyWithTheAuthenticatorApp" = "Almacena todos tus inicios de sesión y sincroniza los códigos de verificación directamente con la aplicación Authenticator.";
 "SyncWithBrowserDescriptionLong" = "Para conectarte a %1$@, sincroniza tu navegador predeterminado con la aplicación móvil de Pass-Y. Cuando se abra tu navegador, completa el inicio de sesión si se te solicita. Una vez completada la sincronización, volverás a esta aplicación.";
-"SyncWithBitwardenApp" = "Sincronizar con la aplicación Pass-Y";
 "SyncWithBrowser" = "Sincronizar con el navegador";
-"SyncWithTheBitwardenApp" = "Sincronizar con la aplicación Pass-Y";
-"TakeMeToTheAppSettings" = "Llévame a la configuración de la aplicación";
-"TheDataFormatProvidedDoesntMatchWhatsExpected" = "El formato de datos proporcionado no coincide con lo esperado. Por favor, revise su archivo y asegúrese de que se utilicen los tipos de datos correctos.";
-"UnableToSyncCodesFromTheBitwardenApp" = "No se pueden sincronizar los códigos desde la aplicación de Pass-Y. Asegúrate de que ambas aplicaciones estén actualizadas. Aún puedes acceder a tus códigos existentes en la aplicación de Pass-Y.";
-"UnexpectedDataFormat" = "Formato de datos inesperado";
-"UseYourDeviceCameraToScanCodes" = "Utiliza la cámara de tu dispositivo para escanear códigos";
-"VerificationCodeAdded" = "Código de verificación añadido";
-"WhenUsingTwoStepVerification" = "Cuando utilices la verificación en 2 pasos, introducirás tu nombre de usuario y contraseña y un código generado en esta aplicación.";
-"YesSetDefault" = "Sí, establecer como predeterminado";
-"YouCanUpdateYourDefaultAnytimeInSettings" = "Puedes actualizar tu configuración predeterminada en cualquier momento en los ajustes.";
 "SelectAccount" = "Seleccionar cuenta";
 /* The header for the account switcher sheet. This is always plural (maximally so) if applicable regardless of the number of accounts being displayed. */
 "Accounts" = "Cuentas";
@@ -1034,7 +918,6 @@
 "Updating" = "Actualizando…";
 "EncryptionSettingsUpdated" = "Configuración de cifrado actualizada";
 "IntroducingArchive" = "Presentamos el Archivo";
-"KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Mantén seguros los elementos que no necesitas ahora, pero fuera de la vista.";
 "GoToArchive" = "Ir al archivo";
 "ItemTransfer" = "Transferencia de elemento";
 "TransferItemsToX" = "Transferir elementos a %1$@";
@@ -1065,13 +948,8 @@
 "ArchiveEmptyDescriptionLong" = "Llena tu archivo con elementos que no deseas ver en los resultados al buscar ni en las sugerencias de autocompletado, pero que podrías necesitar algún día.";
 "ArchiveItem" = "Archivar elemento";
 "OnceArchivedThisItemWillBeExcludedDescriptionLong" = "Una vez archivado, este elemento se excluirá de los resultados de búsqueda y de sugerencias de autocompletado.";
-"ArchivingItemsIsAPremiumFeatureDescriptionLong" = "El archivado de elementos es una funcionalidad Premium. Tu plan actual no incluye acceso a esta función.";
-"AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Añadir adjuntos es una función Premium. Tu plan actual no incluye acceso a esta función.";
 "UpgradeToPremium" = "Mejorar a premium";
 "ThisItemIsArchived" = "Este elemento está archivado.";
-"YourPremiumSubscriptionEnded" = "Tu suscripción Premium ha finalizado";
-"YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Para volver a acceder a tu archivo, reinicia tu suscripción Premium. Si editas los detalles de un elemento archivado antes de reiniciar, se volverá a mover a tu caja fuerte.";
-"RestartPremium" = "Reiniciar Premium";
 "ThisItemIsArchivedSavingChangesWillRestoreItToYourVault" = "Este elemento está archivado. Al guardar los cambios, se restaurará en tu caja fuerte.";
 "SettingUpAutofill" = "Configurando Autocompletado…";
 "AddEmail" = "Añadir correo electrónico";
@@ -1082,7 +960,6 @@
 "IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Las personas deberán introducir esta contraseña para ver este Enviar";
 "SpecificPeople" = "Personas específicas";
 "WhoCanView" = "Quién puede ver";
-"SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "Compartir con personas específicas es una función Premium. Tu plan actual no incluye acceso a esta función.";
 "Alias" = "Alias";
 "CertificateAlias" = "Alias del certificado";
 "TheCertificateCouldNotBeInstalled" = "No se pudo instalar el certificado.";
@@ -1109,98 +986,19 @@
 "TurnOnNow" = "Activar ahora";
 "AcceptTransfer" = "Aceptar transferencia";
 "YourPasswordAndHintCannotBeTheSamePleaseChooseADifferentHint" = "Tu contraseña y la pista no pueden ser iguales. Por favor, elige una pista diferente.";
-"Plan" = "Plan";
 "Premium" = "Premium";
 "Active" = "Activo";
 "Canceled" = "Cancelado";
-"PastDue" = "Vencido";
-"PendingCancellation" = "Pendiente de cancelación";
-"Unpaid" = "No pagado";
-"UpdatePayment" = "Actualizar pago";
-"BillingAmount" = "Importe de facturación";
-"StorageCost" = "Costo de almacenamiento";
-"Discount" = "Descuento";
-"EstimatedTax" = "Impuesto estimado";
-"Total" = "Total";
-"ManagePlan" = "Gestionar plan";
-"CancelPremium" = "Cancelar Premium";
-"ExternalLink" = "Enlace externo";
-"YourNextChargeIsForXDueOnY" = "Tu próximo cargo es de **%1$@**, con vencimiento el **%2$@**.";
-"WeCouldNotProcessYourPaymentUpdateYourPaymentMethodDescriptionLong" = "No pudimos procesar tu pago. Actualiza tu método de pago antes de que tu suscripción finalice el **%1$@**.";
-/* Error message shown when the Premium Plan screen fails to load subscription data, with a prompt to retry. */
-"WeCouldntLoadYourSubscriptionDetailsPleaseRetry" = "No pudimos cargar los detalles de tu suscripción. Por favor, inténtalo de nuevo.";
-"YourSubscriptionWasCanceledOnXDescriptionLong" = "Tu suscripción fue cancelada el **%1$@**. Vuelve a suscribirte para seguir usando las funciones Premium.";
-"YourSubscriptionWasSuspendedOnXDescriptionLong" = "Tu suscripción fue suspendida el **%1$@**. Para reactivarla, resuelve tus facturas vencidas.";
-"YourSubscriptionExpiredOnXDescriptionLong" = "Tu suscripción caducó el **%1$@**. Vuelve a suscribirte para seguir usando las funciones Premium.";
-"YourSubscriptionIsScheduledToCancelOnXDescriptionLong" = "Tu suscripción está programada para cancelarse el **%1$@**. Puedes restablecerla en cualquier momento antes de esa fecha.";
-"PerMonth" = "/ mes";
-/* VoiceOver reading of "PerMonth", spoken instead of shown. */
-"PerMonthVoiceOver" = "por mes";
-"PerYear" = "/ año";
-/* VoiceOver reading of "PerYear", spoken instead of shown. */
-"PerYearVoiceOver" = "por año";
-"XAmountPerCadence" = "%1$@ %2$@";
-/* %1$@ is an amount and cadence together, e.g. "$1.65 / month". */
-"XCancelAnytime" = "%1$@ · Cancela cuando quieras";
-/* VoiceOver reading of "XCancelAnytime", spoken instead of shown. */
-"XCancelAnytimeVoiceOver" = "%1$@, Cancela cuando quieras";
-"NegativeX" = "-%1$@";
-"UnknownStatus" = "Desconocido";
-"YourSubscriptionStatusIsUnknownVisitTheWebAppDescriptionLong" = "No se pudo determinar el estado de tu suscripción. Visita la aplicación web para obtener más detalles o actualiza a la última versión.";
-/* Headline on the Premium upgrade screen. */
-"UnlockAdvancedProtection" = "Desbloquear protección avanzada";
-/* Premium benefit list item. */
-"BreezeThrough2faWithBuiltInCodes" = "Pasa fácilmente la 2FA con códigos integrados";
-/* Premium benefit list item. */
-"RunReportsToFindRiskyPasswords" = "Ejecuta informes para encontrar contraseñas de riesgo";
-/* Premium benefit list item. */
-"KeepDocumentsSafeAndEncrypted" = "Mantén los documentos seguros y cifrados";
-/* Premium benefit list item. */
-"AddATrustedEmergencyContact" = "Añade un contacto de emergencia de confianza";
-/* Premium benefit list item. */
-"IdentifyUnsecureWebsites" = "Identifica sitios web no seguros";
-/* Premium benefit list item. */
-"FlagAccountsWithInactive2fa" = "Señala cuentas con 2FA inactiva";
-/* Premium benefit list item; "Send" is the Bitwarden Send feature name and shouldn't be translated. */
-"ShareFilesSecurelyWithAnyoneUsingSend" = "Comparte archivos de forma segura con cualquier persona usando Send";
-/* Premium benefit list item. */
-"Receive247PrioritySupport" = "Recibe soporte prioritario 24/7";
-"BuiltInAuthenticator" = "Autenticador integrado";
-"EmergencyAccess" = "Acceso de emergencia";
-"PaymentNotReceivedYet" = "Pago no recibido aún";
-"ReturnToStripeInYourBrowserToFinishYourUpgradeDescriptionLong" = "Vuelve a Stripe en tu navegador para finalizar tu actualización.";
-"SecureCheckoutDidntLoad" = "El pago seguro no se cargó";
-"WeHadTroubleOpeningThePaymentPageDescriptionLong" = "Tuvimos problemas al cargar el portal de gestión, así que inténtelo de nuevo.";
-"SecureFileStorage" = "Almacenamiento seguro de archivos";
-"BreachMonitoring" = "Supervisión de incidencias";
-"ConfirmingYourUpgrade" = "Confirmando su actualización…";
-"OpeningCheckout" = "Iniciando el proceso de pago…";
-"UpgradePending" = "Actualización pendiente";
-"YourUpgradeIsBeingProcessedDescriptionLong" = "Tu actualización se está procesando. Permanecerás en el plan gratuito hasta que se complete. Sincroniza ahora para comprobarlo, o continúa y se actualizará automáticamente.";
-"UpgradedToPremium" = "Actualizar a Premium";
-"SubscriptionNeedsAttention" = "Tu suscripción necesita atención";
-"CheckYourPlanForDetails" = "Consulta tu plan para obtener detalles.";
-"ViewPlan" = "Ver plan";
-"YouNowHaveAccessToAdvancedSecurityDescriptionLong" = "Ahora tienes acceso a funciones de seguridad avanzadas. Obtén más información sobre lo que incluye Premium.";
-"YouNowHaveAccessToAllAdvancedSecurityFeatures" = "Ahora tiene acceso a todas las funcionalidades de seguridad avanzadas.";
-/* Footer on the Premium upgrade screen; "Stripe" is the payment processor's name and shouldn't be translated. */
-"YoullCompleteThePurchaseWithStripeSecureCheckout" = "Completarás la compra con el pago seguro de Stripe.";
-"ContinueToStripe" = "¿Quieres continuar con Stripe?";
-"YoullBeTakenToStripeToManageYourSubscriptionCancellation" = "Serás dirigido a Stripe para gestionar la cancelación de tu suscripción.";
 "UserIDCopiedToTheClipboard" = "ID de usuario copiado al portapapeles";
 "UserID" = "ID de usuario";
 "CopyUserID" = "Copiar ID de usuario";
 "UserIDUnavailable" = "ID de usuario no disponible";
-"ToManageYourPremiumSubscriptionDescriptionLong" = "Para gestionar tu suscripción Premium, inicia sesión en tu caja fuerte web en un ordenador.";
-"CheckYourConnectionAndTryAgain" = "Comprueba tu conexión e inténtalo de nuevo.";
-"PricingUnavailable" = "Precio no disponible";
 "BankAccount" = "Cuenta bancaria";
 "BankAccounts" = "Cuentas bancarias";
 "License" = "Licencia";
 "Licenses" = "Licencias";
 "Passport" = "Pasaporte";
 "Passports" = "Pasaportes";
-"LicenseDetails" = "Detalles de la licencia";
 "DateOfBirth" = "Fecha de nacimiento";
 "IssuingCountry" = "País emisor";
 "IssuingStateProvince" = "Estado de emisión / provincia";
@@ -1208,7 +1006,6 @@
 "IssueDate" = "Fecha de emisión";
 "ExpirationDate" = "Fecha de caducidad";
 "LicenseClass" = "Clase de licencia";
-"PassportDetails" = "Datos del pasaporte";
 /* Label for the sex/gender field as printed on a passport (e.g. "M", "F", "X"). */
 "Sex" = "Sexo";
 "BirthPlace" = "Lugar de nacimiento";
@@ -1219,7 +1016,6 @@
 "NationalIdentificationNumber" = "Número de identificación nacional";
 /* Label for the government authority or office that issued the passport. */
 "IssuingAuthorityOffice" = "Autoridad/oficina emisora";
-"AccountDetails" = "Datos de la cuenta";
 "BankName" = "Nombre del banco";
 "NameOnAccount" = "Nombre en la cuenta";
 "AccountType" = "Tipo de cuenta";
@@ -1263,7 +1059,6 @@
 "DoubleTapToCloseThePicker" = "Double tap to close the picker";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "Fechas futuras no disponibles";
-"PremiumRequiredTOTPDescriptionLong" = "La clave de autenticador (TOTP) es una función Premium. Tu plan actual no incluye acceso a esta función.";
 /* Toast shown after a login item is saved. */
 "LoginSaved" = "Inicio de sesión guardado";
 /* Toast shown after a card item is saved. */
@@ -1284,10 +1079,5 @@
 "SyncUnsuccessful" = "Sincronización fallida";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "No pudimos sincronizar tu caja fuerte con el servidor. Es posible que tu caja fuerte no refleje tus últimos cambios. Puedes intentarlo de nuevo ahora o se sincronizará automáticamente más tarde.";
 "TextToShareRequired" = "Text to share (required)";
-/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Included in this report";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
-"ConfirmExport" = "Confirmar exportación";
-"ForYourSecurityDontShareOrSendDescriptionLong" = "Ésta exportación contiene sus datos de la caja fuerte en un formato no cifrado. No debería almacenar o enviar el archivo exportado por canales no seguros (como el correo electrónico). Elimínelo inmediatamente cuando termine de utilizarlo.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";

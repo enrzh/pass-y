@@ -189,23 +189,6 @@
         <string>%d সপ্তাহ</string>
       </dict>
     </dict>
-    <!-- A message indicating the grace period for a past due subscription, with pluralized days and the date. -->
-    <key>YouHaveAGracePeriodOfXDaysFromYourSubscriptionDescriptionLong</key>
-    <dict>
-      <key>NSStringLocalizedFormatKey</key>
-      <string>%1$#@YouHaveAGracePeriodOfXDaysFromYourSubscriptionExpirationDate@ অনুগ্রহ করে **%2$@**-এর মধ্যে মেয়াদোত্তীর্ণ চালানগুলি সমাধান করুন।</string>
-      <key>YouHaveAGracePeriodOfXDaysFromYourSubscriptionExpirationDate</key>
-      <dict>
-        <key>NSStringFormatSpecTypeKey</key>
-        <string>NSStringPluralRuleType</string>
-        <key>NSStringFormatValueTypeKey</key>
-        <string>d</string>
-        <key>one</key>
-        <string>আপনার সাবস্ক্রিপশন মেয়াদ শেষ হওয়ার তারিখ থেকে আপনার %1$d দিনের গ্রেস পিরিয়ড রয়েছে।</string>
-        <key>other</key>
-        <string>আপনার সাবস্ক্রিপশন মেয়াদ শেষ হওয়ার তারিখ থেকে আপনার %1$d দিনের গ্রেস পিরিয়ড রয়েছে।</string>
-      </dict>
-    </dict>
     <!-- A message indicating the minimum length of a PIN in characters. -->
     <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
     <dict>

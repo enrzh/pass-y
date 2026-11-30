@@ -690,9 +690,7 @@ final class TileSplitCache {
 // MARK: - Action Cards
 
 extension SearchableVaultListView {
-    /// The active action card as a list section, rendered based on priority. Only one card is shown at a time. The
-    /// reachable cards are `PassYSetupSection`s; the Premium cards (unreachable in Pass-Y: the upgrade path is off)
-    /// keep the legacy card.
+    /// The active action card as a list section, rendered based on priority. Only one card is shown at a time.
     @ViewBuilder private var actionCardSection: some View {
         switch store.state.activeActionCard {
         case .importItems:
@@ -728,45 +726,7 @@ extension SearchableVaultListView {
                     }
                     : nil,
             )
-        case .subscriptionNeedsAttention, .upgradedToPremium, .upgradeNeeded:
-            Section {
-                legacyPremiumCard
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
         case nil:
-            EmptyView()
-        }
-    }
-
-    /// The Premium cards (unreachable in Pass-Y, see `actionCardSection`).
-    @ViewBuilder private var legacyPremiumCard: some View {
-        switch store.state.activeActionCard {
-        case .subscriptionNeedsAttention:
-            ActionCard(
-                title: Localizations.subscriptionNeedsAttention,
-                message: Localizations.checkYourPlanForDetails,
-                actionButtonState: ActionCard.ButtonState(title: Localizations.viewPlan) {
-                    store.send(.viewPlan)
-                },
-            )
-        case .upgradedToPremium:
-            UpgradedToPremiumActionCardView(
-                onDismiss: { await store.perform(.dismissUpgradedToPremiumActionCard) },
-                onLearnMore: { store.send(.learnMoreAboutPremium) },
-            )
-        case .upgradeNeeded:
-            ActionCard(
-                title: Localizations.unlockAdvancedSecurityFeatures,
-                message: Localizations.aPremiumPlanGivesYouMoreToolsDescriptionLong,
-                actionButtonState: ActionCard.ButtonState(title: Localizations.learnMore) {
-                    await store.perform(.upgradeToPremium)
-                },
-                dismissButtonState: ActionCard.ButtonState(title: Localizations.dismiss) {
-                    await store.perform(.dismissPremiumUpgradeActionCard)
-                },
-            )
-        default:
             EmptyView()
         }
     }
@@ -1014,22 +974,6 @@ struct VaultListView: View {
     }
 }
 
-#Preview("Empty - Subscription Attention") {
-    NavigationView {
-        VaultListView(
-            store: Store(
-                processor: StateProcessor(
-                    state: VaultListState(
-                        loadingState: .data([]),
-                        shouldShowSubscriptionAttentionCard: true,
-                    ),
-                ),
-            ),
-            timeProvider: PreviewTimeProvider(),
-        )
-    }
-}
-
 #Preview("My Vault") {
     NavigationView {
         VaultListView(
@@ -1074,56 +1018,6 @@ struct VaultListView: View {
     }
 }
 
-#Preview("My Vault - Upgraded to Premium") {
-    NavigationView {
-        VaultListView(
-            store: Store(
-                processor: StateProcessor(
-                    state: VaultListState(
-                        loadingState: .data([
-                            VaultListSection(
-                                id: "1",
-                                items: [
-                                    VaultListItem(id: "11", itemType: .group(.login, 42)),
-                                    VaultListItem(id: "12", itemType: .group(.card, 5)),
-                                ],
-                                name: "Types",
-                            ),
-                        ]),
-                        shouldShowUpgradedToPremiumActionCard: true,
-                    ),
-                ),
-            ),
-            timeProvider: PreviewTimeProvider(),
-        )
-    }
-}
-
-#Preview("My Vault - Upgrade to Premium") {
-    NavigationView {
-        VaultListView(
-            store: Store(
-                processor: StateProcessor(
-                    state: VaultListState(
-                        loadingState: .data([
-                            VaultListSection(
-                                id: "1",
-                                items: [
-                                    VaultListItem(id: "11", itemType: .group(.login, 42)),
-                                    VaultListItem(id: "12", itemType: .group(.card, 5)),
-                                ],
-                                name: "Types",
-                            ),
-                        ]),
-                        shouldShowPremiumUpgradeActionCard: true,
-                    ),
-                ),
-            ),
-            timeProvider: PreviewTimeProvider(),
-        )
-    }
-}
-
 #Preview("My Vault - Introducing Archive") {
     NavigationView {
         VaultListView(
@@ -1141,32 +1035,6 @@ struct VaultListView: View {
                             ),
                         ]),
                         shouldShowArchiveOnboardingActionCard: true,
-                    ),
-                ),
-            ),
-            timeProvider: PreviewTimeProvider(),
-        )
-    }
-}
-
-#Preview("My Vault - Subscription Attention") {
-    NavigationView {
-        VaultListView(
-            store: Store(
-                processor: StateProcessor(
-                    state: VaultListState(
-                        loadingState: .data([
-                            VaultListSection(
-                                id: "1",
-                                items: [
-                                    VaultListItem(id: "11", itemType: .group(.login, 42)),
-                                    VaultListItem(id: "12", itemType: .group(.card, 5)),
-                                ],
-                                name: "Types",
-                            ),
-                        ]),
-                        shouldShowArchiveOnboardingActionCard: true,
-                        shouldShowSubscriptionAttentionCard: true,
                     ),
                 ),
             ),

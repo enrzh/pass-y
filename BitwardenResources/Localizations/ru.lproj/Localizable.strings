@@ -28,7 +28,6 @@
 "FolderCreated" = "Новая папка создана";
 "FolderDeleted" = "Папка удалена.";
 "FolderNone" = "Без папки";
-"Folders" = "Папки";
 "FolderUpdated" = "Папка сохранена";
 "MyFolder" = "Моя папка";
 "MyFolders" = "Мои папки";
@@ -39,7 +38,6 @@
 "Launch" = "Перейти";
 "LaunchBrowser" = "Запустить браузер";
 "LogIn" = "Войти";
-"LoginCredentials" = "Данные для авторизации";
 "LogOut" = "Выход";
 "LogoutConfirmation" = "Вы действительно хотите выйти?";
 "RemoveAccount" = "Удалить аккаунт";
@@ -61,7 +59,6 @@
 "Move" = "Переместить";
 "Saving" = "Сохранение…";
 "Settings" = "Настройки";
-"ShowNextCode" = "Показать следующий код";
 "ItemDeleted" = "Элемент удален";
 "Submit" = "Отправить";
 "UseFingerprintToUnlock" = "Использовать отпечаток пальца для разблокировки";
@@ -94,16 +91,8 @@
 "EditItem" = "Изменение элемента";
 "EnableAutomaticSyncing" = "Разрешить автоматическую синхронизацию";
 "EnterEmailForHint" = "Введите email аккаунта для получения подсказки к мастер-паролю.";
-"ReactivateAppExtension" = "Повторно включить расширение приложения";
-"ExtensionAlmostDone" = "Почти готово!";
-"ExtensionEnable" = "Включить расширение приложения";
-"ExtensionInSafari" = "В Safari, используя значок 'Поделиться' найдите Pass-Y (прокрутите вправо в нижней строке меню).";
-"ExtensionInstantAccess" = "Получите мгновенный доступ к вашим паролям!";
-"ExtensionReady" = "Все готово для входа!";
 "ExtensionSetup" = "Теперь ваши логины легко доступны из Safari, Chrome и других поддерживаемых приложений.";
 "ExtensionSetup2" = "В Safari и Chrome, используя значок 'Поделиться' найдите Pass-Y (прокрутите вправо в нижней строке меню).";
-"ExtensionTapIcon" = "Нажмите значок Pass-Y в меню, чтобы запустить расширение.";
-"ExtensionTurnOn" = "Чтобы включить Pass-Y в Safari и других приложениях, нажмите “еще” в нижней строке меню.";
 "Favorite" = "Избранный";
 "Fingerprint" = "Отпечаток";
 "GeneratePassword" = "Сгенерировать пароль";
@@ -139,7 +128,6 @@
 "SyncingLogins" = "Синхронизация логинов...";
 "SyncingComplete" = "Синхронизация выполнена";
 "TouchID" = "Touch ID";
-"TwoStepLogin" = "Двухэтапная аутентификация";
 "UnlockWithBiometrics" = "Разблокировать с помощью биометрии";
 "UnlockWithFaceID" = "Разблокировать с помощью Face ID";
 "UnlockWithTouchID" = "Разблокировать с помощью Touch ID";
@@ -156,8 +144,6 @@
 "AutofillEnabled" = "Автозаполнение включено";
 "MatchingItems" = "Соответствующие элементы";
 "Search" = "Поиск";
-"LearnAboutNewLogins" = "Узнайте о новых логинах";
-"WeWillWalkYouThroughTheKeyFeaturesToAddANewLogin" = "Мы расскажем вам о ключевых функциях добавления нового логина.";
 "LearnOrg" = "Узнать об организациях";
 "AuthenticatorAppTitle" = "Приложение-аутентификатор";
 "EnterVerificationCodeApp" = "Введите 6-значный код подтверждения из вашего приложения-аутентификатора.";
@@ -261,11 +247,8 @@
 "IconsUrl" = "URL сервера значков";
 "AutofillWithBitwarden" = "Автозаполнение Pass-Y";
 /* Section header and screen title for viewing/managing a cipher's collections. */
-"Collections" = "Коллекции";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Общие папки";
-/* Empty state message shown when a collection has no items. */
-"NoItemsCollection" = "В этой коллекции нет элементов";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "В этой общей папке нет элементов";
 "NoItemsFolder" = "В этой папке нет элементов";
@@ -288,19 +271,12 @@
 "StartsWith" = "Начинается с";
 "MatchDetection" = "Обнаружение совпадений";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"Organization" = "Организация";
 "HoldYubikeyNearTop" = "Удерживайте Yubikey в верхней части устройства.";
 "TryAgain" = "Попробуйте снова";
 "YubiKeyInstructionIos" = "Для продолжения, удерживайте YubiKey NEO у задней панели устройства.";
 "AutofillActivated" = "Автозаполнение активировано!";
 "AutofillSetup" = "Теперь ваши логины легко доступны прямо с клавиатуры при входе в приложения и на сайты.";
 "AutofillSetup2" = "Рекомендуется отключить все другие приложения автозаполнения в настройках, если вы не планируете их использовать.";
-"AutofillTurnOn" = "Чтобы настроить автозаполнение паролей на вашем устройстве, выполните следующие действия:";
-"AutofillTurnOn1" = "1. Перейдите в “Настройки” iOS";
-"AutofillTurnOn2" = "2. Нажмите “Пароли”";
-"AutofillTurnOn3" = "3. Нажмите “Автозаполнение паролей”";
-"AutofillTurnOn4" = "4. Включите автозаполнение";
-"AutofillTurnOn5" = "5. Выберите “Pass-Y”";
 "PasswordAutofill" = "Автозаполнение паролей";
 "BitwardenAutofillAlert2" = "Самый простой способ добавлять новые логины в хранилище - использовать расширение автозаполнения паролей Pass-Y. Дополнительные сведения об использовании расширения автозаполнения паролей Pass-Y находятся в разделе “Настройки”.";
 "InvalidEmail" = "Неверный адрес email.";
@@ -324,27 +300,18 @@
 "NoItemsToList" = "Нет элементов для отображения.";
 "MoveDown" = "Переместить ниже";
 "MoveUp" = "Переместить выше";
-/* Empty state message on the Collections screen shown when a user has no collections. */
-"NoCollectionsToList" = "Нет коллекций для отображения.";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "Нет общих папок для отображения.";
 "MovedItemToOrg" = "%1$@ перемещено в %2$@.";
-/* Alert message shown when saving an item with no collection selected. */
-"SelectOneCollection" = "Необходимо выбрать хотя бы одну коллекцию.";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "Необходимо выбрать хотя бы одну общую папку.";
 "Share" = "Поделиться";
 "ShareAll" = "Поделиться всеми";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
-"MoveToOrganization" = "Переместить в организацию";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Нет хранилища для отображения.";
-/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
-"NoOrgsToList" = "Нет организаций для отображения.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Выберите хранилище, в которое вы хотите переместить этот элемент. Перемещение в хранилище передает права на элемент этой организации. Вы больше не будете непосредственным владельцем этого элемента после его перемещения.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
-"MoveToOrgDesc" = "Выберите организацию, в которую вы хотите переместить этот элемент. При перемещении в организацию право собственности на элемент переходит к этой организации. Вы больше не будете прямым владельцем этого элемента после его перемещения.";
 "NumberOfWords" = "Количество слов";
 "Passphrase" = "Парольная фраза";
 "WordSeparator" = "Разделитель слов";
@@ -416,7 +383,6 @@
 "MasterPasswordPolicyValidationTitle" = "Неверный пароль";
 "MasterPasswordPolicyValidationMessage" = "Пароль не соответствует требованиям организации. Пожалуйста, проверьте информацию о политике и попробуйте еще раз.";
 "Loading" = "Загрузка";
-"LoadingSubscription" = "Загрузка подписки...";
 "AcceptPoliciesError" = "Условия предоставления услуг и Политика конфиденциальности не были подтверждены.";
 "PrivacyPolicy" = "Политика конфиденциальности";
 "PersonalOwnershipPolicyInEffect" = "Политика организации влияет на ваши варианты владения.";
@@ -448,7 +414,6 @@
 "AboutSend" = "О Send";
 "HideEmail" = "Скрыть мой адрес email от получателей";
 "SendOptionsPolicyInEffect" = "На параметры Send влияют одна или несколько политик организации.";
-"SendFilePremiumRequired" = "Используя бесплатную учетную запись, можно делиться только текстом. Чтобы использовать файлы с помощью Send, требуется Премиум.";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
 "DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "В соответствии с корпоративной политикой вы можете создавать только файловую Send.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
@@ -492,7 +457,6 @@
 "Verifying" = "Проверка";
 "ResendCode" = "Отправить код повторно";
 "EnterTheVerificationCodeThatWasSentToYourEmail" = "Введите код подтверждения, отправленный вам на почту";
-"SubmitCrashLogs" = "Отправлять отчеты о сбоях";
 "UppercaseAtoZ" = "Прописные буквы (A-Z)";
 "LowercaseAtoZ" = "Строчные буквы (A-Z)";
 "NumbersZeroToNine" = "Цифры (0-9)";
@@ -507,9 +471,6 @@
 "All" = "Все";
 "Totp" = "TOTP";
 "VerificationCodes" = "Коды подтверждения";
-"PremiumSubscriptionRequired" = "Требуется подписка Премиум";
-"APremiumPlanGivesYouMoreToolsDescriptionLong" = "План Премиум предлагает вам больше возможностей для обеспечения безопасности и контроля.";
-"UnlockAdvancedSecurityFeatures" = "Разблокировать дополнительные возможности безопасности";
 "CannotAddAuthenticatorKey" = "Не удается добавить ключ аутентификатора?";
 "ScanQRCode" = "Сканировать QR-код";
 "CannotScanQRCode" = "Не удается сосканировать QR-код?";
@@ -527,7 +488,6 @@
 "ConfirmLogIn" = "Подтвердить вход";
 "DenyLogIn" = "Запретить вход";
 "LogInDenied" = "Вход запрещен";
-"ApproveLoginRequests" = "Одобрение запросов на вход";
 "ConfirmLogInAttemptForX" = "Подтвердите попытку входа для %1$@";
 "UsernameType" = "Тип имени пользователя";
 "PlusAddressedEmail" = "Субадресованные email";
@@ -555,7 +515,6 @@
 "ConnectToWatch" = "Подключиться к часам";
 "LoginRequestHasAlreadyExpired" = "Запрос на вход истек.";
 "LoginAttemptFromXDoYouWantToSwitchToThisAccount" = "Попытка авторизации с:\n%1$@\nХотите переключиться на этот аккаунт?";
-"NewAroundHere" = "Вы здесь впервые?";
 "GetMasterPasswordwordHint" = "Получить подсказку к мастер-паролю";
 "NotYou" = "Не вы?";
 "LogInWithMasterPassword" = "Войти с мастер-паролем";
@@ -627,7 +586,6 @@
 "Vault" = "Хранилище";
 "Appearance" = "Внешний вид";
 "AccountSecurity" = "Безопасность аккаунта";
-"BitwardenHelpCenter" = "Справочный центр Pass-Y";
 "SyncNow" = "Синхронизировать";
 "UnlockOptions" = "Настройки разблокировки";
 "SessionTimeout" = "Тайм-аут сессии";
@@ -635,10 +593,8 @@
 "AccountFingerprintPhrase" = "Фраза отпечатка аккаунта";
 "AdditionalOptions" = "Дополнительные настройки";
 "ContinueToWebApp" = "Перейти к веб-приложению?";
-"ContinueToPrivacyPolicy" = "Перейти к политике конфиденциальности?";
 "ContinueToAppStore" = "Перейти в магазин приложений?";
 "ContinueWithoutSyncing" = "Продолжить без синхронизации";
-"YouCanImportDataToYourVaultOnX" = "Импортировать данные в хранилище можно в %1$@.";
 "RateAppDescriptionLong" = "Помогите другим узнать, подходит ли им Pass-Y. Посетите магазин приложений и оставьте отзыв прямо сейчас.";
 "CreatedX" = "Создано %1$@";
 "YourOrganizationPermissionsWereUpdatedRequeringYouToSetAMasterPassword" = "Права доступа организации были обновлены, требуется установить мастер-пароль.";
@@ -673,8 +629,6 @@
 "ByContinuingYouAgreeToTheTermsOfServiceAndPrivacyPolicy" = "Продолжая, вы принимаете **[Условия использования](%1$@)** и **[Политику конфиденциальности](%2$@)**";
 "GetAdviceAnnouncementsAndResearchOpportunitiesFromBitwardenInYourInboxUnsubscribeAtAnyTime." = "Получайте советы, объявления и исследования от Pass-Y в свой почтовый ящик. **[Отписаться](%1$@)** можно в любое время.";
 "UserVerificationForPasskey" = "Верификация пользователя по passskey";
-"ExploreTheGenerator" = "Исследуйте генератор";
-"LearnMoreAboutGeneratingSecureLoginCredentialsWithAGuidedTour" = "Узнайте больше о создании надежных учетных данных, просмотрев гид.";
 "ExportVaultFilePwProtectInfo" = "Экспорт этого файла будет защищен паролем, и для расшифровки потребуется пароль файла.";
 "IntroCarouselPage1Title" = "Безопасность, приоритет";
 "IntroCarouselPage1Message" = "Сохраняйте логины, карты и личную информацию в своем защищенном хранилище. Pass-Y использует сквозное шифрование, чтобы защитить то, что для вас важно.";
@@ -702,7 +656,6 @@
 "MakeItYoursDescriptionLong" = "**Добавьте цифру или символ**, чтобы сделать ее еще надежней. Теперь у вас есть уникальная, безопасная и запоминающаяся парольная фраза!";
 "NeedSomeInspiration?" = "Нужно вдохновение?";
 "CheckOutThePassphraseGenerator" = "Проверьте генератор парольных фраз";
-"WhatMakesAPasswordStrong" = "Какой пароль считается надежным?";
 "PreventAccountLockout" = "Предотвращение блокировки аккаунта";
 "NeverLoseAccessToYourVault" = "Никогда не теряйте доступ к своему хранилищу";
 "TheBestWayToMakeSureYouCanAlwaysAccessYourAccountIsToSetUpSafeguardsFromTheStart" = "Лучший способ убедиться, что вы всегда сможете получить доступ к своему аккаунту, — это настроить меры безопасности с самого начала.";
@@ -735,8 +688,6 @@
 "FromYourDeviceSettingsToggleOnAutoFillPasswordsAndPasskeys" = "В настройках устройства **выкл/вкл автозаполнение паролей и passkey.**";
 "ToggleOffICloudToMakeBitwardenYourDefaultAutoFillSource" = "**Отключить iCloud Keychain**, чтобы сделать Pass-Y источником автозаполнения по умолчанию.";
 "ToggleOnBitwardenToUseYourSavedPasswordsToLogIntoYourAccounts" = "**Выкл/вкл Pass-Y**, чтобы использовать сохраненные пароли для входа в свои аккаунты.";
-"TurnOnAutoFill" = "Включить автозаполнение";
-"UseAutoFillToLogIntoYourAccountsWithASingleTap" = "Используйте автозаполнение для авторизации в ваших аккаунтах одним нажатием.";
 "NeedHelpCheckOutAutofillHelp" = "Нужна помощь? Ознакомьтесь с **[помощью по автозаполнению](%1$@)**";
 "TurnOnLater" = "Включить позже";
 "TurnOnAutoFillLaterQuestion" = "Включить автозаполнение позже?";
@@ -797,10 +748,8 @@
 "FillOutTheFormAndImportYourSavedPasswordFile" = "Заполните форму и **импортируйте сохраненный файл с паролями.**";
 "ForYourSecurityBeSureToDeleteYourSavedPasswordFile" = "В целях безопасности не забудьте **удалить сохраненный файл с паролями.**";
 "ImportSuccessful" = "Импорт выполнен успешно!";
-"DownloadTheBrowserExtension" = "Скачать расширение браузера";
 "AutofillPasswords" = "Автозаполнение паролей";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "Настройте автозаполнение на всех своих устройствах, чтобы авторизоваться одним кликом везде.";
-"GoBack" = "Вернуться";
 "GotIt" = "Понятно";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "Очистить masterPasswordUnlock";
@@ -808,15 +757,12 @@
 "GenerateCrash" = "Сгенерировать отчет об ошибке";
 "GenerateErrorReport" = "Создать отчет об ошибке";
 "GenerateSdkErrorReport" = "Создать отчет об ошибке SDK";
-"AllowAuthenticatorSyncing" = "Разрешить синхронизацию аутентификатора";
-"AuthenticatorSync" = "Синхронизация аутентификатора";
 "NoAccountFoundPleaseLogInAgainIfYouContinueToSeeThisError" = "Аккаунт не найден. Пожалуйста, авторизуйтесь повторно, если вы продолжите видеть эту ошибку.";
 "ImportError" = "Ошибка импорта";
 "NoLoginsWereImported" = "Ни один логин не был импортирован";
 "LoginsImported" = "Логины импортированы";
 "RememberToDeleteYourImportedPasswordFileFromYourComputer" = "Не забудьте удалить файл импортированных паролей с компьютера.";
 "SomethingWentWrong" = "Что-то пошло не так";
-"UnableToMoveTheSelectedItemPleaseTryAgain" = "Невозможно переместить выбранный элемент. Пожалуйста, попробуйте еще раз.";
 "Done" = "Готово";
 "Next" = "Далее";
 "NextCode" = "Следующий код";
@@ -853,7 +799,6 @@
 "ThisIsTakingLongerThanExpected" = "Это занимает больше времени, чем ожидалось";
 "ItemsToExport" = "Элементы для экспорта";
 "TextToShare" = "Текст для отправки";
-"SendDetails" = "Информация о Send";
 "SendNameRequired" = "Название Send (требуется)";
 "CheckPasswordForDataBreaches" = "Проверить пароль на скомпрометированность";
 "PrivateNote" = "Приватная заметка";
@@ -861,19 +806,12 @@
 "APasskeyAlreadyExistsForThisApplication" = "Для данного приложения уже существует passkey.";
 "APasskeyAlreadyExistsForThisApplicationButAnErrorOccurredWhileLoadingIt" = "Passkey уже существует для этого приложения, но при его загрузке произошла ошибка.";
 "ItemNameRequired" = "Название элемента (обязательно)";
-"AutofillOptions" = "Параметры автозаполнения";
 "WebsiteURI" = "Сайт (URI)";
 "AddWebsite" = "Добавить сайт";
 "CannotDeleteAccount" = "Невозможно удалить аккаунт";
 "CannotDeleteAccountDescriptionLong" = "Это действие не может быть выполнено, поскольку ваш аккаунт принадлежит организации. Обратитесь к администратору организации за дополнительными сведениями.";
 "AddItem" = "Добавить элемент";
 "SetUpAuthenticatorKey" = "Настроить ключ аутентификатора";
-"ItemDetails" = "Информация об элементе";
-"CardDetails" = "Реквизиты карты";
-"PersonalDetails" = "Личные данные";
-"ContactInfo" = "Контактная информация";
-"Identification" = "Идентификация";
-"Owner" = "Владелец";
 "VerifyYourIdentity" = "Подтвердите вашу личность";
 "ThisOperationIsNotAllowedOnThisAccount" = "Эта операция не разрешена для данного аккаунта";
 "AnErrorOccurredWhileTryingToLockTheCurrentUser" = "Произошла ошибка при попытке заблокировать текущего пользователя";
@@ -891,13 +829,9 @@
 "ShowMore" = "Больше";
 "ShowLess" = "Меньше";
 "ItemNameX" = "Название элемента %1$@";
-"OwnerX" = "Владелец %1$@";
 "VaultX" = "Хранилище %1$@";
-/* VoiceOver accessibility label for a collection the item belongs to. */
-"CollectionX" = "Коллекция %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Общая папка, %1$@";
-"FolderX" = "Папка %1$@";
 "MyFolderX" = "Моя папка, %1$@";
 "ItemXOfY" = "Элемент %1$@ из %2$@";
 "ViewRecordedLogs" = "Просмотр записанных логов";
@@ -949,71 +883,21 @@
 "DecryptionError" = "Ошибка расшифровки";
 "CopyErrorReport" = "Скопировать отчет об ошибке";
 "ErrorCannotDecrypt" = "[ошибка: невозможно расшифровать]";
-"AccountsSyncedFromBitwardenApp" = "Аккаунты синхронизированы с приложением Pass-Y";
-"AddANewCodeToSecure" = "Добавить новый код для защиты ваших аккаунтов.";
-"AddCode" = "Добавить код";
 "Advanced" = "Дополнительно";
 "Algorithm" = "Алгоритм";
-"AllowAuthenticatorAppSyncingInSettingsToViewAllYourVerificationCodesHere" = "Разрешите синхронизацию приложения Authenticator в настройках для просмотра кодов подтверждения здесь.";
-"Backup" = "Резервное копирование";
-"BitwardenAuthenticator" = "Pass-Y Authenticator";
-"BitwardenAuthenticatorDataIsBackedUpAndCanBeRestored" = "Данные Pass-Y Authenticator сохраняются в резервной копии и могут быть восстановлены вместе с регулярными резервными копиями вашего устройства.";
-"CopyToBitwardenVault" = "Скопировать в хранилище Pass-Y";
-"CreateVerificationCode" = "Создать код подтверждения";
 "Data" = "Данные";
-"DefaultSaveOption" = "Опция сохранения по умолчанию";
-"DownloadTheBitwardenApp" = "Скачать приложение Pass-Y";
-"EnsureItsValidJsonAndTryAgain" = "Убедитесь, что это корректный JSON, и повторите попытку.";
-"FileCouldNotBeProcessed" = "Файл не может быть обработан";
-"GetVerificationCodesForAllYourAccounts" = "Получайте коды подтверждения для всех ваших аккаунтов, используя двухэтапную аутентификацию.";
 "Help" = "Справка";
 "Import" = "Импорт";
-"ImportingFromTwoFasPasswordProtectedNotSupported" = "Импорт из файлов 2FAS, защищенных паролем, не поддерживается. Попробуйте еще раз с экспортированным файлом, который не защищен паролем.";
-"ItemInformation" = "Информация об элементе";
-"ItemsExported" = "Коды подтверждения экспортированы";
-"ItemsImported" = "Коды подтверждения импортированы";
 "Key" = "Ключ";
-"KeyReadError" = "Не удается прочитать ключ.";
-"LaunchTutorial" = "Запустить обучение";
 "LearnMoreLink" = "[Подробнее](%1$@)";
 "LocalCodes" = "Локальные коды";
-"NeedHelpVisitOurHelpCenterForGuidance" = "Нужна помощь? Посетите наш Центр Поддержки.";
-"NoAskMe" = "Нет, спросить меня";
-"NoCodes" = "У вас нет кодов для отображения";
 "None" = "Нет";
 "NumberOfDigits" = "Количество цифр";
-"OtpType" = "Тип OTP";
-"RefreshPeriod" = "Период обновления";
-"RequiredInformationIsMissing" = "Необходимая информация отсутствует в %1$@. Проверьте поле и повторите попытку.";
-"RequiredInformationMissing" = "Отсутствует необходимая информация";
-"SaveHere" = "Сохранить здесь";
-"SaveThisAuthenticatorKeyHereOrAddItToALoginInYourBitwardenApp" = "Сохраните этот ключ аутентификатора здесь или добавьте его к логину в приложении Pass-Y.";
-"SaveToBitwarden" = "Сохранить в Pass-Y";
 "ScanCard" = "Сканировать карту";
 "PositionYourCardInTheFrameToScanIt" = "Поместите карту в рамку для сканирования";
 "EnableCameraPermissionInSettingsToScanYourCard" = "Включите доступ к камере в настройках, чтобы сосканировать вашу карту.";
-"ScanComplete" = "Сканирование завершено";
-"ScanTheQRCodeInYourSettings" = "Сосканируйте QR-код в настройках двухэтапной аутентификации для любого аккаунта.";
-"SecureYourAssetsWithBitwardenAuthenticator" = "Защитите ваши аккаунты с помощью Pass-Y Authenticator";
-"SetSaveLocallyAsYourDefaultSaveOption" = "Установить “Сохранить локально” в качестве параметра сохранения по умолчанию?";
-"SetSaveToBitwardenAsYourDefaultSaveOption" = "Установить “Сохранить в Pass-Y” в качестве параметра сохранения по умолчанию?";
-"SignInUsingUniqueCodes" = "Авторизуйтесь с помощью уникальных кодов";
-"Skip" = "Пропустить";
-"Steam" = "Steam";
-"StoreAllOfYourLoginsAndSyncVerificationCodesDirectlyWithTheAuthenticatorApp" = "Храните все свои логины и синхронизируйте коды подтверждения непосредственно с приложением Authenticator.";
 "SyncWithBrowserDescriptionLong" = "Для подключения к %1$@, синхронизируйте ваш браузер по умолчанию с мобильным приложением Pass-Y. Когда браузер откроется, выполните авторизацию, если будет предложено. После завершения синхронизации вы вернетесь в это приложение.";
-"SyncWithBitwardenApp" = "Синхронизация с приложением Pass-Y";
 "SyncWithBrowser" = "Синхронизация с браузером";
-"SyncWithTheBitwardenApp" = "Синхронизация с приложением Pass-Y";
-"TakeMeToTheAppSettings" = "Перейти в настройки приложения";
-"TheDataFormatProvidedDoesntMatchWhatsExpected" = "Формат данных не соответствует ожидаемому. Пожалуйста, проверьте свой файл и убедитесь, что используются правильные типы данных.";
-"UnableToSyncCodesFromTheBitwardenApp" = "Не удается синхронизировать коды из приложения Pass-Y. Убедитесь, что оба приложения обновлены до последней версии. Вы по-прежнему можете получить доступ к своим существующим кодам в приложении Pass-Y.";
-"UnexpectedDataFormat" = "Неожиданный формат данных";
-"UseYourDeviceCameraToScanCodes" = "Воспользуйтесь камерой вашего устройства для сканирования кодов";
-"VerificationCodeAdded" = "Код подтверждения добавлен";
-"WhenUsingTwoStepVerification" = "При использовании двухэтапной аутентификации необходимо ввести имя пользователя, пароль и код, сгенерированный в этом приложении.";
-"YesSetDefault" = "Да, установить по умолчанию";
-"YouCanUpdateYourDefaultAnytimeInSettings" = "Вы можете обновить настройки по умолчанию в любое время.";
 "SelectAccount" = "Выберите аккаунт";
 /* The header for the account switcher sheet. This is always plural (maximally so) if applicable regardless of the number of accounts being displayed. */
 "Accounts" = "Аккаунты";
@@ -1033,7 +917,6 @@
 "Updating" = "Обновление…";
 "EncryptionSettingsUpdated" = "Настройки шифрования обновлены";
 "IntroducingArchive" = "Представляем архив";
-"KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Храните элементы, которые вам сейчас не нужны, в безопасности, но вне поля зрения.";
 "GoToArchive" = "Перейти в архив";
 "ItemTransfer" = "Передача элементов";
 "TransferItemsToX" = "Переместить элементы в %1$@";
@@ -1064,13 +947,8 @@
 "ArchiveEmptyDescriptionLong" = "Заполните архив элементами, которые вы не хотите видеть в результатах поиска и автозаполнения, но которые когда-нибудь могут понадобиться.";
 "ArchiveItem" = "Архивировать элемент";
 "OnceArchivedThisItemWillBeExcludedDescriptionLong" = "После архивации этот элемент будет исключен из результатов поиска и предложений по автозаполнению.";
-"ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Архивирование элементов является Премиум функцией. Она не входит в ваш текущий тарифный план.";
-"AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Добавление вложений - это функция, доступная только в плане Премиум. Она не входит в ваш текущий тарифный план.";
 "UpgradeToPremium" = "Обновить до Премиум";
 "ThisItemIsArchived" = "Этот элемент архивирован.";
-"YourPremiumSubscriptionEnded" = "Ваша подписка Премиум закончилась";
-"YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Чтобы восстановить доступ к своему архиву, подключите подписку Премиум повторно. Если вы измените сведения об архивированном элементе перед переподключением, он будет перемещен обратно в ваше хранилище.";
-"RestartPremium" = "Переподключить Премиум";
 "ThisItemIsArchivedSavingChangesWillRestoreItToYourVault" = "Этот элемент архивирован. Сохранение изменений восстановит его в ваше хранилище.";
 "SettingUpAutofill" = "Настройка автозаполнения…";
 "AddEmail" = "Добавить email";
@@ -1081,7 +959,6 @@
 "IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Пользователям необходимо будет ввести этот пароль для просмотра этой Send";
 "SpecificPeople" = "Конкретные пользователи";
 "WhoCanView" = "Кто может просматривать";
-"SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "Совместное использование с конкретными пользователями является Премиум функцией. Она не входит в ваш текущий тарифный план.";
 "Alias" = "Название";
 "CertificateAlias" = "Псевдоним сертификата";
 "TheCertificateCouldNotBeInstalled" = "Не удалось установить сертификат.";
@@ -1108,98 +985,19 @@
 "TurnOnNow" = "Включить сейчас";
 "AcceptTransfer" = "Принять передачу";
 "YourPasswordAndHintCannotBeTheSamePleaseChooseADifferentHint" = "Пароль и подсказка к нему не должны совпадать. Пожалуйста, выберите другую подсказку.";
-"Plan" = "План";
 "Premium" = "Премиум";
 "Active" = "Активен";
 "Canceled" = "Отменен";
-"PastDue" = "Просрочен";
-"PendingCancellation" = "Ожидание отмены";
-"Unpaid" = "Не оплачено";
-"UpdatePayment" = "Обновить платежную информацию";
-"BillingAmount" = "Сумма счета";
-"StorageCost" = "Стоимость хранилища";
-"Discount" = "Скидка";
-"EstimatedTax" = "Предполагаемый налог";
-"Total" = "Всего";
-"ManagePlan" = "Управление планом";
-"CancelPremium" = "Отменить Премиум";
-"ExternalLink" = "Внешняя ссылка";
-"YourNextChargeIsForXDueOnY" = "Следующий платеж на сумму **%1$@** должен быть выполнен **%2$@**.";
-"WeCouldNotProcessYourPaymentUpdateYourPaymentMethodDescriptionLong" = "Нам не удалось обработать ваш платеж. Обновите способ оплаты до истечения срока подписки **%1$@**.";
-/* Error message shown when the Premium Plan screen fails to load subscription data, with a prompt to retry. */
-"WeCouldntLoadYourSubscriptionDetailsPleaseRetry" = "Не удалось загрузить данные вашей подписки. Попробуйте еще раз.";
-"YourSubscriptionWasCanceledOnXDescriptionLong" = "Ваша подписка была отменена **%1$@**. Подпишитесь заново, чтобы продолжить пользоваться возможностями Премиум.";
-"YourSubscriptionWasSuspendedOnXDescriptionLong" = "Ваша подписка была приостановлена на **%1$@**. Чтобы ее возобновить, пожалуйста, оплатите просроченные счета.";
-"YourSubscriptionExpiredOnXDescriptionLong" = "Ваша подписка истекла **%1$@**. Подпишитесь заново, чтобы продолжить пользоваться возможностями Премиум.";
-"YourSubscriptionIsScheduledToCancelOnXDescriptionLong" = "Ваша подписка будет отменена **%1$@**. Вы сможете восстановить ее в любое время до этого момента.";
-"PerMonth" = "/ месяц";
-/* VoiceOver reading of "PerMonth", spoken instead of shown. */
-"PerMonthVoiceOver" = "в месяц";
-"PerYear" = "/ год";
-/* VoiceOver reading of "PerYear", spoken instead of shown. */
-"PerYearVoiceOver" = "в год";
-"XAmountPerCadence" = "%1$@ %2$@";
-/* %1$@ is an amount and cadence together, e.g. "$1.65 / month". */
-"XCancelAnytime" = "%1$@ · Отмена в любое время";
-/* VoiceOver reading of "XCancelAnytime", spoken instead of shown. */
-"XCancelAnytimeVoiceOver" = "%1$@, Отмена в любое время";
-"NegativeX" = "-%1$@";
-"UnknownStatus" = "Неизвестно";
-"YourSubscriptionStatusIsUnknownVisitTheWebAppDescriptionLong" = "Не удалось определить статус вашей подписки. Для получения дополнительной информации перейдите в веб-приложение или обновите его до последней версии.";
-/* Headline on the Premium upgrade screen. */
-"UnlockAdvancedProtection" = "Разблокируйте продвинутую защиту";
-/* Premium benefit list item. */
-"BreezeThrough2faWithBuiltInCodes" = "С легкостью проходите двухэтапную аутентификацию с помощью встроенных кодов";
-/* Premium benefit list item. */
-"RunReportsToFindRiskyPasswords" = "Генерируйте отчеты о паролях, подверженных риску";
-/* Premium benefit list item. */
-"KeepDocumentsSafeAndEncrypted" = "Храните документы в безопасности и зашифрованном виде";
-/* Premium benefit list item. */
-"AddATrustedEmergencyContact" = "Добавляйте доверенный контакт для экстренных случаев";
-/* Premium benefit list item. */
-"IdentifyUnsecureWebsites" = "Выявляйте небезопасные сайты";
-/* Premium benefit list item. */
-"FlagAccountsWithInactive2fa" = "Помечайте аккаунты с неактивной двухэтапной аутентификацией";
-/* Premium benefit list item; "Send" is the Bitwarden Send feature name and shouldn't be translated. */
-"ShareFilesSecurelyWithAnyoneUsingSend" = "Делитесь файлами безопасно со всеми использующими Send";
-/* Premium benefit list item. */
-"Receive247PrioritySupport" = "Получите приоритетную поддержку 24/7";
-"BuiltInAuthenticator" = "Встроенный аутентификатор";
-"EmergencyAccess" = "Экстренный доступ";
-"PaymentNotReceivedYet" = "Оплата пока не поступила";
-"ReturnToStripeInYourBrowserToFinishYourUpgradeDescriptionLong" = "Вернитесь на сайт Stripe в браузере, чтобы завершить изменение.";
-"SecureCheckoutDidntLoad" = "Защищенная оплата не загрузилась";
-"WeHadTroubleOpeningThePaymentPageDescriptionLong" = "У нас возникли проблемы с открытием страницы оплаты, поэтому попробуйте еще раз.";
-"SecureFileStorage" = "Защищенное хранилище файлов";
-"BreachMonitoring" = "Мониторинг нарушений";
-"ConfirmingYourUpgrade" = "Подтверждение перехода…";
-"OpeningCheckout" = "Начинается оформление заказа…";
-"UpgradePending" = "Ожидание перехода";
-"YourUpgradeIsBeingProcessedDescriptionLong" = "Ваш переход на платный тарифный план находится в процессе обработки. До завершения перехода вы будете пользоваться бесплатным тарифным планом. Вы можете синхронизировать данные прямо сейчас, чтобы проверить, или продолжить — обновление произойдет автоматически.";
-"UpgradedToPremium" = "Обновлено до Премиум";
-"SubscriptionNeedsAttention" = "Ваша подписка требует внимания";
-"CheckYourPlanForDetails" = "Для получения более подробной информации ознакомьтесь с вашим планом.";
-"ViewPlan" = "Посмотреть план";
-"YouNowHaveAccessToAdvancedSecurityDescriptionLong" = "Теперь у вас есть доступ к расширенным функциям безопасности. Узнайте больше о том, что включено в Премиум.";
-"YouNowHaveAccessToAllAdvancedSecurityFeatures" = "Теперь у вас есть доступ ко всем расширенным функциям безопасности.";
-/* Footer on the Premium upgrade screen; "Stripe" is the payment processor's name and shouldn't be translated. */
-"YoullCompleteThePurchaseWithStripeSecureCheckout" = "Вы сможете оформить покупку с помощью безопасной системы оплаты Stripe.";
-"ContinueToStripe" = "Продолжить на Stripe?";
-"YoullBeTakenToStripeToManageYourSubscriptionCancellation" = "Вы будете перенаправлены на сайт Stripe, где сможете отменить подписку.";
 "UserIDCopiedToTheClipboard" = "ID пользователя скопирован в буфер обмена";
 "UserID" = "ID пользователя";
 "CopyUserID" = "Скопировать ID пользователя";
 "UserIDUnavailable" = "ID пользователя недоступен";
-"ToManageYourPremiumSubscriptionDescriptionLong" = "Чтобы управлять своей подпиской Premium, войдите в свой веб-хранилище с компьютера.";
-"CheckYourConnectionAndTryAgain" = "Проверьте подключение и повторите попытку.";
-"PricingUnavailable" = "Цены недоступны";
 "BankAccount" = "Банковский счет";
 "BankAccounts" = "Банковские счета";
 "License" = "Водительское удостоверение";
 "Licenses" = "Водительские удостоверения";
 "Passport" = "Паспорт";
 "Passports" = "Паспорта";
-"LicenseDetails" = "Детали водительского удостоверения";
 "DateOfBirth" = "Дата рождения";
 "IssuingCountry" = "Страна выдачи";
 "IssuingStateProvince" = "Республика / область выдачи";
@@ -1207,7 +1005,6 @@
 "IssueDate" = "Дата выдачи";
 "ExpirationDate" = "Дата истечения";
 "LicenseClass" = "Категории водительского удостоверения";
-"PassportDetails" = "Паспортные данные";
 /* Label for the sex/gender field as printed on a passport (e.g. "M", "F", "X"). */
 "Sex" = "Пол";
 "BirthPlace" = "Место рождения";
@@ -1218,7 +1015,6 @@
 "NationalIdentificationNumber" = "Национальный идентификационный номер";
 /* Label for the government authority or office that issued the passport. */
 "IssuingAuthorityOffice" = "Выдавший орган/учреждение";
-"AccountDetails" = "Реквизиты счета";
 "BankName" = "Название банка";
 "NameOnAccount" = "Имя держателя счета";
 "AccountType" = "Тип счета";
@@ -1262,7 +1058,6 @@
 "DoubleTapToCloseThePicker" = "Нажмите дважды, чтобы деактивировать выбор";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "Будущие даты недоступны";
-"PremiumRequiredTOTPDescriptionLong" = "Аутентификатор ключей (TOTP) - это функция, доступная только в плане Премиум. Она не входит в ваш текущий тарифный план.";
 /* Toast shown after a login item is saved. */
 "LoginSaved" = "Логин сохранен";
 /* Toast shown after a card item is saved. */
@@ -1283,10 +1078,5 @@
 "SyncUnsuccessful" = "Синхронизация не удалась";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Нам не удалось синхронизировать ваше хранилище с сервером. Возможно, в хранилище не отражены ваши последние изменения. Вы можете повторить попытку сейчас или дождаться автоматической синхронизации позже.";
 "TextToShareRequired" = "Текст для обмена (обязательно)";
-/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Включено в этот отчет";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Будут экспортированы только коды, сохраненные локально на этом устройстве. Синхронизированные коды не включены.";
-"ConfirmExport" = "Подтвердить экспорт";
-"ForYourSecurityDontShareOrSendDescriptionLong" = "В целях безопасности не передавайте и не отправляйте этот файл по незащищенным каналам (например, по электронной почте) и удалите его после использования.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Создать логин";

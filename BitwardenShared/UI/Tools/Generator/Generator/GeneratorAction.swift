@@ -24,9 +24,6 @@ enum GeneratorAction: Equatable {
     /// A guided tour view action was triggered.
     case guidedTourViewAction(GuidedTourViewAction)
 
-    /// The "Learn more" button on the Upgraded to Premium action card was tapped.
-    case learnMoreAboutPremium
-
     /// The refresh generated value button was pressed.
     case refreshGeneratedValue
 
@@ -88,7 +85,6 @@ extension GeneratorAction {
              .dismissPressed,
              .fillGeneratedValue,
              .guidedTourViewAction,
-             .learnMoreAboutPremium,
              .showPasswordHistory,
              .sliderEditingChanged,
              .textFieldIsPasswordVisibleChanged,

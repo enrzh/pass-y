@@ -44,19 +44,6 @@ class AccountSecurityViewTests: BitwardenTestCase {
         task.cancel()
     }
 
-    /// Pass-Y: the "Authenticator sync" section and its toggle are not shown, whatever the state says (the sync with
-    /// Bitwarden's Authenticator app cannot work with Pass-Y's own bundle IDs/app group/team).
-    @MainActor
-    func test_authenticatorSync_hidden() throws {
-        for enabled in [false, true] {
-            processor.state.isAuthenticatorSyncEnabled = enabled
-            XCTAssertThrowsError(
-                try subject.inspect().find(toggleWithAccessibilityLabel: Localizations.allowAuthenticatorSyncing),
-            )
-            XCTAssertThrowsError(try subject.inspect().find(text: Localizations.authenticatorSync))
-        }
-    }
-
     /// The action card is hidden if the vault unlock setup progress is complete.
     @MainActor
     func test_setUpUnlockActionCard_hidden() {

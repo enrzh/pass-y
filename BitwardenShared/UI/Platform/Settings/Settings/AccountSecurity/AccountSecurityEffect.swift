@@ -25,9 +25,6 @@ enum AccountSecurityEffect: Equatable {
     /// Push notifications about login requests were turned on or off.
     case toggleLoginPush(Bool)
 
-    /// Sync with Authenticator was toggled.
-    case toggleSyncWithAuthenticator(Bool)
-
     /// Unlock with Biometrics was toggled.
     case toggleUnlockWithBiometrics(Bool)
 

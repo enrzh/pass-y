@@ -92,8 +92,6 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
 
     typealias Services = HasAPIService
         & HasAuthRepository
-        & HasBillingRepository
-        & HasBillingService
         & HasCameraService
         & HasCardTextParser
         & HasConfigService
@@ -131,13 +129,6 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     /// Whether saving a new item should replace this view with the new item's view screen in the
     /// same navigation stack, rather than dismissing.
     private let navigatesToViewItemOnSave: Bool
-
-    /// The helper used to navigate to the Premium upgrade flow.
-    lazy var premiumUpgradeHelper: PremiumUpgradeHelper = DefaultPremiumUpgradeHelper(
-        services: services,
-        coordinator: coordinator,
-        setURL: { [weak self] url in self?.state.url = url },
-    )
 
     /// The services required by this processor.
     private let services: Services
@@ -360,18 +351,9 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     /// Archives a cipher.
     ///
     private func archiveItem() async {
-        await vaultItemActionHelper.archive(cipher: state.cipher) { [weak self] in
-            await self?.navigateToPremiumUpgrade()
-        } completionHandler: { [weak self, delegate] in
+        await vaultItemActionHelper.archive(cipher: state.cipher) { [weak self, delegate] in
             self?.dismiss { delegate?.itemArchived() }
         }
-    }
-
-    /// Navigates to the Premium upgrade flow. Uses the in-app upgrade path when available;
-    /// otherwise opens the web vault upgrade URL as a fallback.
-    ///
-    private func navigateToPremiumUpgrade() async {
-        await premiumUpgradeHelper.navigateToPremiumUpgrade()
     }
 
     /// Dismisses with an action.

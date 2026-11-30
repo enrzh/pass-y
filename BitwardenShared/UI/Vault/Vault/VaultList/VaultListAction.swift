@@ -30,9 +30,6 @@ enum VaultListAction: Equatable {
     /// "Pending login requests" of the profile menu was pressed.
     case pendingLoginRequestsTapped
 
-    /// The "Learn more" button on the upgraded to Premium action card was tapped.
-    case learnMoreAboutPremium
-
     /// The user tapped the go to settings button in the flight recorder banner.
     case navigateToFlightRecorderSettings
 
@@ -82,7 +79,4 @@ enum VaultListAction: Equatable {
 
     /// The selected vault filter changed.
     case vaultFilterChanged(VaultFilterType)
-
-    /// The "View plan" button on the subscription needs attention action card was tapped.
-    case viewPlan
 }

@@ -24,11 +24,6 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// A feature flag to enable/disable scanning a card to autocomplete its details in add/edit cipher.
     static let cardScanner = FeatureFlag(rawValue: "pm-34171-card-scanner")
 
-    /// Debug flag to disable self-hosted checks in Premium upgrade flows for QA testing.
-    static let debugDisableSelfHostPremiumCheck = FeatureFlag(
-        rawValue: "debug-disable-self-host-premium-check",
-    )
-
     /// Flag to enable/disable Device Auth Key flows.
     static let deviceAuthKey = FeatureFlag(rawValue: "pm-27581-device-auth-key")
 
@@ -62,9 +57,6 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// `LoginClientProtocol.getPasswordPrelogin(email:)` instead of the `/prelogin` REST endpoint.
     static let passwordPreloginFromSdk = FeatureFlag(rawValue: "pm-27060-password-prelogin-from-sdk")
 
-    /// Flag to enable/disable Premium upgrade path.
-    static let premiumUpgradePath = FeatureFlag(rawValue: "pm-31697-premium-upgrade-path")
-
     /// Flag to enable/disable SDK-managed PIN unlock.
     ///
     /// When enabled, PIN unlock, enrollment, and validation route through the Bitwarden SDK's
@@ -83,7 +75,6 @@ extension FeatureFlag: @retroactive CaseIterable {
             .accountEncryptionV2PasswordRegistration,
             .accountEncryptionV2TDE,
             .cardScanner,
-            .debugDisableSelfHostPremiumCheck,
             .deviceAuthKey,
             .enableCipherKeyEncryption,
             .fedrampGovRegion,
@@ -94,7 +85,6 @@ extension FeatureFlag: @retroactive CaseIterable {
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
             .passwordPreloginFromSdk,
-            .premiumUpgradePath,
             .sdkManagedPinUnlock,
             .sendControls,
         ]

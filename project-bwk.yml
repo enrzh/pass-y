@@ -7,22 +7,13 @@ configs:
 include:
   - path: project-common.yml
 settings:
-  MARKETING_VERSION: 1.31.0    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
-  CURRENT_PROJECT_VERSION: 9
+  MARKETING_VERSION: 1.32.0    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
+  CURRENT_PROJECT_VERSION: 10
 packages:
   SwiftUIIntrospect:
     url: https://github.com/siteline/SwiftUI-Introspect
     exactVersion: 27.1.0
 schemes:
-  AuthenticatorBridgeKit:
-    build:
-      targets:
-        AuthenticatorBridgeKit: all
-        AuthenticatorBridgeKitTests: [test]
-    test:
-      gatherCoverageData: true
-      targets:
-        - AuthenticatorBridgeKitTests
   BitwardenKit:
     build:
       targets:
@@ -60,61 +51,6 @@ schemes:
       targets:
         - NetworkingTests
 targets:
-  AuthenticatorBridgeKit:
-    type: framework
-    platform: iOS
-    configFiles:
-      Debug: Configs/AuthenticatorBridgeKit.xcconfig
-      Release: Configs/AuthenticatorBridgeKit.xcconfig
-    settings:
-      base:
-        APPLICATION_EXTENSION_API_ONLY: true
-        INFOPLIST_FILE: AuthenticatorBridgeKit/Info.plist
-        SWIFT_STRICT_CONCURRENCY: complete
-    templates:
-      - CommonTarget
-      - SourceryTarget
-    templateAttributes:
-      sourcesPath: AuthenticatorBridgeKit
-    dependencies:
-      - target: BitwardenKit
-  AuthenticatorBridgeKitTests:
-    type: bundle.unit-test
-    platform: iOS
-    settings:
-      base:
-        INFOPLIST_FILE: AuthenticatorBridgeKit/Tests/TestHelpers/Support/Info.plist
-        SWIFT_STRICT_CONCURRENCY: complete
-    templates:
-      - TestTarget
-    templateAttributes:
-      sourcesPath: AuthenticatorBridgeKit
-    dependencies:
-      - target: AuthenticatorBridgeKit
-      - target: AuthenticatorBridgeKitMocks
-      - target: BitwardenKit
-      - target: BitwardenKitMocks
-      - target: TestHelpers
-    randomExecutionOrder: true
-  AuthenticatorBridgeKitMocks:
-    type: framework
-    platform: iOS
-    settings:
-      base:
-        ENABLE_TESTING_SEARCH_PATHS: YES
-        INFOPLIST_FILE: AuthenticatorBridgeKit/MocksInfo.plist
-        SWIFT_STRICT_CONCURRENCY: complete
-    templates:
-      - MocksTarget
-    templateAttributes:
-      sourcesPath: AuthenticatorBridgeKit
-    sources:
-      - path: AuthenticatorBridgeKit/Sourcery/Generated/AutoMockable.generated.swift
-        optional: true
-    dependencies:
-      - target: AuthenticatorBridgeKit
-      - target: BitwardenKit
-      - target: TestHelpers
   BitwardenKit:
     type: framework
     platform: iOS
@@ -176,7 +112,6 @@ targets:
     templateAttributes:
       sourcesPath: BitwardenKit
     dependencies:
-      - target: AuthenticatorBridgeKitMocks
       - target: BitwardenKit
       - target: BitwardenKitMocks
       - target: TestHelpers
@@ -195,7 +130,6 @@ targets:
     templateAttributes:
       sourcesPath: BitwardenKit
     dependencies:
-      - target: AuthenticatorBridgeKitMocks
       - target: BitwardenKit
       - target: BitwardenKitMocks
       - target: TestHelpers
@@ -212,7 +146,6 @@ targets:
     templateAttributes:
       sourcesPath: BitwardenKit
     dependencies:
-      - target: AuthenticatorBridgeKitMocks
       - target: BitwardenKit
       - target: BitwardenKitMocks
       - target: TestHelpers
@@ -231,8 +164,6 @@ targets:
         INFOPLIST_FILE: BitwardenResources/Info.plist
     sources:
       - path: BitwardenResources
-      - path: BitwardenResources/Generated/Fonts.swift
-        optional: true
       - path: BitwardenResources/Generated/Localizations.swift
         optional: true
       - path: BitwardenResources/Generated/SharedAssets.swift
@@ -246,7 +177,6 @@ targets:
           swiftgen config run --config "swiftgen-bwr.yml"
         basedOnDependencyAnalysis: false
         outputFiles:
-          - $(SRCROOT)/BitwardenResources/Generated/Fonts.swift
           - $(SRCROOT)/BitwardenResources/Generated/Localizations.swift
           - $(SRCROOT)/BitwardenResources/Generated/SharedAssets.swift
   BitwardenSdkMocks:

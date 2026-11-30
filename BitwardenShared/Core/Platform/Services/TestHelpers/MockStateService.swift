@@ -130,9 +130,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var setBiometricAuthenticationEnabledResult: Result<Void, Error> = .success(())
     var settingsBadgeSubject = CurrentValueSubject<SettingsBadgeState, Never>(.fixture())
     var shouldTrustDevice = [String: Bool?]()
-    var syncToAuthenticatorByUserId = [String: Bool]()
-    var syncToAuthenticatorResult: Result<Void, Error> = .success(())
-    var syncToAuthenticatorSubject = CurrentValueSubject<(String?, Bool), Never>((nil, false))
     var twoFactorTokens = [String: String]()
     var updateProfileResponse: ProfileResponseModel?
     var updateProfileUserId: String?
@@ -482,12 +479,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     func getSiriAndShortcutsAccess(userId: String?) async throws -> Bool {
         let userId = try unwrapUserId(userId)
         return siriAndShortcutsAccess[userId] ?? false
-    }
-
-    func getSyncToAuthenticator(userId: String?) async throws -> Bool {
-        try syncToAuthenticatorResult.get()
-        let userId = try unwrapUserId(userId)
-        return syncToAuthenticatorByUserId[userId] ?? false
     }
 
     func getTimeoutAction(userId: String?) async throws -> SessionTimeoutAction {
@@ -865,12 +856,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         self.siriAndShortcutsAccess[userId] = siriAndShortcutsAccess
     }
 
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String?) async throws {
-        try syncToAuthenticatorResult.get()
-        let userId = try unwrapUserId(userId)
-        syncToAuthenticatorByUserId[userId] = syncToAuthenticator
-    }
-
     func setTimeoutAction(action: SessionTimeoutAction, userId: String?) async throws {
         let userId = try unwrapUserId(userId)
         timeoutAction[userId] = action
@@ -964,10 +949,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func showWebIconsPublisher() async -> AnyPublisher<Bool, Never> {
         showWebIconsSubject.eraseToAnyPublisher()
-    }
-
-    func syncToAuthenticatorPublisher() async -> AnyPublisher<(String?, Bool), Never> {
-        syncToAuthenticatorSubject.eraseToAnyPublisher()
     }
 }
 

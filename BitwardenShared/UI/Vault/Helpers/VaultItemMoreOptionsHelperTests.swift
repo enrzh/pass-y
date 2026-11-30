@@ -194,7 +194,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -216,7 +215,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: delegate,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -237,7 +235,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -259,7 +256,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -283,7 +279,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -309,7 +304,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -332,7 +326,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { urlToOpen = $0 },
         )
 
@@ -355,7 +348,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -386,7 +378,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -417,7 +408,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -444,10 +434,10 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(toastToDisplay, Toast(title: Localizations.itemMovedToArchive))
     }
 
-    /// `performMoreOptionsAction(_:for:...)` with `.archive` displays an alert and invokes the
-    /// Premium upgrade navigation callback when archiving is unavailable.
+    /// `performMoreOptionsAction(_:for:...)` with `.archive` displays an informational alert
+    /// when archiving is unavailable.
     @MainActor
-    func test_performMoreOptionsAction_archiveUnavailable_invokesPremiumUpgradeCallback() async throws {
+    func test_performMoreOptionsAction_archiveUnavailable_showsInformationalAlert() async throws {
         stateService.activeAccount = .fixture()
         vaultRepository.doesActiveAccountHavePremiumResult = false
 
@@ -456,7 +446,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         let item = try XCTUnwrap(VaultListItem(cipherListView: .fixture()))
 
         var toastToDisplay: Toast?
-        var navigatedToPremiumUpgrade = false
         coordinator.loadingOverlaysShown = []
         vaultRepository.archiveCipherResult = .success(())
         await subject.performMoreOptionsAction(
@@ -464,7 +453,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: { navigatedToPremiumUpgrade = true },
             handleOpenURL: { _ in },
         )
 
@@ -477,7 +465,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertNil(coordinator.loadingOverlaysShown.last?.title)
         XCTAssertTrue(vaultRepository.archiveCipher.isEmpty)
         XCTAssertNil(toastToDisplay)
-        XCTAssertFalse(navigatedToPremiumUpgrade)
     }
 
     /// `performMoreOptionsAction(_:for:...)` with `.unarchive` unarchives the cipher.
@@ -495,7 +482,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -522,7 +508,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -555,7 +540,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -574,7 +558,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -593,7 +576,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -626,7 +608,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -668,7 +649,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { toastToDisplay = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -696,7 +676,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -719,7 +698,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -743,7 +721,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -772,7 +749,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: delegate,
             handleDisplayToast: { displayedToast = $0 },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -804,7 +780,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -823,7 +798,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -842,7 +816,6 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             for: item,
             delegate: nil,
             handleDisplayToast: { _ in },
-            handleNavigateToPremiumUpgrade: {},
             handleOpenURL: { _ in },
         )
 
@@ -858,7 +831,6 @@ class MockVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
     var performActionItem: VaultListItem?
     var performActionDelegate: CipherItemOperationDelegate?
     var performActionHandleDisplayToast: ((Toast) -> Void)?
-    var performActionHandlePremiumUpgrade: (() async -> Void)?
     var performActionHandleOpenURL: ((URL) -> Void)?
 
     func performMoreOptionsAction( // swiftlint:disable:this function_parameter_count
@@ -866,7 +838,6 @@ class MockVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
         for item: VaultListItem,
         delegate: CipherItemOperationDelegate?,
         handleDisplayToast: @escaping (Toast) -> Void,
-        handleNavigateToPremiumUpgrade: @escaping () async -> Void,
         handleOpenURL: @escaping (URL) -> Void,
     ) async {
         performActionCalled = true
@@ -874,7 +845,6 @@ class MockVaultItemMoreOptionsHelper: VaultItemMoreOptionsHelper {
         performActionItem = item
         performActionDelegate = delegate
         performActionHandleDisplayToast = handleDisplayToast
-        performActionHandlePremiumUpgrade = handleNavigateToPremiumUpgrade
         performActionHandleOpenURL = handleOpenURL
     }
 

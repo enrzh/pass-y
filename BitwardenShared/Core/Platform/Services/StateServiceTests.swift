@@ -86,8 +86,17 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(subject.appLanguage, .custom(languageCode: "de"))
 
         // Setting the value should update the value in the app settings store.
-        subject.appLanguage = .custom(languageCode: "th")
-        XCTAssertEqual(appSettingsStore.appLocale, "th")
+        subject.appLanguage = .custom(languageCode: "ja")
+        XCTAssertEqual(appSettingsStore.appLocale, "ja")
+    }
+
+    /// `appLanguage` falls back to the system default when the stored language is no longer shipped.
+    func test_appLocale_removedLanguage() {
+        appSettingsStore.appLocale = "th"
+        XCTAssertEqual(subject.appLanguage, .default)
+
+        appSettingsStore.appLocale = "en-GB"
+        XCTAssertEqual(subject.appLanguage, .default)
     }
 
     /// `addPendingAppIntentAction(_:)` adds the pending app intent actions to the current collection of actions.
@@ -1246,16 +1255,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(valueWithUserId)
     }
 
-    /// `getSyncToAuthenticator()` is always `false` in Pass-Y, even if `true` is stored for the active account.
-    func test_getSyncToAuthenticator() async throws {
-        await subject.addAccount(.fixture())
-        appSettingsStore.syncToAuthenticatorByUserId["1"] = true
-        let value = try await subject.getSyncToAuthenticator()
-        XCTAssertFalse(value)
-        let valueWithUserId = try await subject.getSyncToAuthenticator(userId: "1")
-        XCTAssertFalse(valueWithUserId)
-    }
-
     /// `.getTimeoutAction(userId:)` returns the session timeout action.
     func test_getTimeoutAction() async throws {
         try await subject.setTimeoutAction(action: .logout, userId: "1")
@@ -1634,7 +1633,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         try await subject.setDefaultUriMatchType(.never)
         try await subject.setDisableAutoTotpCopy(true)
         try await subject.setPasswordGenerationOptions(PasswordGenerationOptions(length: 30))
-        try await subject.setPreviousPersonalPremium(true, userId: "1")
         appSettingsStore.setUserKeyId("USER_KEY_ID", userId: "1")
         appSettingsStore.setV2UpgradeToken(
             V2UpgradeToken(wrappedUserKey1: "WRAPPED_USER_KEY_1", wrappedUserKey2: "WRAPPED_USER_KEY_2"),
@@ -1679,7 +1677,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(appSettingsStore.defaultUriMatchTypeByUserId, [:])
         XCTAssertEqual(appSettingsStore.disableAutoTotpCopyByUserId, [:])
         XCTAssertEqual(appSettingsStore.passwordGenerationOptions, [:])
-        XCTAssertEqual(appSettingsStore.previousPersonalPremiumByUserId, [:])
         XCTAssertEqual(appSettingsStore.userKeyIdByUserId, [:])
         XCTAssertEqual(appSettingsStore.v2UpgradeTokenByUserId, [:])
         XCTAssertTrue(keychainRepository.clearLocalUserDataKeyStatesCalled)
@@ -1797,12 +1794,10 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         let account = Account.fixture(profile: .fixture(userId: "1"))
         await subject.addAccount(account)
         try await subject.setAccountCryptographicState(.v1(privateKey: "1:PRIVATE_KEY"))
-        try await subject.setPreviousPersonalPremium(true, userId: "1")
 
         try await subject.logoutAccount(userInitiated: false)
 
         XCTAssertNil(appSettingsStore.accountCryptographicStates["1"])
-        XCTAssertEqual(appSettingsStore.previousPersonalPremiumByUserId, ["1": true])
         XCTAssertEqual(appSettingsStore.state?.accounts, ["1": account])
         XCTAssertEqual(appSettingsStore.state?.activeUserId, "1")
     }
@@ -2851,14 +2846,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(appSettingsStore.siriAndShortcutsAccess(userId: "2"))
     }
 
-    /// `setSyncToAuthenticator(_:userId:)` sets the sync to authenticator value for a user.
-    func test_setSyncToAuthenticator() async throws {
-        await subject.addAccount(.fixture())
-
-        try await subject.setSyncToAuthenticator(true)
-        XCTAssertTrue(appSettingsStore.syncToAuthenticator(userId: "1"))
-    }
-
     /// `settingsBadgePublisher()` publishes the settings badge value for the active user.
     func test_settingsBadgePublisher() async throws { // swiftlint:disable:this function_body_length
         await subject.addAccount(.fixture())
@@ -3017,60 +3004,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appSettingsStore.archiveOnboardingShown = false
         let shouldDoArchiveOnboarding = await subject.shouldDoArchiveOnboarding()
         XCTAssertFalse(shouldDoArchiveOnboarding)
-    }
-
-    /// `syncToAuthenticatorPublisher()` returns a publisher for the user's sync to authenticator settings; in Pass-Y
-    /// the value is always `false`, even after `setSyncToAuthenticator(true)`.
-    func test_syncToAuthenticatorPublisher() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
-
-        var publishedValues = [(userId: String?, shouldSync: Bool)]()
-        let publisher = await subject.syncToAuthenticatorPublisher()
-            .sink(receiveValue: { userId, shouldSync in
-                publishedValues.append((userId: userId, shouldSync: shouldSync))
-            })
-        defer { publisher.cancel() }
-
-        try await subject.setSyncToAuthenticator(true)
-
-        XCTAssertEqual(publishedValues[0].userId, "1")
-        XCTAssertEqual(publishedValues[0].shouldSync, false)
-        XCTAssertEqual(publishedValues[1].userId, "1")
-        XCTAssertEqual(publishedValues[1].shouldSync, false)
-    }
-
-    /// `syncToAuthenticatorPublisher()` ignores a stored `true` (Pass-Y: the sync can never be on).
-    func test_syncToAuthenticatorPublisher_fetchesInitialValue() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
-
-        appSettingsStore.syncToAuthenticatorByUserId["1"] = true
-
-        var publishedValues = [(userId: String?, shouldSync: Bool)]()
-        let publisher = await subject.syncToAuthenticatorPublisher()
-            .sink(receiveValue: { userId, shouldSync in
-                publishedValues.append((userId: userId, shouldSync: shouldSync))
-            })
-        defer { publisher.cancel() }
-
-        try await subject.setSyncToAuthenticator(false)
-
-        XCTAssertEqual(publishedValues[0].userId, "1")
-        XCTAssertEqual(publishedValues[0].shouldSync, false)
-        XCTAssertEqual(publishedValues[1].userId, "1")
-        XCTAssertEqual(publishedValues[1].shouldSync, false)
-    }
-
-    /// `syncToAuthenticatorPublisher()` returns false if the user is not logged in.
-    func test_syncToAuthenticatorPublisher_notLoggedIn() async throws {
-        var publishedValues = [(userId: String?, shouldSync: Bool)]()
-        let publisher = await subject.syncToAuthenticatorPublisher()
-            .sink(receiveValue: { userId, shouldSync in
-                publishedValues.append((userId: userId, shouldSync: shouldSync))
-            })
-        defer { publisher.cancel() }
-
-        XCTAssertNil(publishedValues[0].userId)
-        XCTAssertFalse(publishedValues[0].shouldSync)
     }
 
     /// `.setActiveAccount(userId:)` sets the action that occurs when there's a session timeout.

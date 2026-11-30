@@ -36,11 +36,10 @@ struct VaultItemActionHelperTests {
 
     // MARK: Tests
 
-    /// `archive(cipher:handleNavigateToPremiumUpgrade:completionHandler:)` shows the archive
+    /// `archive(cipher:completionHandler:)` shows the archive
     /// unavailable alert when the user does not have Premium.
     @Test
     func archive_noPremium() async throws {
-        var navigatedToPremiumUpgrade = false
         var completionCalled = false
         let cipher = CipherView.loginFixture(id: "123")
 
@@ -48,7 +47,6 @@ struct VaultItemActionHelperTests {
 
         await subject.archive(
             cipher: cipher,
-            handleNavigateToPremiumUpgrade: { navigatedToPremiumUpgrade = true },
             completionHandler: { completionCalled = true },
         )
 
@@ -61,10 +59,9 @@ struct VaultItemActionHelperTests {
         #expect(alert.alertActions.map(\.title) == [Localizations.ok])
 
         try await alert.tapAction(title: Localizations.ok)
-        #expect(!navigatedToPremiumUpgrade)
     }
 
-    /// `archive(cipher:handleNavigateToPremiumUpgrade:completionHandler:)` shows the confirmation
+    /// `archive(cipher:completionHandler:)` shows the confirmation
     /// alert and archives the cipher when the user has Premium and confirms.
     @Test
     func archive_success() async throws {
@@ -75,7 +72,6 @@ struct VaultItemActionHelperTests {
 
         await subject.archive(
             cipher: cipher,
-            handleNavigateToPremiumUpgrade: {},
             completionHandler: { completionCalled = true },
         )
 
@@ -93,7 +89,7 @@ struct VaultItemActionHelperTests {
         #expect(errorReporter.errors.isEmpty)
     }
 
-    /// `archive(cipher:handleNavigateToPremiumUpgrade:completionHandler:)` does not archive when
+    /// `archive(cipher:completionHandler:)` does not archive when
     /// the user cancels the confirmation alert.
     @Test
     func archive_confirmationCancel() async throws {
@@ -104,7 +100,6 @@ struct VaultItemActionHelperTests {
 
         await subject.archive(
             cipher: cipher,
-            handleNavigateToPremiumUpgrade: {},
             completionHandler: { completionCalled = true },
         )
 
@@ -117,7 +112,7 @@ struct VaultItemActionHelperTests {
         #expect(!completionCalled)
     }
 
-    /// `archive(cipher:handleNavigateToPremiumUpgrade:completionHandler:)` shows an error alert
+    /// `archive(cipher:completionHandler:)` shows an error alert
     /// when archiving fails.
     @Test
     func archive_error() async throws {
@@ -129,7 +124,6 @@ struct VaultItemActionHelperTests {
 
         await subject.archive(
             cipher: cipher,
-            handleNavigateToPremiumUpgrade: {},
             completionHandler: { completionCalled = true },
         )
 

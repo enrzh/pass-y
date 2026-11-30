@@ -32,12 +32,6 @@ enum VaultListEffect: Equatable {
     ///
     case dismissOrganizationBanner(fromActionButton: Bool)
 
-    /// The user tapped the dismiss button on the Premium Upgrade action card.
-    case dismissPremiumUpgradeActionCard
-
-    /// The user tapped the dismiss button on the Upgraded to Premium action card.
-    case dismissUpgradedToPremiumActionCard
-
     /// An item in the vault list was tapped to be opened.
     ///
     /// - Parameter item: The item that was tapped.
@@ -89,7 +83,4 @@ enum VaultListEffect: Equatable {
 
     /// The try again button was tapped on the error view.
     case tryAgainTapped
-
-    /// The upgrade to Premium button was tapped.
-    case upgradeToPremium
 }

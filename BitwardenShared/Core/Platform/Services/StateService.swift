@@ -380,14 +380,6 @@ protocol StateService: AnyObject, DebugStateService {
     /// - Returns: Whether Siri & Shortcuts access is enabled.
     func getSiriAndShortcutsAccess(userId: String?) async throws -> Bool
 
-    /// Gets the sync to Authenticator value for an account.
-    ///
-    /// - Parameter userId: The user ID associated with the sync to Authenticator value. Defaults to the active
-    ///   account if `nil`
-    /// - Returns: Whether to sync TOPT codes to the Authenticator app.
-    ///
-    func getSyncToAuthenticator(userId: String?) async throws -> Bool
-
     /// Gets the session timeout action.
     ///
     /// - Parameter userId: The user ID for the account.
@@ -815,14 +807,6 @@ protocol StateService: AnyObject, DebugStateService {
     ///   - userId: The user ID of the account. Defaults to the active account if `nil`.
     func setSiriAndShortcutsAccess(_ siriAndShortcutsAccess: Bool, userId: String?) async throws
 
-    /// Sets the sync to authenticator value for an account.
-    ///
-    /// - Parameters:
-    ///   - syncToAuthenticator: Whether to sync TOTP codes to the Authenticator app.
-    ///   - userId: The user ID of the account. Defaults to the active account if `nil`.
-    ///
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String?) async throws
-
     /// Sets the session timeout action.
     ///
     /// - Parameters:
@@ -920,12 +904,6 @@ protocol StateService: AnyObject, DebugStateService {
     /// - Returns: A publisher for whether or not to show the web icons.
     ///
     func showWebIconsPublisher() async -> AnyPublisher<Bool, Never>
-
-    /// A publisher for the sync to authenticator value.
-    ///
-    /// - Returns: A publisher for the sync to authenticator value.
-    ///
-    func syncToAuthenticatorPublisher() async -> AnyPublisher<(String?, Bool), Never>
 }
 
 extension StateService {
@@ -1179,14 +1157,6 @@ extension StateService {
     /// - Returns: Whether Siri & Shortcuts access is enabled.
     func getSiriAndShortcutsAccess() async throws -> Bool {
         try await getSiriAndShortcutsAccess(userId: nil)
-    }
-
-    /// Gets the sync to authenticator value for the active account.
-    ///
-    /// - Returns: Whether to sync TOTP codes to the Authenticator app.
-    ///
-    func getSyncToAuthenticator() async throws -> Bool {
-        try await getSyncToAuthenticator(userId: nil)
     }
 
     /// Gets the session timeout action.
@@ -1465,14 +1435,6 @@ extension StateService {
         try await setSiriAndShortcutsAccess(siriAndShortcutsAccess, userId: nil)
     }
 
-    /// Sets the sync to authenticator value for the active account.
-    ///
-    /// - Parameter syncToAuthenticator: Whether to sync TOTP codes to the Authenticator app.
-    ///
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool) async throws {
-        try await setSyncToAuthenticator(syncToAuthenticator, userId: nil)
-    }
-
     /// Sets the session timeout action.
     ///
     /// - Parameter action: The action to take when the user's session times out.
@@ -1595,9 +1557,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
 
     /// A subject containing whether to show the website icons.
     private var showWebIconsSubject: CurrentValueSubject<Bool, Never>
-
-    /// A subject containing the sync to authenticator value.
-    private var syncToAuthenticatorByUserIdSubject = CurrentValueSubject<[String: Bool], Never>([:])
 
     // MARK: Initialization
 
@@ -1949,13 +1908,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         return appSettingsStore.siriAndShortcutsAccess(userId: userId)
     }
 
-    func getSyncToAuthenticator(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        // Pass-Y: the sync with Bitwarden's Authenticator app can never be on (own bundle IDs, app group and team);
-        // a stored `true` (e.g. from an earlier build) is ignored.
-        return Self.isAuthenticatorSyncAvailable && appSettingsStore.syncToAuthenticator(userId: userId)
-    }
-
     func getTimeoutAction(userId: String?) async throws -> SessionTimeoutAction {
         let userId = try userId ?? getActiveAccountUserId()
         guard let rawValue = appSettingsStore.timeoutAction(userId: userId),
@@ -2036,10 +1988,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setPasswordGenerationOptions(nil, userId: knownUserId)
         appSettingsStore.setUserKeyId(nil, userId: knownUserId)
         appSettingsStore.setV2UpgradeToken(nil, userId: knownUserId)
-
-        if userInitiated {
-            appSettingsStore.setPreviousPersonalPremium(nil, userId: knownUserId)
-        }
 
         // Reset the organization user notification banner dismissal so the banner can reappear on the next
         // login. A user-initiated (hard) logout always clears it; a soft logout (e.g. a vault-timeout logout)
@@ -2393,12 +2341,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setSiriAndShortcutsAccess(siriAndShortcutsAccess, userId: userId)
     }
 
-    func setSyncToAuthenticator(_ syncToAuthenticator: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setSyncToAuthenticator(syncToAuthenticator, userId: userId)
-        syncToAuthenticatorByUserIdSubject.value[userId] = syncToAuthenticator
-    }
-
     func setTimeoutAction(action: SessionTimeoutAction, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setTimeoutAction(key: action, userId: userId)
@@ -2497,26 +2439,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         showWebIconsSubject.eraseToAnyPublisher()
     }
 
-    func syncToAuthenticatorPublisher() async -> AnyPublisher<(String?, Bool), Never> {
-        activeAccountIdPublisher().flatMap { userId in
-            self.syncToAuthenticatorByUserIdSubject.map { values in
-                guard let userId else {
-                    return (nil, false)
-                }
-                let userValue = values[userId] ?? self.appSettingsStore.syncToAuthenticator(userId: userId)
-                return (userId, Self.isAuthenticatorSyncAvailable && userValue)
-            }
-        }
-        .eraseToAnyPublisher()
-    }
-
-    // MARK: Pass-Y
-
-    /// Whether syncing TOTP codes with Bitwarden's Authenticator app is possible. Always `false` in Pass-Y: the app
-    /// uses its own bundle IDs, app group and team, so the shared keychain/app group of the Authenticator app is not
-    /// reachable. The upstream sync code stays in place for mergeability; it just never sees an enabled account.
-    static let isAuthenticatorSyncAvailable = false
-
     // MARK: Private
 
     /// Returns the user ID for the active account.
@@ -2579,93 +2501,6 @@ struct AccountVolatileData {
 
     /// Whether the account has been unlocked with user interaction.
     var hasBeenUnlockedInteractively = false
-}
-
-// MARK: BillingStateService
-
-extension DefaultStateService: BillingStateService {
-    // MARK: Premium Upgrade Banner
-
-    func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.premiumUpgradeBannerDismissed(userId: userId)
-    }
-
-    func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setPremiumUpgradeBannerDismissed(dismissed, userId: userId)
-    }
-
-    // MARK: Premium Upgrade Eligibility
-
-    func isPremiumUpgradeEligible() async -> Bool {
-        guard await !doesActiveAccountHavePremium() else { return false }
-
-        // Check account age >= 7 days
-        guard let account = try? await getActiveAccount(),
-              let creationDate = account.profile.creationDate else { return false }
-        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
-    }
-
-    // MARK: Premium Upgrade Pending
-
-    func getPremiumUpgradePending(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.premiumUpgradePending(userId: userId)
-    }
-
-    func setPremiumUpgradePending(_ pending: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setPremiumUpgradePending(pending, userId: userId)
-    }
-
-    // MARK: Previous Personal Premium
-
-    func getPreviousPersonalPremium(userId: String?) async throws -> Bool? {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.previousPersonalPremium(userId: userId)
-    }
-
-    func setPreviousPersonalPremium(_ previousPersonalPremium: Bool?, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setPreviousPersonalPremium(previousPersonalPremium, userId: userId)
-    }
-
-    // MARK: Subscription
-
-    func getHasPersonalSubscription(userId: String?) async throws -> Bool? {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.hasPersonalSubscription(userId: userId)
-    }
-
-    func setHasPersonalSubscription(_ hasPersonalSubscription: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setHasPersonalSubscription(hasPersonalSubscription, userId: userId)
-    }
-
-    // MARK: Subscription Attention Card
-
-    func getSubscriptionAttentionCardVisible() async throws -> Bool {
-        let userId = try getActiveAccountUserId()
-        return appSettingsStore.subscriptionAttentionCardVisible(userId: userId)
-    }
-
-    func setSubscriptionAttentionCardVisible(_ visible: Bool) async throws {
-        let userId = try getActiveAccountUserId()
-        appSettingsStore.setSubscriptionAttentionCardVisible(visible, userId: userId)
-    }
-
-    // MARK: Upgraded to Premium Card
-
-    func getUpgradedToPremiumActionCardVisible(userId: String?) async throws -> Bool {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.upgradedToPremiumActionCardVisible(userId: userId)
-    }
-
-    func setUpgradedToPremiumActionCardVisible(_ visible: Bool, userId: String?) async throws {
-        let userId = try userId ?? getActiveAccountUserId()
-        appSettingsStore.setUpgradedToPremiumActionCardVisible(visible, userId: userId)
-    }
 }
 
 // MARK: BiometricsStateService

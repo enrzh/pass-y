@@ -35,13 +35,6 @@
         "identifier" : "192455E6FB7EBDE8BAB85489",
         "name" : "BitwardenKitTests"
       }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:BitwardenKit.xcodeproj",
-        "identifier" : "11D20029373CEF56CBBCF0AA",
-        "name" : "AuthenticatorBridgeKitTests"
-      }
     }
   ],
   "version" : 1

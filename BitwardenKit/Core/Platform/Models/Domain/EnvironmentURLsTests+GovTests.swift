@@ -31,10 +31,6 @@ extension EnvironmentURLsTests {
                 sendShareURL: URL(string: "https://send.bitwarden-gov.com/#")!,
                 settingsURL: URL(string: "https://vault.bitwarden-gov.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://vault.bitwarden-gov.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    // swiftlint:disable:next line_length
-                    string: "https://vault.bitwarden-gov.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://vault.bitwarden-gov.com")!,
             ),
         )
@@ -65,10 +61,6 @@ extension EnvironmentURLsTests {
                 sendShareURL: URL(string: "https://send.bitwarden-gov.com/#")!,
                 settingsURL: URL(string: "https://vault.bitwarden-gov.com/#/settings")!,
                 setUpTwoFactorURL: URL(string: "https://vault.bitwarden-gov.com/#/settings/security/two-factor")!,
-                upgradeToPremiumURL: URL(
-                    // swiftlint:disable:next line_length
-                    string: "https://vault.bitwarden-gov.com/#/settings/subscription/premium?callToAction=upgradeToPremium",
-                )!,
                 webVaultURL: URL(string: "https://vault.bitwarden-gov.com")!,
             ),
         )

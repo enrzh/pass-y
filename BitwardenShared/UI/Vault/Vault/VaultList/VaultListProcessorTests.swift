@@ -21,8 +21,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var application: MockApplication!
     var authRepository: MockAuthRepository!
     var authService: MockAuthService!
-    var billingRepository: MockBillingRepository!
-    var billingService: MockBillingService!
     var changeKdfService: MockChangeKdfService!
     var coordinator: MockCoordinator<VaultRoute, AuthAction>!
     var environmentService: MockEnvironmentService!
@@ -33,12 +31,10 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var notificationService: MockNotificationService!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
-    var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var reviewPromptService: MockReviewPromptService!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
     var stateService: MockStateService!
-    var storefrontService: MockStorefrontService!
     var subject: VaultListProcessor!
     var syncService: MockSyncService!
     var timeProvider: MockTimeProvider!
@@ -56,15 +52,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         application = MockApplication()
         authRepository = MockAuthRepository()
         authService = MockAuthService()
-        billingRepository = MockBillingRepository()
-        billingRepository.isInAppUpgradeAvailableReturnValue = false
-        billingRepository.isPremiumUpgradeBannerAvailableReturnValue = false
-        billingService = MockBillingService()
-        billingService.isSelfHostedReturnValue = false
-        billingService.shouldShowSubscriptionAttentionCardReturnValue = false
-        billingService.isPremiumUpgradeBannerDismissedReturnValue = false
-        billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
-        billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         errorReporter = MockErrorReporter()
         changeKdfService = MockChangeKdfService()
         coordinator = MockCoordinator()
@@ -84,18 +71,14 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         stateService = MockStateService()
         stateService.loginPushEnabled = true
-        storefrontService = MockStorefrontService()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(Date(year: 2024, month: 6, day: 28)))
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemMoreOptionsHelper = MockVaultItemMoreOptionsHelper()
         vaultRepository = MockVaultRepository()
         let services = ServiceContainer.withMocks(
             application: application,
             authRepository: authRepository,
             authService: authService,
-            billingRepository: billingRepository,
-            billingService: billingService,
             changeKdfService: changeKdfService,
             errorReporter: errorReporter,
             eventService: eventService,
@@ -106,7 +89,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
             reviewPromptService: reviewPromptService,
             searchProcessorMediatorFactory: searchProcessorMediatorFactory,
             stateService: stateService,
-            storefrontService: storefrontService,
             syncService: syncService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
@@ -119,7 +101,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
             state: VaultListState(),
             vaultItemMoreOptionsHelper: vaultItemMoreOptionsHelper,
         )
-        subject.premiumUpgradeHelper = premiumUpgradeHelper
     }
 
     override func tearDown() {
@@ -127,8 +108,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         authRepository = nil
         authService = nil
-        billingRepository = nil
-        billingService = nil
         changeKdfService = nil
         coordinator = nil
         environmentService = nil
@@ -138,12 +117,10 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         masterPasswordRepromptHelper = nil
         pasteboardService = nil
         policyService = nil
-        premiumUpgradeHelper = nil
         reviewPromptService = nil
         searchProcessorMediator = nil
         searchProcessorMediatorFactory = nil
         stateService = nil
-        storefrontService = nil
         subject = nil
         vaultItemMoreOptionsHelper = nil
         vaultRepository = nil
@@ -570,30 +547,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         XCTAssertEqual(subject.state.itemTypesUserCanCreate, [.card])
     }
 
-    /// `perform(_:)` with `.streamSyncComplete` shows the Premium upgrade action card when the
-    /// upgrade is no longer pending.
-    @MainActor
-    func test_perform_streamSyncComplete_showsPremiumUpgradeActionCardWhenNoLongerPending() {
-        billingRepository.isPremiumUpgradeBannerAvailableReturnValue = true
-        billingService.premiumUpgradeLifecycleStateReturnValue = .pending
-        subject.state.shouldShowPremiumUpgradeActionCard = true
-
-        let task = Task {
-            await subject.perform(.streamSyncComplete)
-        }
-        defer { task.cancel() }
-
-        // The sync-complete subject replays on subscribe, so confirm that emission hides the card
-        // while pending before resolving it below.
-        waitFor(subject.state.shouldShowPremiumUpgradeActionCard == false)
-
-        billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
-        syncService.syncCompleteSubject.send(())
-
-        waitFor(subject.state.shouldShowPremiumUpgradeActionCard == true)
-        XCTAssertTrue(subject.state.shouldShowPremiumUpgradeActionCard)
-    }
-
     /// Loading the item types the user can create discards a stale result from an older,
     /// slower-resolving call when a newer, overlapping call has already updated the state.
     @MainActor
@@ -972,18 +925,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         let url = URL.example
         vaultItemMoreOptionsHelper.performActionHandleOpenURL?(url)
         XCTAssertEqual(subject.state.url, url)
-    }
-
-    /// `perform(_:)` with `.accessibilityMoreOptionsActionPressed` delegates to the Premium upgrade
-    /// helper when the upgrade action is triggered.
-    @MainActor
-    func test_perform_accessibilityMoreOptionsActionPressed_navigateToPremiumUpgrade() async throws {
-        await subject.perform(.accessibilityMoreOptionsActionPressed(.fixture(), .archive))
-
-        let navigate = try XCTUnwrap(vaultItemMoreOptionsHelper.performActionHandlePremiumUpgrade)
-        await navigate()
-
-        XCTAssertTrue(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `perform(_:)` with `.refreshed` requests a fetch sync update, but does not force a sync.
@@ -1877,8 +1818,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         XCTAssertEqual(alert.alertActions.map(\.title), [Localizations.ok])
 
         try await alert.tapAction(title: Localizations.ok)
-
-        XCTAssertFalse(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
     /// `perform(_:)` with `.itemPressed` navigates to archive when user has Premium.

@@ -4,3 +4,10 @@ options:
 
 exclude:
   - owner: bitwarden
+  # Test-only packages (not shipped in the app).
+  - name: swift-custom-dump
+  - name: swift-issue-reporting
+  - name: swift-snapshot-testing
+  - name: swift-syntax
+  - name: ViewInspector
+  - name: xctest-dynamic-overlay
