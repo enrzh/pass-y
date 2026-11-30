@@ -4,7 +4,7 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased - slimmer app
+## Unreleased - v1.32.0 (build 10) - slimmer app
 
 - Languages reduced to 14 (English, German, Spanish, French, Portuguese incl. Brazil, Russian, Indonesian, Japanese, Chinese simplified/traditional, Hindi, Bengali, Arabic); a saved language that no longer ships falls back to the system language.
 - Removed the in-app Premium purchase, upgrade and plan-management flow (Billing screens, services, API requests, deep link constants, the `pm-31697-premium-upgrade-path` flag and its forced-off override, the three Premium illustrations); a Premium push now just triggers a full sync, and "Premium required" alerts stay informational.
