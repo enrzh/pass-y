@@ -171,6 +171,7 @@ struct ViewItemView: View {
         }
         .passYReadableWidth()
         .passYGroupedBackground()
+        .passYPullToSync { [weak store] in await store?.perform(.refresh) }
     }
 }
 
