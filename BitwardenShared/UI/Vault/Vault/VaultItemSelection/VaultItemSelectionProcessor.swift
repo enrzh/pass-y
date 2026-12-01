@@ -95,6 +95,8 @@ class VaultItemSelectionProcessor: StateProcessor<
             await refreshProfileState()
         case let .profileSwitcher(profileEffect):
             await handle(profileEffect)
+        case .refresh:
+            await refresh()
         case let .search(text):
             await searchVault(for: text)
         case .streamShowWebIcons:
@@ -149,6 +151,17 @@ class VaultItemSelectionProcessor: StateProcessor<
     }
 
     // MARK: Private Methods
+
+    /// Syncs the vault after the page was dragged down.
+    private func refresh() async {
+        await PassYPullToSync.sync(
+            errorReporter: services.errorReporter,
+            stateService: services.stateService,
+            fetch: { try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: false) },
+            showNote: { state.toast = $0 },
+            showError: { await coordinator.showErrorAlert(error: $0) },
+        )
+    }
 
     /// Handles receiving a `ProfileSwitcherAction`.
     ///

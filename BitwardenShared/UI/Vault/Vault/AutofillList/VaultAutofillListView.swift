@@ -265,6 +265,7 @@ private struct VaultAutofillListSearchableView: View {
         // Rebuilt when the set of rows changes (the incremental diff of search results crashed on the vault list).
         .id(sections.flatMap { $0.items.map(\.id) })
         .passYCardList(reservesBottomBarSpace: false)
+        .passYPullToSync { [weak store] in await store?.perform(.refresh) }
     }
 
     /// The rows of a card.
@@ -353,6 +354,7 @@ private struct VaultAutofillListSearchableView: View {
                 case let .data(sections):
                     if sections.isEmpty {
                         emptyView()
+                            .passYScrollingPullToSync { [weak store] in await store?.perform(.refresh) }
                     } else {
                         cipherListView(sections)
                     }
@@ -375,6 +377,7 @@ private struct VaultAutofillListSearchableView: View {
     private func searchContentView() -> some View {
         if store.state.showNoResults {
             SearchNoResultsView()
+                .passYPullToSync { [weak store] in await store?.perform(.refresh) }
         } else {
             cipherListView(store.state.ciphersForSearch)
         }

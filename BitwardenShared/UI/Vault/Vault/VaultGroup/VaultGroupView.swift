@@ -251,10 +251,12 @@ struct VaultGroupView: View {
             // Rebuilt when the set of result rows changes (see the home search results: the incremental diff crashed).
             .id(store.state.searchResults.map(\.id))
             .passYCardList()
+            .passYPullToSync { [weak store] in await store?.perform(.refresh) }
         } else {
             SearchNoResultsView {
                 searchVaultFilterRow(isCard: true)
             }
+            .passYPullToSync { [weak store] in await store?.perform(.refresh) }
         }
     }
 
@@ -306,9 +308,11 @@ struct VaultGroupView: View {
             }
         }
         .passYCardList()
+        .passYPullToSync { [weak store] in await store?.perform(.refresh) }
         .overlay {
             if case .data([]) = store.state.loadingState {
                 emptyView
+                    .passYScrollingPullToSync { [weak store] in await store?.perform(.refresh) }
                     .passYEmptyListState()
             }
         }

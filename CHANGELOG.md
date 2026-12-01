@@ -4,6 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - drag down to sync
+
+- Drag down to sync on the vault home (back, with a spinner that leaves after at most 4 seconds while the sync goes on), type, folder, code and trash pages, search results, empty pages, the item page, My folders, the AutoFill lists (passwords, passkeys, codes, insert text) and the list for adding a code to a login. Send already had it.
+- A drag-down sync that cannot reach the server shows a short note instead of an error dialog.
+
 ## Unreleased - v1.32.0 (build 10) - slimmer app
 
 - Languages reduced to 14 (English, German, Spanish, French, Portuguese incl. Brazil, Russian, Indonesian, Japanese, Chinese simplified/traditional, Hindi, Bengali, Arabic); a saved language that no longer ships falls back to the system language.
