@@ -147,6 +147,8 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             await fetchInitialSyncIfNecessary()
         case let .profileSwitcher(profileEffect):
             await handle(profileEffect)
+        case .refresh:
+            await refresh()
         case let .search(text):
             await searchVault(for: text)
         case .streamAutofillItems:
@@ -231,6 +233,17 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             )
         }
         return NewCipherOptions(uri: appExtensionDelegate?.uri)
+    }
+
+    /// Syncs the vault after the page was dragged down.
+    private func refresh() async {
+        await PassYPullToSync.sync(
+            errorReporter: services.errorReporter,
+            stateService: services.stateService,
+            fetch: { try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: false) },
+            showNote: { state.toast = $0 },
+            showError: { await coordinator.showErrorAlert(error: $0) },
+        )
     }
 
     /// Fetches initial sync if necessary, checking if the user has synced before.

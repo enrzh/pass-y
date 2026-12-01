@@ -401,15 +401,13 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     /// Refreshes the vault group's contents.
     ///
     private func refreshVaultGroup() async {
-        do {
-            try await services.vaultRepository.fetchSync(
-                forceSync: true,
-                isPeriodic: false,
-            )
-        } catch {
-            await coordinator.showErrorAlert(error: error)
-            services.errorReporter.log(error: error)
-        }
+        await PassYPullToSync.sync(
+            errorReporter: services.errorReporter,
+            stateService: services.stateService,
+            fetch: { try await services.vaultRepository.fetchSync(forceSync: true, isPeriodic: false) },
+            showNote: { state.toast = $0 },
+            showError: { await coordinator.showErrorAlert(error: $0) },
+        )
     }
 
     /// Searches the vault using the provided string and sets to state any matching results.

@@ -81,6 +81,17 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
 
     // MARK: Tests
 
+    /// `perform(_:)` with `.refresh` syncs the vault if the server has changes.
+    @MainActor
+    func test_perform_refresh_viewItem() async {
+        await subject.perform(.refresh)
+
+        XCTAssertTrue(vaultRepository.fetchSyncCalled)
+        XCTAssertEqual(vaultRepository.fetchSyncForceSync, false)
+        XCTAssertEqual(vaultRepository.fetchSyncIsPeriodic, false)
+        XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
+    }
+
     /// `didMoveCipher(_:to:)` displays a toast after the cipher is moved to the organization.
     @MainActor
     func test_didMoveCipher() {

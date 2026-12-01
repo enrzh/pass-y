@@ -129,6 +129,7 @@ private struct SearchableVaultListView: View {
             }
         }
         .passYCardList()
+        .passYPullToSync { [weak store] in await store?.perform(.refreshVault) }
         .animation(.easeInOut, value: store.state.importLoginsSetupProgress == .setUpLater)
         .animation(.easeInOut, value: store.state.importLoginsSetupProgress == .complete)
     }
@@ -157,12 +158,14 @@ private struct SearchableVaultListView: View {
             .id(store.state.searchResults.map(\.id))
             .passYSelectEditMode(isSelecting: store.state.isSelecting, listIsEditing: $listIsEditing)
             .passYCardList()
+            .passYPullToSync { [weak store] in await store?.perform(.refreshVault) }
             // Code rows among the results count down from one clock (only while the search list exists).
             .passYCountdownClock(timeProvider: timeProvider)
         } else {
             SearchNoResultsView {
                 searchVaultFilterRow(isCard: true)
             }
+            .passYPullToSync { [weak store] in await store?.perform(.refreshVault) }
         }
     }
 
@@ -244,6 +247,7 @@ private struct SearchableVaultListView: View {
             }
             .passYButtonStyle(.primary)
         }
+        .passYScrollingPullToSync { [weak store] in await store?.perform(.refreshVault) }
         .passYEmptyListState()
     }
 
@@ -290,6 +294,7 @@ private struct SearchableVaultListView: View {
             }
         }
         .passYCardList()
+        .passYPullToSync { [weak store] in await store?.perform(.refreshVault) }
     }
 
     /// A home section with the collapse chevron of its header (the collapsed state persists per account).
@@ -784,11 +789,6 @@ struct VaultListView: View {
             .onChange(of: store.state.searchVaultFilterType) { _ in
                 Task { await store.perform(.search(store.state.searchText)) }
             }
-            // ui-r9-fix: no pull-to-refresh on the vault home. The system refresh control (a replicator layer in the
-            // navigation bar) started on its own after unlocking and kept spinning for as long as the sync took (proved
-            // with the animation dump: `_UIRefreshControlModernReplicatorView`, minutes under load); XCUITest then never
-            // saw the app idle ("App animations complete notification not received"). Syncing stays available as
-            // "Sync now" in the avatar menu (and happens on appearing, as before). Apple Passwords has no pull either.
         }
         .navigationBar(title: store.state.navigationTitle, titleDisplayMode: .large)
         .toolbar {

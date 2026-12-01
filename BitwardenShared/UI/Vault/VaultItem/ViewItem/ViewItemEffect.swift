@@ -14,6 +14,9 @@ enum ViewItemEffect: Equatable {
     /// The delete option was pressed.
     case deletePressed
 
+    /// The page was dragged down to sync.
+    case refresh
+
     /// Toggles displaying one or multiple collections.
     case toggleDisplayMultipleCollections
 

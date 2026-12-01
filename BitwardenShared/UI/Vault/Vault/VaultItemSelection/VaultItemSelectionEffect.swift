@@ -19,6 +19,9 @@ enum VaultItemSelectionEffect: Equatable {
     /// A forwarded profile switcher effect.
     case profileSwitcher(ProfileSwitcherEffect)
 
+    /// The page was dragged down to sync.
+    case refresh
+
     /// Searches based on the keyword.
     case search(String)
 
