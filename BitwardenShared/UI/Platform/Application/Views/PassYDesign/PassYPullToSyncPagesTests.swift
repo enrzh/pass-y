@@ -43,6 +43,25 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         }
     }
 
+    /// The home page goes from loading to its items, as after unlocking, without a refresh control starting.
+    @MainActor
+    func test_vaultHome_doesNotRefreshByItselfWhileLoading() throws {
+        let processor = MockProcessor<VaultListState, VaultListAction, VaultListEffect>(
+            state: VaultListState(loadingState: .loading(nil)),
+        )
+        let view = VaultListView(store: Store(processor: processor), timeProvider: MockTimeProvider(.mockTime(Date())))
+        let controller = UINavigationController(rootViewController: UIHostingController(rootView: view))
+        try host(controller)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+
+        processor.state.loadingState = .data(items())
+        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 2))
+
+        XCTAssertFalse(refreshControls(in: controller.view).contains(where: \.isRefreshing))
+        XCTAssertFalse(processor.effects.contains { if case .refreshVault = $0 { true } else { false } })
+    }
+
     @MainActor
     func test_vaultGroup() throws {
         for sections in [[], items()] {
@@ -147,13 +166,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         line: UInt = #line,
     ) throws {
         let controller = UIHostingController(rootView: NavigationStack { view })
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        hostWindow?.isHidden = true
-        let hostWindow = UIWindow(windowScene: scene)
-        hostWindow.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-        hostWindow.rootViewController = controller
-        hostWindow.makeKeyAndVisible()
-        self.hostWindow = hostWindow
+        try host(controller)
         waitFor { !self.refreshControls(in: controller.view).isEmpty }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
 
@@ -169,6 +182,18 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
             let after = processor.effects.filter(isSync).count
             XCTAssertGreaterThan(after, before, "control \(index) does not sync", file: file, line: line)
         }
+    }
+
+    /// Shows the controller in a window of the app's scene.
+    @MainActor
+    private func host(_ controller: UIViewController) throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        hostWindow?.isHidden = true
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        hostWindow = window
     }
 
     @MainActor
