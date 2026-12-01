@@ -94,6 +94,17 @@ class VaultAutofillListProcessorTests: BitwardenTestCase { // swiftlint:disable:
 
     // MARK: Tests
 
+    /// `perform(_:)` with `.refresh` syncs the vault if the server has changes.
+    @MainActor
+    func test_perform_refresh_autofillList() async {
+        await subject.perform(.refresh)
+
+        XCTAssertTrue(vaultRepository.fetchSyncCalled)
+        XCTAssertEqual(vaultRepository.fetchSyncForceSync, false)
+        XCTAssertEqual(vaultRepository.fetchSyncIsPeriodic, false)
+        XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
+    }
+
     /// `init(appExtensionDelegate:coordinator:services:state:)` initializes
     /// the search process mediator.
     func test_init() {

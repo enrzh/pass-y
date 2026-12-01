@@ -20,6 +20,7 @@ struct FoldersView: View {
             .overlay {
                 if store.state.folders.isEmpty {
                     empty
+                        .passYScrollingPullToSync { [weak store] in await store?.perform(.refresh) }
                         .passYEmptyListState()
                 }
             }
@@ -73,6 +74,7 @@ struct FoldersView: View {
             }
         }
         .passYCardList(reservesBottomBarSpace: false)
+        .passYPullToSync { [weak store] in await store?.perform(.refresh) }
         .passYReadableWidth()
     }
 }

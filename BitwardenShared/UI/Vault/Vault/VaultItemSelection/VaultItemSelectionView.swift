@@ -164,6 +164,7 @@ private struct VaultItemSelectionSearchableView: View {
                 }
                 .passYButtonStyle(.primary)
             }
+            .passYScrollingPullToSync { [weak store] in await store?.perform(.refresh) }
         } else {
             matchingItemsView()
         }
@@ -187,6 +188,7 @@ private struct VaultItemSelectionSearchableView: View {
             }
         }
         .passYCardList(reservesBottomBarSpace: false)
+        .passYPullToSync { [weak store] in await store?.perform(.refresh) }
     }
 
     /// A view for displaying the cipher search results.
@@ -194,6 +196,7 @@ private struct VaultItemSelectionSearchableView: View {
     private func searchContentView() -> some View {
         if store.state.showNoResults {
             SearchNoResultsView()
+                .passYPullToSync { [weak store] in await store?.perform(.refresh) }
         } else {
             searchResultItemsView()
         }
@@ -213,6 +216,7 @@ private struct VaultItemSelectionSearchableView: View {
         // Rebuilt when the set of result rows changes (the incremental diff of search results crashed).
         .id(store.state.searchResults.map(\.id))
         .passYCardList(reservesBottomBarSpace: false)
+        .passYPullToSync { [weak store] in await store?.perform(.refresh) }
     }
 
     /// A view for displaying a `VaultListItem`.

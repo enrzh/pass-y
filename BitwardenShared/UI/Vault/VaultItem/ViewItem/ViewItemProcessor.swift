@@ -176,6 +176,8 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
                 services.errorReporter.log(error: error)
                 coordinator.showAlert(.defaultAlert(title: Localizations.anErrorHasOccurred))
             }
+        case .refresh:
+            await refresh()
         case .totpCodeExpired:
             await updateTOTPCode()
         case .unarchivePressed:
@@ -273,6 +275,17 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
 
 private extension ViewItemProcessor {
     // MARK: Private Methods
+
+    /// Syncs the vault after the page was dragged down.
+    private func refresh() async {
+        await PassYPullToSync.sync(
+            errorReporter: services.errorReporter,
+            stateService: services.stateService,
+            fetch: { try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: false) },
+            showNote: { state.toast = $0 },
+            showError: { await coordinator.showErrorAlert(error: $0) },
+        )
+    }
 
     /// Archives a cipher.
     ///

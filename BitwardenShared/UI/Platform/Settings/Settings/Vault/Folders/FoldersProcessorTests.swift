@@ -45,6 +45,16 @@ class FoldersProcessorTests: BitwardenTestCase {
 
     // MARK: Tests
 
+    /// `perform(_:)` with `.refresh` syncs the vault if the server has changes.
+    @MainActor
+    func test_perform_refresh() async {
+        await subject.perform(.refresh)
+
+        XCTAssertTrue(settingsRepository.fetchSyncCalled)
+        XCTAssertEqual(settingsRepository.fetchSyncForceSync, false)
+        XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
+    }
+
     /// `folderAdded()` delegate method shows the expected toast.
     @MainActor
     func test_delegate_folderAdded() {

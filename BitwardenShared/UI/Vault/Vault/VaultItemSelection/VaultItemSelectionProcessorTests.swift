@@ -83,6 +83,17 @@ class VaultItemSelectionProcessorTests: BitwardenTestCase { // swiftlint:disable
 
     // MARK: Tests
 
+    /// `perform(_:)` with `.refresh` syncs the vault if the server has changes.
+    @MainActor
+    func test_perform_refresh_itemSelection() async {
+        await subject.perform(.refresh)
+
+        XCTAssertTrue(vaultRepository.fetchSyncCalled)
+        XCTAssertEqual(vaultRepository.fetchSyncForceSync, false)
+        XCTAssertEqual(vaultRepository.fetchSyncIsPeriodic, false)
+        XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
+    }
+
     /// `init(coordinator:services:state:userVerificationHelper:vaultItemMoreOptionsHelper:)` initializes
     /// the search process mediator.
     func test_init() {

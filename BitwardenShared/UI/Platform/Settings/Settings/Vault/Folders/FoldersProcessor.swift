@@ -11,6 +11,7 @@ final class FoldersProcessor: StateProcessor<FoldersState, FoldersAction, Folder
 
     typealias Services = HasErrorReporter
         & HasSettingsRepository
+        & HasStateService
 
     // MARK: Properties
 
@@ -43,6 +44,8 @@ final class FoldersProcessor: StateProcessor<FoldersState, FoldersAction, Folder
 
     override func perform(_ effect: FoldersEffect) async {
         switch effect {
+        case .refresh:
+            await refresh()
         case .streamFolders:
             await streamFolders()
         }
@@ -61,6 +64,17 @@ final class FoldersProcessor: StateProcessor<FoldersState, FoldersAction, Folder
     }
 
     // MARK: Private Methods
+
+    /// Syncs the vault after the page was dragged down.
+    private func refresh() async {
+        await PassYPullToSync.sync(
+            errorReporter: services.errorReporter,
+            stateService: services.stateService,
+            fetch: { try await services.settingsRepository.fetchSync(forceSync: false) },
+            showNote: { state.toast = $0 },
+            showError: { await coordinator.showErrorAlert(error: $0) },
+        )
+    }
 
     /// Stream the list of folders
     private func streamFolders() async {
