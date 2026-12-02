@@ -8,23 +8,32 @@ import SwiftUI
 ///
 /// The system spinner stays for as long as the refresh action runs, and a sync can take minutes on a bad connection
 /// (that is why the vault home once lost its refresh control). The action therefore waits only briefly and leaves the
-/// sync running, which also keeps the sync alive when a list is rebuilt while new rows arrive.
+/// sync running, which also keeps the sync alive when a list is rebuilt while new rows arrive. A sync with nothing to
+/// fetch ends at once, so the spinner also stays for a minimum time to show that the pull was taken.
 ///
 @MainActor
 enum PassYPullToSync {
+    /// The shortest time the spinner stays.
+    static let minimumSpinnerTime: Duration = .seconds(1)
+
     /// The longest time the spinner stays.
     static let maximumSpinnerTime: Duration = .seconds(4)
 
-    /// Starts a sync and returns when it finished or after `limit`, whichever comes first.
+    /// Starts a sync and returns when it finished or after `limit`, whichever comes first, but not before `minimum`
+    /// has passed.
     ///
     /// - Parameters:
+    ///   - minimum: The shortest time to wait, counted from the start. A shorter `limit` wins.
     ///   - limit: The longest time to wait for the sync.
     ///   - sync: The sync to run. It is not cancelled when this method returns.
     ///
     static func run(
+        minimum: Duration = minimumSpinnerTime,
         limit: Duration = maximumSpinnerTime,
         _ sync: @escaping @MainActor @Sendable () async -> Void,
     ) async {
+        let clock = ContinuousClock()
+        let earliestEnd = clock.now.advanced(by: min(minimum, limit))
         let (finished, continuation) = AsyncStream<Void>.makeStream()
         Task {
             await sync()
@@ -36,6 +45,8 @@ enum PassYPullToSync {
         }
         for await _ in finished {}
         timer.cancel()
+        // Returns at once when the time has already passed or the refresh was cancelled.
+        try? await clock.sleep(until: earliestEnd)
     }
 
     /// Syncs for a page that keeps showing the saved items: a cancelled sync is silent, a missing session or an

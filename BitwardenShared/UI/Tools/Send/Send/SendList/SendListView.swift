@@ -244,7 +244,7 @@ struct SendListView: View {
                 setSearching: { store.send(.searchStateChanged(isSearching: $0)) },
             )
             .autocorrectionDisabled(true)
-            .refreshable { [weak store] in
+            .passYPullToSync { [weak store] in
                 await store?.perform(.refresh)
             }
             .navigationBar(
