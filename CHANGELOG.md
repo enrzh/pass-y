@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - NFC code kept, switched off
+
+- The NFC reader and the YubiKey screen are back in the source but off: `PassYNFC.isEnabled` is `false`, the YubiKey method is not listed, and the NFC entitlement and usage text stay out of the app, so builds still contain no NFC (as in build 12). How to turn it on again: comment on `PassYNFC` in `NFCReaderService.swift`.
+
 ## Unreleased - v1.32.0 (build 12) - no NFC, drag-down spinner
 
 - The drag-down spinner now stays for at least one second (still at most four), also on Send; before, it vanished at once when there was nothing new on the server.
