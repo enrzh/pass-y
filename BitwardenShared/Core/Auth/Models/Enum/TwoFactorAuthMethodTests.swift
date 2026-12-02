@@ -38,7 +38,7 @@ class TwoFactorAuthMethodTests: BitwardenTestCase {
         XCTAssertEqual(TwoFactorAuthMethod.authenticatorApp.priority, 1)
         XCTAssertEqual(TwoFactorAuthMethod.email.priority, 0)
         XCTAssertEqual(TwoFactorAuthMethod.duo.priority, 2)
-        XCTAssertEqual(TwoFactorAuthMethod.yubiKey.priority, 3)
+        XCTAssertEqual(TwoFactorAuthMethod.yubiKey.priority, -1)
         XCTAssertEqual(TwoFactorAuthMethod.u2F.priority, -1)
         XCTAssertEqual(TwoFactorAuthMethod.remember.priority, -1)
         XCTAssertEqual(TwoFactorAuthMethod.duoOrganization.priority, 10)

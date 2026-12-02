@@ -153,7 +153,6 @@
 "UseAnotherTwoStepMethod" = "Gunakan metode masuk dua langkah lainnya";
 "VerificationEmailNotSent" = "Tidak dapat mengirim email verifikasi. Coba lagi.";
 "VerificationEmailSent" = "Email verifikasi terkirim";
-"YubiKeyTitle" = "Kunci Keamanan YubiKey";
 "AddNewAttachment" = "Tambah Lampiran Baru";
 "Attachments" = "Lampiran";
 "UnableToDownloadFile" = "Tidak bisa mengunduh berkas.";
@@ -271,9 +270,7 @@
 "StartsWith" = "Dimulai dengan";
 "MatchDetection" = "Deteksi kecocokan";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"HoldYubikeyNearTop" = "Pegang Yubikey di dekat bagian atas perangkat.";
 "TryAgain" = "Coba Lagi";
-"YubiKeyInstructionIos" = "Untuk melanjutkan, pegang YubiKey NEO Anda pada bagian belakang perangkat.";
 "AutofillActivated" = "Isi Otomatis diaktifkan!";
 "AutofillSetup" = "Sekarang login Anda bisa diakses dengan mudah dari keyboard saat masuk ke apl atau lewat situs web.";
 "AutofillSetup2" = "Kami menyarankan untuk menonaktifkan apl Isi Otomatis lain di Setelan jika Anda tidak berencana menggunakannya.";

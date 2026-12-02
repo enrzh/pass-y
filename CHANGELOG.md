@@ -4,9 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased - drag down to sync stays visible
+## Unreleased - v1.32.0 (build 12) - no NFC, drag-down spinner
 
 - The drag-down spinner now stays for at least one second (still at most four), also on Send; before, it vanished at once when there was nothing new on the server.
+
+- Removed NFC and the YubiKey two-step login: the NFC entitlement and permission text, the NFC reader, the YubiKey screen and its strings and illustration. Apple's review asked for an NFC hardware demo, and Pass-Y only had NFC for reading a YubiKey. An account whose only two-step method is YubiKey can no longer sign in to Pass-Y (use another method on the server first); YubiKey is no longer listed among the two-step methods.
 
 ## Unreleased - v1.32.0 (build 11) - drag down to sync
 

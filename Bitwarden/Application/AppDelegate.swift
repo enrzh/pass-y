@@ -80,7 +80,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let services = ServiceContainer.shared(
             application: UIApplication.shared,
             errorReporter: { ErrorReporterFactory.makeDefaultErrorReporter() },
-            nfcReaderService: { DefaultNFCReaderService() },
         )
         // Pass-Y "Sync layout with iCloud" runs in the main app only (does nothing unless switched on). It needs the
         // services for the website icons setting, which it syncs with the layout.

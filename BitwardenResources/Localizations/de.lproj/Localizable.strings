@@ -153,7 +153,6 @@
 "UseAnotherTwoStepMethod" = "Verwende eine andere Zwei-Faktor Authentifizierungsmethode";
 "VerificationEmailNotSent" = "Bestätigungsmail konnte nicht gesendet werden. Erneut versuchen.";
 "VerificationEmailSent" = "Verifizierung-E-Mail versendet";
-"YubiKeyTitle" = "YubiKey Sicherheitsschlüssel";
 "AddNewAttachment" = "Neuen Anhang hinzufügen";
 "Attachments" = "Anhänge";
 "UnableToDownloadFile" = "Datei kann nicht heruntergeladen werden.";
@@ -272,9 +271,7 @@
 "StartsWith" = "Beginnt mit";
 "MatchDetection" = "Übereinstimmungserkennung";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"HoldYubikeyNearTop" = "Halte deinen Yubikey an den oberen Bereich deines Geräts.";
 "TryAgain" = "Versuche es erneut";
-"YubiKeyInstructionIos" = "Um fortzufahren, halte deinen YubiKey NEO gegen die Rückseite des Gerätes.";
 "AutofillActivated" = "Auto-Ausfüllen aktiviert!";
 "AutofillSetup" = "Du kannst nun direkt von der Tastatur auf deine Zugangsdaten zugreifen, wenn du dich auf Webseiten oder in Apps anmeldest.";
 "AutofillSetup2" = "Wir empfehlen alle anderen Auto Ausfüllen Apps in den Einstellungen zu deaktivieren wenn du sie nicht nutzt.";

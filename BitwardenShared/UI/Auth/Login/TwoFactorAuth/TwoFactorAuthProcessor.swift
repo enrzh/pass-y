@@ -22,7 +22,6 @@ final class TwoFactorAuthProcessor: StateProcessor<TwoFactorAuthState, TwoFactor
         & HasAuthService
         & HasEnvironmentService
         & HasErrorReporter
-        & HasNFCReaderService
 
     // MARK: Private Properties
 
@@ -54,10 +53,6 @@ final class TwoFactorAuthProcessor: StateProcessor<TwoFactorAuthState, TwoFactor
         setUpState()
     }
 
-    deinit {
-        services.nfcReaderService.stopReading()
-    }
-
     // MARK: Methods
 
     override func perform(_ effect: TwoFactorAuthEffect) async {
@@ -71,15 +66,11 @@ final class TwoFactorAuthProcessor: StateProcessor<TwoFactorAuthState, TwoFactor
             authenticateWithWebAuthn()
         case .continueTapped:
             await login()
-        case .listenForNFC:
-            await listenForNFC()
         case let .receivedDuoToken(duoToken):
             state.verificationCode = duoToken
             await login()
         case .resendEmailTapped:
             await sendVerificationCodeEmail()
-        case .tryAgainTapped:
-            services.nfcReaderService.startReading()
         }
     }
 
@@ -114,22 +105,6 @@ final class TwoFactorAuthProcessor: StateProcessor<TwoFactorAuthState, TwoFactor
             state.authMethod = authMethod
         default:
             state.authMethod = authMethod
-        }
-    }
-
-    /// Listens for a Yubikey NFC tag.
-    private func listenForNFC() async {
-        do {
-            services.nfcReaderService.startReading()
-            for try await result in try await services.nfcReaderService.resultPublisher() {
-                guard let result else { continue }
-                state.verificationCode = result
-                await login()
-                break
-            }
-        } catch {
-            services.errorReporter.log(error: error)
-            await coordinator.showErrorAlert(error: error)
         }
     }
 
@@ -206,10 +181,12 @@ final class TwoFactorAuthProcessor: StateProcessor<TwoFactorAuthState, TwoFactor
     private func setUpState() {
         guard let providersAvailable = state.authMethodsData.providersAvailable else { return }
         // Determine all the available auth methods for the user. The recovery code is not offered: it only
-        // opened the web vault in the browser, and Pass-Y has no web vault link.
+        // opened the web vault in the browser, and Pass-Y has no web vault link. YubiKey is not offered either: it
+        // needs NFC, which Pass-Y does not use.
         let availableMethods = providersAvailable
             .sorted()
             .compactMap(TwoFactorAuthMethod.init)
+            .filter { $0 != .yubiKey }
         state.availableAuthMethods = availableMethods
 
         // The default two-factor auth provider is the one with the highest priority.
