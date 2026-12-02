@@ -62,6 +62,28 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         XCTAssertFalse(processor.effects.contains { if case .refreshVault = $0 { true } else { false } })
     }
 
+    /// A pull whose sync ends at once still shows the spinner for the minimum time.
+    @MainActor
+    func test_spinnerStaysAfterAQuickSync() throws {
+        let processor = MockProcessor<VaultListState, VaultListAction, VaultListEffect>(
+            state: VaultListState(loadingState: .data(items())),
+        )
+        let view = VaultListView(store: Store(processor: processor), timeProvider: MockTimeProvider(.mockTime(Date())))
+        let controller = UIHostingController(rootView: NavigationStack { view })
+        try host(controller)
+        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        let control = try XCTUnwrap(refreshControls(in: controller.view).first)
+
+        control.beginRefreshing()
+        control.sendActions(for: .valueChanged)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+
+        XCTAssertTrue(processor.effects.contains { if case .refreshVault = $0 { true } else { false } })
+        XCTAssertTrue(control.isRefreshing)
+        waitFor { !control.isRefreshing }
+    }
+
     @MainActor
     func test_vaultGroup() throws {
         for sections in [[], items()] {

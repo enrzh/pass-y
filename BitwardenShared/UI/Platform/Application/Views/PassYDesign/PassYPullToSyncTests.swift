@@ -38,7 +38,7 @@ class PassYPullToSyncTests: BitwardenTestCase {
     func test_run_returnsWhenFinished() async {
         var finished = false
 
-        await PassYPullToSync.run(limit: .seconds(60)) { finished = true }
+        await PassYPullToSync.run(minimum: .zero, limit: .seconds(60)) { finished = true }
 
         XCTAssertTrue(finished)
     }
@@ -51,7 +51,7 @@ class PassYPullToSyncTests: BitwardenTestCase {
         var finished = false
         var wasCancelled = false
 
-        await PassYPullToSync.run(limit: .milliseconds(50)) {
+        await PassYPullToSync.run(minimum: .zero, limit: .milliseconds(50)) {
             for await _ in gate {}
             wasCancelled = Task.isCancelled
             finished = true
@@ -62,6 +62,28 @@ class PassYPullToSyncTests: BitwardenTestCase {
         release.finish()
         await fulfillment(of: [done], timeout: 10)
         XCTAssertFalse(wasCancelled)
+    }
+
+    /// `run(minimum:limit:_:)` keeps waiting for the minimum time after a sync that ended at once.
+    @MainActor
+    func test_run_waitsForMinimum() async {
+        let clock = ContinuousClock()
+        let start = clock.now
+
+        await PassYPullToSync.run(minimum: .milliseconds(300), limit: .seconds(60)) {}
+
+        XCTAssertGreaterThanOrEqual(start.duration(to: clock.now), .milliseconds(300))
+    }
+
+    /// `run(minimum:limit:_:)` never waits longer for the minimum than for the limit.
+    @MainActor
+    func test_run_limitWinsOverMinimum() async {
+        let clock = ContinuousClock()
+        let start = clock.now
+
+        await PassYPullToSync.run(minimum: .seconds(60), limit: .milliseconds(50)) {}
+
+        XCTAssertLessThan(start.duration(to: clock.now), .seconds(30))
     }
 
     /// A cancelled sync is silent.
