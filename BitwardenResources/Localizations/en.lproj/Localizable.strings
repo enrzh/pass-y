@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "Use another two-step login method";
 "VerificationEmailNotSent" = "Could not send verification email. Try again.";
 "VerificationEmailSent" = "Verification email sent";
+"YubiKeyTitle" = "YubiKey security key";
 "AddNewAttachment" = "Add new attachment";
 "Attachments" = "Attachments";
 "UnableToDownloadFile" = "Unable to download file.";
@@ -269,7 +270,9 @@
 "RegEx" = "Regular expression";
 "StartsWith" = "Starts with";
 "MatchDetection" = "Match detection";
+"HoldYubikeyNearTop" = "Hold your Yubikey near the top of the device.";
 "TryAgain" = "Try again";
+"YubiKeyInstructionIos" = "To continue, hold your YubiKey NEO against the back of the device.";
 "AutofillActivated" = "AutoFill activated!";
 "AutofillSetup" = "Your logins are now easily accessible right from your keyboard while logging into apps and websites.";
 "AutofillSetup2" = "We recommend disabling any other AutoFill apps under Settings if you do not plan to use them.";

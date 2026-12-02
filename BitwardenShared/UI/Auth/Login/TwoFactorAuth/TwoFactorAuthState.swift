@@ -76,4 +76,14 @@ struct TwoFactorAuthState: Equatable, Sendable {
             nil
         }
     }
+
+    /// The image asset to display for the auth method.
+    var detailImageAsset: ImageAsset? {
+        switch authMethod {
+        case .yubiKey:
+            Asset.Images.Illustrations.yubikey
+        default:
+            nil
+        }
+    }
 }

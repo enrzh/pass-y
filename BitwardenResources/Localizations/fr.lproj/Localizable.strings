@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "Utiliser une autre méthode d'authentification à deux facteurs";
 "VerificationEmailNotSent" = "Impossible d'envoyer le courriel de vérification. Essayez à nouveau.";
 "VerificationEmailSent" = "Courriel de vérification envoyé";
+"YubiKeyTitle" = "Clé de sécurité YubiKey Neo";
 "AddNewAttachment" = "Ajouter une nouvelle pièce jointe";
 "Attachments" = "Pièces jointes";
 "UnableToDownloadFile" = "Impossible de télécharger le fichier.";
@@ -270,7 +271,9 @@
 "StartsWith" = "Commence par";
 "MatchDetection" = "Détection de correspondance";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "Gardez votre Yubikey près du haut de l'appareil.";
 "TryAgain" = "Réessayer";
+"YubiKeyInstructionIos" = "Pour continuer, gardez votre Yubikey NEO à l'arrière de l'appareil.";
 "AutofillActivated" = "Saisie automatique activée !";
 "AutofillSetup" = "Vos identifiants sont désormais facilement accessibles directement depuis votre clavier lorsque vous vous connectez à des applications et des sites web.";
 "AutofillSetup2" = "Nous vous recommandons de désactiver toutes les autres applications disponibles dans \"Préremplir mots de passe\" dans les Réglages d'iOS si vous n'avez pas l'intention de les utiliser.";

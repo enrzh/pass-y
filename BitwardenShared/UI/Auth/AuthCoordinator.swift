@@ -61,6 +61,7 @@ final class AuthCoordinator: NSObject, // swiftlint:disable:this type_body_lengt
         & HasErrorAlertServices.ErrorAlertServices
         & HasErrorReporter
         & HasGeneratorRepository
+        & HasNFCReaderService
         & HasNotificationCenterService
         & HasOfflineCopyService
         & HasOrganizationAPIService

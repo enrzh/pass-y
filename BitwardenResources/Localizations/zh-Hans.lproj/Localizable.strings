@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "使用其他两步登录方式";
 "VerificationEmailNotSent" = "无法发送验证电子邮件。请重试。";
 "VerificationEmailSent" = "验证电子邮件已发送";
+"YubiKeyTitle" = "YubiKey 安全密钥";
 "AddNewAttachment" = "添加新附件";
 "Attachments" = "附件";
 "UnableToDownloadFile" = "无法下载文件。";
@@ -270,7 +271,9 @@
 "StartsWith" = "开始于";
 "MatchDetection" = "匹配检测";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "将您的 YubiKey 靠近设备的顶部。";
 "TryAgain" = "重试";
+"YubiKeyInstructionIos" = "要继续，请将您的 YubiKey NEO 靠在设备背面。";
 "AutofillActivated" = "自动填充已激活！";
 "AutofillSetup" = "现在，当登录 App 和网站时，您可以通过键盘轻松访问您的登录。";
 "AutofillSetup2" = "我们建议您在「设置」里禁用其它您不再使用的自动填充 App 。";

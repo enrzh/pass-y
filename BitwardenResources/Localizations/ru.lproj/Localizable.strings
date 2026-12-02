@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "Использовать другой метод двухэтапной аутентификации";
 "VerificationEmailNotSent" = "Не удалось отправить письмо подтверждения. Повторить.";
 "VerificationEmailSent" = "Отправлено письмо подтверждения.";
+"YubiKeyTitle" = "Ключ безопасности YubiKey";
 "AddNewAttachment" = "Добавить новое вложение";
 "Attachments" = "Вложения";
 "UnableToDownloadFile" = "Не удается загрузить файл.";
@@ -270,7 +271,9 @@
 "StartsWith" = "Начинается с";
 "MatchDetection" = "Обнаружение совпадений";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "Удерживайте Yubikey в верхней части устройства.";
 "TryAgain" = "Попробуйте снова";
+"YubiKeyInstructionIos" = "Для продолжения, удерживайте YubiKey NEO у задней панели устройства.";
 "AutofillActivated" = "Автозаполнение активировано!";
 "AutofillSetup" = "Теперь ваши логины легко доступны прямо с клавиатуры при входе в приложения и на сайты.";
 "AutofillSetup2" = "Рекомендуется отключить все другие приложения автозаполнения в настройках, если вы не планируете их использовать.";
