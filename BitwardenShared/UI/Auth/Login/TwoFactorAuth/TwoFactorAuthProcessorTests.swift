@@ -21,7 +21,6 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
     var coordinator: MockCoordinator<AuthRoute, AuthEvent>!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
-    var nfcReaderService: MockNFCReaderService!
     var subject: TwoFactorAuthProcessor!
 
     // MARK: Setup & Teardown
@@ -34,7 +33,6 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
         coordinator = MockCoordinator<AuthRoute, AuthEvent>()
         environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
-        nfcReaderService = MockNFCReaderService()
 
         subject = TwoFactorAuthProcessor(
             coordinator: coordinator.asAnyCoordinator(),
@@ -43,7 +41,6 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
                 authService: authService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
-                nfcReaderService: nfcReaderService,
             ),
             state: TwoFactorAuthState(),
         )
@@ -57,7 +54,6 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
         coordinator = nil
         environmentService = nil
         errorReporter = nil
-        nfcReaderService = nil
         subject = nil
     }
 
@@ -76,7 +72,7 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
             state: state,
         )
 
-        XCTAssertEqual(subject.state.availableAuthMethods, [.authenticatorApp, .email, .yubiKey])
+        XCTAssertEqual(subject.state.availableAuthMethods, [.authenticatorApp, .email])
         XCTAssertEqual(subject.state.displayEmail, "sh***@example.com")
     }
 
@@ -479,39 +475,6 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
         XCTAssertEqual(coordinator.errorAlertsShown.last as? IdentityTokenRequestError, error)
     }
 
-    /// `perform(_:)` with `.listenForNFC` starts listening for NFC tags and attempts login if one is read.
-    @MainActor
-    func test_perform_listenForNFC() {
-        nfcReaderService.resultSubject.value = "NFC_TAG_VALUE"
-        subject.state.unlockMethod = .password("password123")
-
-        let task = Task {
-            await subject.perform(.listenForNFC)
-        }
-
-        waitFor(!coordinator.events.isEmpty)
-        task.cancel()
-
-        XCTAssertTrue(nfcReaderService.didStartReading)
-        XCTAssertEqual(subject.state.verificationCode, "NFC_TAG_VALUE")
-        XCTAssertEqual(coordinator.events, [.didCompleteAuth])
-        XCTAssertEqual(authRepository.unlockVaultPassword, "password123")
-
-        subject = nil
-        XCTAssertTrue(nfcReaderService.didStopReading)
-    }
-
-    /// `perform(_:)` with `.listenForNFC` logs an error and shows an alert if listening for NFC tags fails.
-    @MainActor
-    func test_perform_listenForNFC_error() async {
-        nfcReaderService.resultSubject.send(completion: .failure(BitwardenTestError.example))
-
-        await subject.perform(.listenForNFC)
-
-        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
-        XCTAssertEqual(coordinator.errorAlertsShown.last as? BitwardenTestError, .example)
-    }
-
     /// `perform(_:)` with `.receivedDuoToken` handles an error correctly.
     @MainActor
     func test_perform_receivedDuoToken_failure() async {
@@ -622,16 +585,6 @@ class TwoFactorAuthProcessorTests: BitwardenTestCase { // swiftlint:disable:this
         XCTAssertEqual(coordinator.loadingOverlaysShown.last, LoadingOverlayState(title: Localizations.submitting))
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.verificationEmailSent))
         XCTAssertTrue(authService.sentNewDeviceOtp)
-    }
-
-    /// `perform(_:)` with `.tryAgainTapped` starts reading NFC tags.
-    @MainActor
-    func test_perform_tryAgainTapped() async {
-        subject.state.authMethod = .yubiKey
-
-        await subject.perform(.tryAgainTapped)
-
-        XCTAssertTrue(nfcReaderService.didStartReading)
     }
 
     /// `receive(_:)` with `.authMethodSelected` updates the value in the state.

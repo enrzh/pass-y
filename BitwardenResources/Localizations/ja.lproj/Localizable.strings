@@ -153,7 +153,6 @@
 "UseAnotherTwoStepMethod" = "他の2段階認証方法を使用";
 "VerificationEmailNotSent" = "確認メールを送信できませんでした。やり直してください。";
 "VerificationEmailSent" = "確認メールを送信しました。";
-"YubiKeyTitle" = "YubiKey セキュリティキー";
 "AddNewAttachment" = "添付ファイルを追加";
 "Attachments" = "添付ファイル";
 "UnableToDownloadFile" = "ファイルをダウンロードできません。";
@@ -271,9 +270,7 @@
 "StartsWith" = "前方一致";
 "MatchDetection" = "一致するか検出する方法";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"HoldYubikeyNearTop" = "YubiKey を端末の上部にしっかりタッチし続けてください。";
 "TryAgain" = "もう一度実行";
-"YubiKeyInstructionIos" = "続行するには、YubiKey NEO を端末の背面にしっかりタッチし続けてください。";
 "AutofillActivated" = "自動入力を有効化しました！";
 "AutofillSetup" = "アプリやサイトにログインするときに、ログイン情報に簡単にキーボードでアクセス可能となります。";
 "AutofillSetup2" = "使う予定が無い場合は、設定で他の自動入力アプリを無効化することをおすすめします。";

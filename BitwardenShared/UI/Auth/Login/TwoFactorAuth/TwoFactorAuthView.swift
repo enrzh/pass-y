@@ -15,22 +15,14 @@ struct TwoFactorAuthView: View {
     /// The `Store` for this view.
     @ObservedObject var store: Store<TwoFactorAuthState, TwoFactorAuthAction, TwoFactorAuthEffect>
 
-    /// The task running NFC listening, managed manually to allow cancellation when the auth method changes.
-    @SwiftUI.State private var nfcTask: Task<Void, Never>?
-
     /// The text field configuration for the verification field.
     var verificationTextFieldConfiguration: TextFieldConfiguration {
-        switch store.state.authMethod {
-        case .yubiKey:
-            TextFieldConfiguration.oneTimeCode(keyboardType: .default)
-        default:
-            TextFieldConfiguration.oneTimeCode(
-                // WORKAROUND: Using an iPad with the floating keyboard on iOS 26 will occasionally
-                // crash on this screen when displaying the `numberPad` keyboard type. Using the
-                // default keyboard prevents this. (PM-31717)
-                keyboardType: UIDevice.current.userInterfaceIdiom == .pad ? .default : .numberPad,
-            )
-        }
+        TextFieldConfiguration.oneTimeCode(
+            // WORKAROUND: Using an iPad with the floating keyboard on iOS 26 will occasionally
+            // crash on this screen when displaying the `numberPad` keyboard type. Using the
+            // default keyboard prevents this. (PM-31717)
+            keyboardType: UIDevice.current.userInterfaceIdiom == .pad ? .default : .numberPad,
+        )
     }
 
     // MARK: View
@@ -49,14 +41,6 @@ struct TwoFactorAuthView: View {
             .navigationBar(title: store.state.titleText, titleDisplayMode: .inline)
             .task {
                 await store.perform(.appeared)
-            }
-            .onAppear { updateNFCTask(isYubiKey: store.state.authMethod == .yubiKey) }
-            .onChange(of: store.state.authMethod) { newValue in
-                updateNFCTask(isYubiKey: newValue == .yubiKey)
-            }
-            .onDisappear {
-                nfcTask?.cancel()
-                nfcTask = nil
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -130,7 +114,6 @@ struct TwoFactorAuthView: View {
     private var headerSymbol: String {
         switch store.state.authMethod {
         case .email: "envelope"
-        case .yubiKey: "key.radiowaves.forward"
         case .duo, .duoOrganization: "lock.shield"
         case .webAuthn: "person.badge.key"
         case .recoveryCode: "lifepreserver"
@@ -184,7 +167,6 @@ struct TwoFactorAuthView: View {
 
     /// The keyboard type for the verification field.
     private var verificationKeyboardType: UIKeyboardType {
-        if store.state.authMethod == .yubiKey { return .default }
         if UIDevice.current.userInterfaceIdiom == .pad { return .default }
         return .numberPad
     }
@@ -252,27 +234,7 @@ struct TwoFactorAuthView: View {
             }
             .passYButtonStyle(.secondary, fillsWidth: true)
             .accessibilityIdentifier("ResendCodeButton")
-        } else if store.state.authMethod == .yubiKey {
-            Button {
-                Task { await store.perform(.tryAgainTapped) }
-            } label: {
-                Label(Localizations.tryAgain, systemImage: "arrow.clockwise")
-                    .frame(maxWidth: .infinity)
-            }
-            .passYButtonStyle(.secondary, fillsWidth: true)
-            .accessibilityIdentifier("TryAgainButton")
         }
-    }
-
-    // MARK: Private Methods
-
-    /// Cancels any in-flight NFC listening task and starts a new one when the YubiKey method is active.
-    ///
-    /// - Parameter isYubiKey: Whether the current auth method is YubiKey.
-    private func updateNFCTask(isYubiKey: Bool) {
-        nfcTask?.cancel()
-        guard isYubiKey else { return }
-        nfcTask = Task { await store.perform(.listenForNFC) }
     }
 }
 
