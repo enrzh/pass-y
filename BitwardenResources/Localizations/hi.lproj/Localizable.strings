@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "कोई दूसरा टू-स्टेप लॉगइन तरीका इस्तेमाल करें";
 "VerificationEmailNotSent" = "वेरिफिकेशन ईमेल नहीं भेज पाए। वापस कोशिश करें।";
 "VerificationEmailSent" = "वेरिफिकेशन ईमेल भेजा गया";
+"YubiKeyTitle" = "यूबीकी सेक्योरिटी चाबी";
 "AddNewAttachment" = "नया अटैचमेंट डालें";
 "Attachments" = "अटैचमेंट";
 "UnableToDownloadFile" = "फाइल डाउनलोड नहीं कर पाए।";
@@ -270,7 +271,9 @@
 "StartsWith" = "इससे शुरुआत";
 "MatchDetection" = "मैच डिटेक्शन";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "अपनी Yubikey को डिवाइस के ऊपरी हिस्से के पास रखें।";
 "TryAgain" = "वापस कोशिश करें";
+"YubiKeyInstructionIos" = "जारी रखने के लिए, अपनी YubiKey NEO को डिवाइस के पीछे की तरफ रखें।";
 "AutofillActivated" = "ऑटोफिल सक्रिय!";
 "AutofillSetup" = "Your logins are now easily accessable right from your keyboard while logging into apps and websites.";
 "AutofillSetup2" = "यदि आप अन्य ऑटोफिल ऐप्स का उपयोग करने की योजना नहीं बनाते हैं, तो हम सेटिंग्स के तहत उन्हें अक्षम करने की सलाह देते हैं।";

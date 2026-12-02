@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "Utilizar outro método de verificação de dois passos";
 "VerificationEmailNotSent" = "Não foi possível enviar o e-mail de verificação. Tente novamente.";
 "VerificationEmailSent" = "E-mail de verificação enviado";
+"YubiKeyTitle" = "Chave de segurança YubiKey";
 "AddNewAttachment" = "Adicionar novo anexo";
 "Attachments" = "Anexos";
 "UnableToDownloadFile" = "Não foi possível transferir o ficheiro.";
@@ -270,7 +271,9 @@
 "StartsWith" = "Começa por";
 "MatchDetection" = "Deteção de correspondência";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "Segure a sua Yubikey perto da parte superior do dispositivo.";
 "TryAgain" = "Tentar novamente";
+"YubiKeyInstructionIos" = "Para continuar, segure a sua YubiKey NEO contra a parte de trás do dispositivo.";
 "AutofillActivated" = "Preenchimento automático ativado!";
 "AutofillSetup" = "As suas credenciais estão agora facilmente acessíveis a partir do seu teclado ao iniciar sessão em aplicações e sites.";
 "AutofillSetup2" = "Recomendamos a desativação de quaisquer outras aplicações de preenchimento automático nas Definições, se não tencionar utilizá-las.";

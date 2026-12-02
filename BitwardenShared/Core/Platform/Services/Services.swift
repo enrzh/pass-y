@@ -42,6 +42,7 @@ typealias Services = HasAPIService
     & HasImportCiphersRepository
     & HasLanguageStateService
     & HasLocalAuthService
+    & HasNFCReaderService
     & HasNotificationCenterService
     & HasNotificationService
     & HasOfflineCopyService
@@ -293,6 +294,13 @@ protocol HasImportCiphersRepository {
 protocol HasLocalAuthService {
     /// The service used by the application to evaluate local auth policies.
     var localAuthService: LocalAuthService { get }
+}
+
+/// Protocol for an object that provides a `NFCReaderService`.
+///
+protocol HasNFCReaderService {
+    /// The service used by the application to read NFC tags.
+    var nfcReaderService: NFCReaderService { get }
 }
 
 /// Protocol for an object that provides a `NotificationService`.

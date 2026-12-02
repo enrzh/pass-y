@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "使用另一種兩步驟登入方法";
 "VerificationEmailNotSent" = "無法傳送​​驗證電子郵件。請再試一次。";
 "VerificationEmailSent" = "已傳送驗證電子郵件";
+"YubiKeyTitle" = "YubiKey 安全鑰匙";
 "AddNewAttachment" = "新增附件";
 "Attachments" = "附件";
 "UnableToDownloadFile" = "無法下載檔案。";
@@ -270,7 +271,9 @@
 "StartsWith" = "開始於";
 "MatchDetection" = "一致性偵測";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "將您的 Yubikey 靠近裝置的頂端。";
 "TryAgain" = "再試一次";
+"YubiKeyInstructionIos" = "若要繼續，請將您的 YubiKey 靠在裝置的背面。";
 "AutofillActivated" = "已啟用自動填入！";
 "AutofillSetup" = "登入應用程式和網站時，您可以透過鍵盤輕鬆存取您的登入資料。";
 "AutofillSetup2" = "建議您在「設定」中關閉您不再使用的其他自動填入應用程式。";

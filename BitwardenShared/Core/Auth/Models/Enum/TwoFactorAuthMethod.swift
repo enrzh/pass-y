@@ -13,7 +13,7 @@ enum TwoFactorAuthMethod: Int {
     /// The Duo software handles the two-factor code.
     case duo = 2
 
-    /// The YubiKey handles the two-factor code. Not offered in Pass-Y: it needs NFC.
+    /// The YubiKey software handles the two-factor code.
     case yubiKey = 3
 
     /// The U2F software handles the two-factor code.
@@ -47,6 +47,8 @@ enum TwoFactorAuthMethod: Int {
             Localizations.fido2AuthenticateWebAuthn
         case .recoveryCode:
             Localizations.recoveryCodeTitle
+        case .yubiKey:
+            Localizations.yubiKeyTitle
         default:
             ""
         }
@@ -62,6 +64,8 @@ enum TwoFactorAuthMethod: Int {
             0
         case .duo:
             2
+        case .yubiKey:
+            3
         case .duoOrganization:
             10
         case .webAuthn:
@@ -94,6 +98,8 @@ enum TwoFactorAuthMethod: Int {
             Localizations.followTheStepsFromDuoToFinishLoggingIn
         case .email:
             Localizations.enterVerificationCodeEmail(email ?? "")
+        case .yubiKey:
+            Localizations.yubiKeyInstructionIos
         case .webAuthn:
             Localizations.continueToCompleteWebAuthnVerification
         default:

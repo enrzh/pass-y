@@ -141,6 +141,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The serviced used to perform app data migrations.
     let migrationService: MigrationService
 
+    /// The service used by the application to read NFC tags.
+    let nfcReaderService: NFCReaderService
+
     /// The service used by the application to access the system's notification center.
     let notificationCenterService: NotificationCenterService
 
@@ -277,6 +280,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - languageStateService: The service for handling language state.
     ///   - localAuthService: The service used by the application to evaluate local auth policies.
     ///   - migrationService: The serviced used to perform app data migrations.
+    ///   - nfcReaderService: The service used by the application to read NFC tags.
     ///   - notificationCenterService: The service used by the application to access the system's notification center.
     ///   - notificationService: The service used by the application to handle notifications.
     ///   - offlineCopyService: The service writing and reading the iCloud offline copy of the vault.
@@ -347,6 +351,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         languageStateService: LanguageStateService,
         localAuthService: LocalAuthService,
         migrationService: MigrationService,
+        nfcReaderService: NFCReaderService,
         notificationCenterService: NotificationCenterService,
         notificationService: NotificationService,
         offlineCopyService: OfflineCopyService,
@@ -414,6 +419,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.languageStateService = languageStateService
         self.localAuthService = localAuthService
         self.migrationService = migrationService
+        self.nfcReaderService = nfcReaderService
         self.notificationCenterService = notificationCenterService
         self.notificationService = notificationService
         self.offlineCopyService = offlineCopyService
@@ -449,12 +455,14 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - appContext: The context in which the app is running.
     ///   - application: The application instance.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - nfcReaderService: The service used by the application to read NFC tags.
     ///
     @MainActor
     public convenience init( // swiftlint:disable:this function_body_length
         appContext: AppContext = .mainApp,
         application: Application? = nil,
         errorReporter: ErrorReporter,
+        nfcReaderService: NFCReaderService? = nil,
     ) {
         let appContextHelper = DefaultAppContextHelper(appContext: appContext)
 
@@ -1137,6 +1145,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             languageStateService: stateService,
             localAuthService: localAuthService,
             migrationService: migrationService,
+            nfcReaderService: nfcReaderService ?? NoopNFCReaderService(),
             notificationCenterService: notificationCenterService,
             notificationService: notificationService,
             offlineCopyService: offlineCopyService,
@@ -1174,12 +1183,14 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - appContext: The context in which the app is running.
     ///   - application: The application instance.
     ///   - errorReporter: The closure to get a service used by the application to report non-fatal errors.
+    ///   - nfcReaderService: The closure to get a service used by the application to read NFC tags.
     /// - Returns: Singleton `ServiceContainer`.
     @MainActor
     public static func shared(
         appContext: AppContext = .mainApp,
         application: Application? = nil,
         errorReporter: () -> ErrorReporter,
+        nfcReaderService: () -> NFCReaderService? = { nil },
     ) -> ServiceContainer {
         if let sharedInstance {
             return sharedInstance
@@ -1189,6 +1200,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             appContext: appContext,
             application: application,
             errorReporter: errorReporter(),
+            nfcReaderService: nfcReaderService(),
         )
         sharedInstance = serviceContainer
         return serviceContainer

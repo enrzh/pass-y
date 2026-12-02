@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "অন্য দ্বি-পদক্ষেপ প্রবেশ পদ্ধতি ব্যবহার করুন";
 "VerificationEmailNotSent" = "যাচাইকরণ ইমেল পাঠানো যায়নি। আবার চেষ্টা করুন।";
 "VerificationEmailSent" = "যাচাইকরণ ইমেল পাঠানো হয়েছে।";
+"YubiKeyTitle" = "YubiKey সুরক্ষা কী";
 "AddNewAttachment" = "নতুন সংযুক্তি জুড়ুন";
 "Attachments" = "সংযুক্তি";
 "UnableToDownloadFile" = "ফাইল ডাউনলোড করতে অক্ষম।";
@@ -270,7 +271,9 @@
 "StartsWith" = "দিয়ে শুরু হয়";
 "MatchDetection" = "মিল সনাক্তকরণ";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "আপনার Yubikey ডিভাইসের শীর্ষের কাছে ধরে রাখুন।";
 "TryAgain" = "আবার চেষ্টা করুন";
+"YubiKeyInstructionIos" = "চালিয়ে যেতে, আপনার YubiKey NEO ডিভাইসের পিছনে ধরে রাখুন।";
 "AutofillActivated" = "অটোফিল সক্রিয় করা হয়েছে!";
 "AutofillSetup" = "আপনার লগইনগুলি এখন অ্যাপ এবং ওয়েবসাইটে লগ ইন করার সময় আপনার কীবোর্ড থেকে সহজেই অ্যাক্সেসযোগ্য।";
 "AutofillSetup2" = "আপনি যদি অন্য কোনো অটোফিল অ্যাপ ব্যবহার করার পরিকল্পনা না করেন, তাহলে সেগুলি সেটিংসের অধীনে নিষ্ক্রিয় করার পরামর্শ দেওয়া হচ্ছে।";

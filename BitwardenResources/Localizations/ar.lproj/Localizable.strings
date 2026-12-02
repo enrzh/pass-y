@@ -153,6 +153,7 @@
 "UseAnotherTwoStepMethod" = "استخدام طريقة أخرى لتسجيل الدخول بخطوتين";
 "VerificationEmailNotSent" = "تعذر إرسال رسالة التحقق عبر البريد الإلكتروني. حاول مرة أخرى.";
 "VerificationEmailSent" = "تم إرسال رسالة البريد الإلكتروني للتحقق";
+"YubiKeyTitle" = "مفتاح أمان YubiKey";
 "AddNewAttachment" = "إضافة مرفق جديد";
 "Attachments" = "مرفقات";
 "UnableToDownloadFile" = "تعذر تنزيل الملف.";
@@ -270,7 +271,9 @@
 "StartsWith" = "يبدأ بـ";
 "MatchDetection" = "كشف المطابقة";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"HoldYubikeyNearTop" = "اضغط على Yubikey بالقرب من الجزء العلوي من الجهاز.";
 "TryAgain" = "حاول مجددا";
+"YubiKeyInstructionIos" = "للمتابعة، استمر بالضغط على Yubikey NEO على ظهر الجهاز.";
 "AutofillActivated" = "تم تفعيل الملء التلقائي!";
 "AutofillSetup" = "يمكنك الآن الوصول بسهولة إلى بيانات تسجيل الدخول الخاصة بك مباشرة من لوحة المفاتيح أثناء تسجيل الدخول إلى التطبيقات والمواقع الإلكترونية.";
 "AutofillSetup2" = "نوصي بتعطيل أي تطبيقات أخرى من تطبيقاتالملء التلقائي تحت الإعدادات إذا كنت لا تخطط لاستخدامها.";
