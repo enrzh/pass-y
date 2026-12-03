@@ -51,7 +51,7 @@ class FoldersProcessorTests: BitwardenTestCase {
         await subject.perform(.refresh)
 
         XCTAssertTrue(settingsRepository.fetchSyncCalled)
-        XCTAssertEqual(settingsRepository.fetchSyncForceSync, false)
+        XCTAssertEqual(settingsRepository.fetchSyncForceSync, true)
         XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
     }
 
