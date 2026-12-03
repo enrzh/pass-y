@@ -87,8 +87,19 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         await subject.perform(.refresh)
 
         XCTAssertTrue(vaultRepository.fetchSyncCalled)
-        XCTAssertEqual(vaultRepository.fetchSyncForceSync, false)
+        XCTAssertEqual(vaultRepository.fetchSyncForceSync, true)
         XCTAssertEqual(vaultRepository.fetchSyncIsPeriodic, false)
+        XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
+    }
+
+    /// `perform(_:)` with `.refresh` shows a short note, not an error dialog, when the server is unreachable.
+    @MainActor
+    func test_perform_refresh_serverUnreachable() async {
+        vaultRepository.fetchSyncResult = .failure(URLError(.notConnectedToInternet))
+
+        await subject.perform(.refresh)
+
+        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.serverNotReachableShowingSavedItems))
         XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
     }
 

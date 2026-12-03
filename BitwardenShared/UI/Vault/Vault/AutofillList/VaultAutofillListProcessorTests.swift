@@ -100,7 +100,7 @@ class VaultAutofillListProcessorTests: BitwardenTestCase { // swiftlint:disable:
         await subject.perform(.refresh)
 
         XCTAssertTrue(vaultRepository.fetchSyncCalled)
-        XCTAssertEqual(vaultRepository.fetchSyncForceSync, false)
+        XCTAssertEqual(vaultRepository.fetchSyncForceSync, true)
         XCTAssertEqual(vaultRepository.fetchSyncIsPeriodic, false)
         XCTAssertTrue(coordinator.errorAlertsShown.isEmpty)
     }

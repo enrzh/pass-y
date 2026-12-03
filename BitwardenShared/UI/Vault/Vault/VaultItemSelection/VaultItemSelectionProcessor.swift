@@ -157,7 +157,7 @@ class VaultItemSelectionProcessor: StateProcessor<
         await PassYPullToSync.sync(
             errorReporter: services.errorReporter,
             stateService: services.stateService,
-            fetch: { try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: false) },
+            fetch: { try await services.vaultRepository.fetchSync(forceSync: true, isPeriodic: false) },
             showNote: { state.toast = $0 },
             showError: { await coordinator.showErrorAlert(error: $0) },
         )

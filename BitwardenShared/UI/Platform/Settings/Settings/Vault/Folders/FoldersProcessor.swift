@@ -70,7 +70,7 @@ final class FoldersProcessor: StateProcessor<FoldersState, FoldersAction, Folder
         await PassYPullToSync.sync(
             errorReporter: services.errorReporter,
             stateService: services.stateService,
-            fetch: { try await services.settingsRepository.fetchSync(forceSync: false) },
+            fetch: { try await services.settingsRepository.fetchSync(forceSync: true) },
             showNote: { state.toast = $0 },
             showError: { await coordinator.showErrorAlert(error: $0) },
         )
