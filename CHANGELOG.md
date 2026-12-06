@@ -7,6 +7,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 ## Unreleased - keyboard suggestions for every web address
 
 - The keyboard (QuickType bar) now suggests a login on every web address saved in it, not only the first; a bare host such as `example.com` counts as `https://example.com`. App links (`androidapp://`, `iosapp://`) and regular expressions are skipped, since iOS cannot match them. Same for one-time codes.
+- A two-step code filled from the keyboard that would run out in less than five seconds is replaced by the next code (Pass-Y waits for it), so the site does not get an already expired code.
 
 ## Unreleased - NFC code kept, switched off
 
