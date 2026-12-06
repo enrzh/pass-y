@@ -1148,7 +1148,8 @@
 /* Customize: card colours, the whole card in the type colour. */
 "TileColorsFilled" = "Vollfarbig";
 /* Customize: footer of the card colours. */
-"TileColorsFooter" = "Bunt: weiße Karten mit farbigem Symbol. Vollfarbig: die ganze Karte in ihrer Farbe.";
+"TileColorsFooter" = "Bunt: weiße Karten mit farbigem Symbol. Vollfarbig: die ganze Karte in ihrer Farbe. Leere Karten: Typen ohne Einträge werden weggelassen.";
+"HideEmptyCards" = "Leere Karten ausblenden";
 /* Customize: footer of the digit grouping toggle. */
 "GroupDigitsFooter" = "Ein: 123 456. Aus: 123456.";
 /* Customize: button that restores the default layout. */

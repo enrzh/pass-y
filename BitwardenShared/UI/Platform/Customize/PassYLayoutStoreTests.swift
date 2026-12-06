@@ -117,7 +117,14 @@ class PassYLayoutStoreTests: BitwardenTestCase {
             VaultListSection(id: "Favorites", items: [], name: "Favorites"),
             VaultListSection(id: "Folders", items: [work, home, noFolder], name: "Folders"),
         ]
-        let plain = PassYHomeArrangement(tiles: tiles, sections: sections, layout: .init())
+        // By default type cards without items are left out; folder cards and rows are not affected.
+        let calm = PassYHomeArrangement(tiles: tiles, sections: sections, layout: .init())
+        XCTAssertEqual(calm.cards.map(\.id), ["Types.VerificationCodes", "Types.Logins"])
+        XCTAssertEqual(calm.sections, sections)
+
+        var everyCard = PassYLayoutPreferences.Home()
+        everyCard.hidesEmptyCards = false
+        let plain = PassYHomeArrangement(tiles: tiles, sections: sections, layout: everyCard)
         XCTAssertEqual(plain.cards, tiles)
         XCTAssertEqual(plain.sections, sections)
         XCTAssertNil(plain.more, "nothing hidden: no More section")

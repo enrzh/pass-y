@@ -604,7 +604,7 @@ struct PassYHomeArrangement {
             }
         }
         let split = preferences.partitionCards(tiles + folderCards, id: \.passYHomeElementId)
-        cards = split.cards
+        cards = layout.hidesEmptyCards ? split.cards.filter { !$0.isEmptyPassYTypeCard } : split.cards
         if !split.rows.isEmpty {
             listSections.insert(
                 VaultListSection(id: PassYLayoutPreferences.typeRowsSectionId, items: split.rows, name: Localizations.types),
@@ -625,6 +625,13 @@ extension VaultListItem {
     var passYHomeElementId: String {
         if case let .group(group, _) = itemType, let id = group.passYHomeElementId { return id }
         return id
+    }
+
+    /// Whether the item is a type card (login, card, trash ...) without items. Folders never count: a folder card is
+    /// the user's own choice.
+    var isEmptyPassYTypeCard: Bool {
+        guard case let .group(group, count) = itemType else { return false }
+        return group.isCategoryTile && count == 0
     }
 
     /// Whether the item is a home element (a type tile, a folder or "No folder"): a card or a folder row.
