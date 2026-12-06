@@ -310,4 +310,19 @@ struct PassYLayoutPreferencesTests {
         let (high, low) = (max(luminance(first), luminance(second)), min(luminance(first), luminance(second)))
         return (high + 0.05) / (low + 0.05)
     }
+
+    /// `hidesEmptyCards` is on by default, also for a layout saved before the switch existed, and survives a round trip.
+    @Test
+    func hidesEmptyCards() throws {
+        #expect(PassYLayoutPreferences.default.home.hidesEmptyCards)
+
+        let old = try JSONDecoder().decode(PassYLayoutPreferences.Home.self, from: Data(#"{"cardColors":"filled"}"#.utf8))
+        #expect(old.hidesEmptyCards)
+        #expect(old.cardColors == .filled)
+
+        var home = PassYLayoutPreferences.Home()
+        home.hidesEmptyCards = false
+        let decoded = try JSONDecoder().decode(PassYLayoutPreferences.Home.self, from: JSONEncoder().encode(home))
+        #expect(!decoded.hidesEmptyCards)
+    }
 }

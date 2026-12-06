@@ -1149,7 +1149,8 @@
 /* Customize: card colours, the whole card in the type colour. */
 "TileColorsFilled" = "Filled";
 /* Customize: footer of the card colours. */
-"TileColorsFooter" = "Colorful: white cards with a colored symbol. Filled: the whole card in its color.";
+"TileColorsFooter" = "Colorful: white cards with a colored symbol. Filled: the whole card in its color. Empty cards: types without items are left out.";
+"HideEmptyCards" = "Hide empty cards";
 /* Customize: footer of the digit grouping toggle. */
 "GroupDigitsFooter" = "On: 123 456. Off: 123456.";
 /* Customize: button that restores the default layout. */

@@ -98,6 +98,10 @@ struct PassYLayoutPreferences: Codable, Equatable, Sendable {
         /// The colours of the home cards.
         var cardColors: CardColors = .colorful
 
+        /// Whether type cards without items (count 0) are left out of the home, so it only shows what is in use.
+        /// Folder cards are the user's choice and always stay.
+        var hidesEmptyCards = true
+
         /// The section identifiers in the user's order (empty: the natural order).
         var sectionOrder: [String] = []
 
@@ -118,13 +122,15 @@ struct PassYLayoutPreferences: Codable, Equatable, Sendable {
                 ?? []
             folderCards = container.lenient(Set<String>.self, .folderCards) ?? []
             cardColors = container.lenient(CardColors.self, .cardColors) ?? .colorful
+            hidesEmptyCards = container.lenient(Bool.self, .hidesEmptyCards) ?? true
             sectionOrder = container.lenient([String].self, .sectionOrder) ?? []
             hiddenSections = container.lenient(Set<String>.self, .hiddenSections) ?? []
             collapsedSections = container.lenient(Set<String>.self, .collapsedSections) ?? []
         }
 
         private enum CodingKeys: String, CodingKey {
-            case tileOrder, tileRows, folderCards, cardColors, sectionOrder, hiddenSections, collapsedSections
+            case tileOrder, tileRows, folderCards, cardColors, hidesEmptyCards, sectionOrder, hiddenSections
+            case collapsedSections
         }
 
         /// Fields of version 1 that are read once and then written under their new name.

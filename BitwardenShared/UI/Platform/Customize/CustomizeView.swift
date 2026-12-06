@@ -68,6 +68,8 @@ struct CustomizeView: View {
                 Text(Localizations.tileColorsFilled).tag(PassYLayoutPreferences.CardColors.filled)
             }
             .accessibilityIdentifier("CustomizeCardColorsPicker")
+            Toggle(Localizations.hideEmptyCards, isOn: binding(\.home.hidesEmptyCards))
+                .accessibilityIdentifier("CustomizeHideEmptyCardsToggle")
         } header: {
             Text(Localizations.homeScreen)
         } footer: {
