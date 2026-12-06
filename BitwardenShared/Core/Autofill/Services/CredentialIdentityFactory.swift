@@ -24,8 +24,8 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
         var identities = [ASCredentialIdentity]()
 
         let isTotpAuthorized = accountHasPremium || cipher.organizationUseTotp
-        if isTotpAuthorized, let oneTimeCodeIdentity = tryCreateOneTimeCodeIdentity(from: cipher) {
-            identities.append(oneTimeCodeIdentity)
+        if isTotpAuthorized {
+            identities.append(contentsOf: createOneTimeCodeIdentities(from: cipher))
         }
 
         guard !cipher.hasFido2Credentials || cipher.login?.password != nil else {
@@ -34,56 +34,66 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
             return identities
         }
 
-        if let passwordIdentity = tryCreatePasswordCredentialIdentity(from: cipher) {
-            identities.append(passwordIdentity)
-        }
+        identities.append(contentsOf: createPasswordCredentialIdentities(from: cipher))
         return identities
     }
 
     func tryCreatePasswordCredentialIdentity(from cipher: BitwardenSdk.CipherView) -> ASPasswordCredentialIdentity? {
-        guard let serviceIdentifier = createServiceIdentifierFromFirstLoginUri(of: cipher),
-              let username = cipher.login?.username, !username.isEmpty
-        else {
-            return nil
-        }
-
-        return ASPasswordCredentialIdentity(
-            serviceIdentifier: serviceIdentifier,
-            user: username,
-            recordIdentifier: cipher.id,
-        )
+        createPasswordCredentialIdentities(from: cipher).first
     }
 
     // MARK: Private
 
     /// Gets the service identifier based on the first login uri, if there's one.
-    private func createServiceIdentifierFromFirstLoginUri(of cipher: CipherView) -> ASCredentialServiceIdentifier? {
-        let uris = cipher.login?.uris?.filter { $0.match != .never && $0.uri.isEmptyOrNil == false }
-        guard let uri = uris?.first?.uri else {
-            return nil
+    /// Pass-Y: one password identity per web address of the login, so the keyboard suggests the login on every
+    /// site it is saved for (Bitwarden only registered the first address; the AutoFill sheet matches all of them).
+    private func createPasswordCredentialIdentities(from cipher: CipherView) -> [ASPasswordCredentialIdentity] {
+        guard let username = cipher.login?.username, !username.isEmpty else { return [] }
+        return serviceIdentifiers(of: cipher).map { serviceIdentifier in
+            ASPasswordCredentialIdentity(
+                serviceIdentifier: serviceIdentifier,
+                user: username,
+                recordIdentifier: cipher.id,
+            )
         }
-
-        return ASCredentialServiceIdentifier(identifier: uri, type: .URL)
     }
 
-    /// Tries to create a one time code credential identity if possible from the `cipher`.
-    /// - Parameter cipher: The cipher to get the one time code identity.
-    /// - Returns: An `ASOneTimeCodeCredentialIdentity` if possible, `nil` otherwise.
+    /// The service identifiers iOS can match for the login's URIs, in order and without duplicates.
+    ///
+    /// Skipped: URIs with match `.never`, regular expressions and non-web schemes (`androidapp://`, `iosapp://`),
+    /// which iOS cannot match against a website or an app's associated domain. A bare host such as `example.com`
+    /// gets `https://`, so iOS can read its domain.
+    private func serviceIdentifiers(of cipher: CipherView) -> [ASCredentialServiceIdentifier] {
+        var seen = Set<String>()
+        return (cipher.login?.uris ?? []).compactMap { loginUri -> ASCredentialServiceIdentifier? in
+            guard loginUri.match != .never, loginUri.match != .regularExpression,
+                  let raw = loginUri.uri?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty
+            else { return nil }
+            let identifier: String
+            if let schemeEnd = raw.range(of: "://") {
+                let scheme = raw[..<schemeEnd.lowerBound].lowercased()
+                guard scheme == "https" || scheme == "http" else { return nil }
+                identifier = raw
+            } else {
+                identifier = "https://" + raw
+            }
+            guard seen.insert(identifier).inserted else { return nil }
+            return ASCredentialServiceIdentifier(identifier: identifier, type: .URL)
+        }
+    }
+
     @available(iOS 17.0, *)
-    private func tryCreateOneTimeCodeIdentity(from cipher: CipherView) -> ASCredentialIdentity? {
-        guard #available(iOSApplicationExtension 18.0, *) else {
-            return nil
+    private func createOneTimeCodeIdentities(from cipher: CipherView) -> [ASCredentialIdentity] {
+        guard #available(iOSApplicationExtension 18.0, *), cipher.login?.totp != nil else {
+            return []
         }
 
-        guard let serviceIdentifier = createServiceIdentifierFromFirstLoginUri(of: cipher),
-              cipher.login?.totp != nil else {
-            return nil
+        return serviceIdentifiers(of: cipher).map { serviceIdentifier in
+            ASOneTimeCodeCredentialIdentity(
+                serviceIdentifier: serviceIdentifier,
+                label: cipher.name,
+                recordIdentifier: cipher.id,
+            )
         }
-
-        return ASOneTimeCodeCredentialIdentity(
-            serviceIdentifier: serviceIdentifier,
-            label: cipher.name,
-            recordIdentifier: cipher.id,
-        )
     }
 }

@@ -4,6 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - keyboard suggestions for every web address
+
+- The keyboard (QuickType bar) now suggests a login on every web address saved in it, not only the first; a bare host such as `example.com` counts as `https://example.com`. App links (`androidapp://`, `iosapp://`) and regular expressions are skipped, since iOS cannot match them. Same for one-time codes.
+- A two-step code filled from the keyboard that would run out in less than five seconds is replaced by the next code (Pass-Y waits for it), so the site does not get an already expired code.
+
 ## Unreleased - NFC code kept, switched off
 
 - The NFC reader and the YubiKey screen are back in the source but off: `PassYNFC.isEnabled` is `false`, the YubiKey method is not listed, and the NFC entitlement and usage text stay out of the app, so builds still contain no NFC (as in build 12). How to turn it on again: comment on `PassYNFC` in `NFCReaderService.swift`.

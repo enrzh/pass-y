@@ -446,4 +446,78 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
         XCTAssertNil(passwordIdentity)
     }
+
+    // MARK: Pass-Y: every web address
+
+    /// `createCredentialIdentities(from:)` creates a password and a one-time code identity for every web address,
+    /// adds `https://` to a bare host, and skips duplicates, app links and regular expressions.
+    func test_createCredentialIdentities_everyWebAddress() async throws {
+        guard #available(iOS 18.0, *) else {
+            throw XCTSkip("iOS 18.0 is required to run this test.")
+        }
+
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "androidapp://com.example.app", match: .domain),
+                    .fixture(uri: "https://login.example.com/signin", match: .domain),
+                    .fixture(uri: " example.org ", match: nil),
+                    .fixture(uri: "https://login.example.com/signin", match: .host),
+                    .fixture(uri: "^https://.*\\.example\\.net$", match: .regularExpression),
+                    .fixture(uri: "http://intranet.local", match: .startsWith),
+                    .fixture(uri: "iosapp://de.example", match: .exact),
+                ],
+                username: "user",
+                totp: "1234",
+            ),
+            name: "Example",
+        )
+
+        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+
+        let expected = ["https://login.example.com/signin", "https://example.org", "http://intranet.local"]
+        let codes = identities.compactMap { $0 as? ASOneTimeCodeCredentialIdentity }
+        let passwords = identities.compactMap { $0 as? ASPasswordCredentialIdentity }
+        XCTAssertEqual(identities.count, 6)
+        XCTAssertEqual(codes.map(\.serviceIdentifier.identifier), expected)
+        XCTAssertEqual(passwords.map(\.serviceIdentifier.identifier), expected)
+        XCTAssertEqual(Set(passwords.map(\.user)), ["user"])
+        XCTAssertEqual(Set(passwords.map(\.recordIdentifier)), [cipher.id])
+        XCTAssertTrue(passwords.allSatisfy { $0.serviceIdentifier.type == .URL })
+    }
+
+    /// `createCredentialIdentities(from:)` creates nothing when the login only has app links.
+    func test_createCredentialIdentities_onlyAppLinks() async throws {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [.fixture(uri: "androidapp://com.example.app", match: .domain)],
+                username: "user",
+            ),
+        )
+
+        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+
+        XCTAssertTrue(identities.isEmpty)
+        XCTAssertNil(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+    }
+
+    /// `tryCreatePasswordCredentialIdentity(from:)` returns the first web address, skipping an app link before it.
+    func test_tryCreatePasswordCredentialIdentity_skipsAppLink() throws {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "androidapp://com.example.app", match: .domain),
+                    .fixture(uri: "example.com", match: .domain),
+                ],
+                username: "user",
+            ),
+        )
+
+        let identity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+
+        XCTAssertEqual(identity.serviceIdentifier.identifier, "https://example.com")
+    }
 } // swiftlint:disable:this file_length

@@ -782,6 +782,54 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(credential.code, "123456")
     }
 
+    /// `nextCodeDateIfExpiringSoon(now:period:)` keeps a code with at least five seconds left and otherwise
+    /// returns the start of the next period.
+    func test_nextCodeDateIfExpiringSoon() {
+        let periodStart = Date(timeIntervalSince1970: 1_800_000_000) // a multiple of 30
+        typealias Service = DefaultAutofillCredentialService
+
+        XCTAssertNil(Service.nextCodeDateIfExpiringSoon(now: periodStart, period: 30))
+        XCTAssertNil(Service.nextCodeDateIfExpiringSoon(now: periodStart.addingTimeInterval(25), period: 30))
+        XCTAssertEqual(
+            Service.nextCodeDateIfExpiringSoon(now: periodStart.addingTimeInterval(25.5), period: 30),
+            periodStart.addingTimeInterval(30),
+        )
+        XCTAssertEqual(
+            Service.nextCodeDateIfExpiringSoon(now: periodStart.addingTimeInterval(29), period: 30),
+            periodStart.addingTimeInterval(30),
+        )
+        XCTAssertEqual(
+            Service.nextCodeDateIfExpiringSoon(now: periodStart.addingTimeInterval(58), period: 60),
+            periodStart.addingTimeInterval(60),
+        )
+        XCTAssertNil(Service.nextCodeDateIfExpiringSoon(now: periodStart.addingTimeInterval(29), period: 0))
+    }
+
+    /// `provideOTPCredential(for:autofillCredentialServiceDelegate:repromptPasswordValidated:)`
+    /// waits for the next code when the current one runs out in less than five seconds.
+    func test_provideOTPCredential_codeExpiringSoon() async throws {
+        guard #available(iOS 18.0, *) else {
+            throw XCTSkip("Skipped on iOS < 18.0")
+        }
+        timeProvider.timeConfig = .mockTime(Date(timeIntervalSince1970: 1_800_000_029.5))
+        cipherService.fetchCipherResult = .success(
+            .fixture(login: .fixture(totp: "totpKey")),
+        )
+        stateService.activeAccount = .fixture()
+        vaultTimeoutService.isClientLocked["1"] = false
+        clientService.mockVault.generateTOTPCodeResult = .success("654321")
+
+        let start = Date()
+        let credential = try await subject.provideOTPCredential(
+            for: "1",
+            autofillCredentialServiceDelegate: autofillCredentialServiceDelegate,
+            repromptPasswordValidated: false,
+        )
+
+        XCTAssertEqual(credential.code, "654321")
+        XCTAssertGreaterThanOrEqual(Date().timeIntervalSince(start), 0.4)
+    }
+
     /// `provideOTPCredential(for:autofillCredentialServiceDelegate:repromptPasswordValidated:)`
     /// throws an error if the cipher with the specified ID doesn't have a totp.
     func test_provideOTPCredential_cipherMissingTOTP() async throws {
