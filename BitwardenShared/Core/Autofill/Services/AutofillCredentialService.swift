@@ -588,8 +588,18 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
 
         guard let vault = try? await clientService.vault(),
-              let code = try? vault.generateTOTPCode(for: totpKey, date: timeProvider.presentTime) else {
+              var code = try? vault.generateTOTPCode(for: totpKey, date: timeProvider.presentTime) else {
             throw ASExtensionError(.credentialIdentityNotFound)
+        }
+
+        // Pass-Y: a code that runs out in a few seconds is often expired by the time the site checks it, so wait
+        // for the next code instead.
+        if let nextCodeDate = Self.nextCodeDateIfExpiringSoon(now: timeProvider.presentTime, period: code.period) {
+            try await Task.sleep(for: .seconds(nextCodeDate.timeIntervalSince(timeProvider.presentTime)))
+            guard let nextCode = try? vault.generateTOTPCode(for: totpKey, date: nextCodeDate) else {
+                throw ASExtensionError(.credentialIdentityNotFound)
+            }
+            code = nextCode
         }
 
         await eventService.collect(
@@ -599,6 +609,26 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
 
         return ASOneTimeCodeCredential(code: code.code)
     }
+
+    /// The start of the next TOTP period when the current code runs out in less than
+    /// `minimumOneTimeCodeLifetime` seconds, otherwise `nil`.
+    ///
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - period: The TOTP period in seconds.
+    /// - Returns: The date to generate the next code for, or `nil` to use the current code.
+    ///
+    static func nextCodeDateIfExpiringSoon(now: Date, period: UInt32) -> Date? {
+        guard period > 0 else { return nil }
+        let periodLength = TimeInterval(period)
+        let elapsed = now.timeIntervalSince1970.truncatingRemainder(dividingBy: periodLength)
+        let remaining = periodLength - elapsed
+        guard remaining < minimumOneTimeCodeLifetime else { return nil }
+        return now.addingTimeInterval(remaining)
+    }
+
+    /// The seconds a filled one-time code must still be valid; a shorter-lived code is replaced by the next one.
+    static let minimumOneTimeCodeLifetime: TimeInterval = 5
 
     func updateCredentialsInStore() async {
         do {
