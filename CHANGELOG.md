@@ -4,7 +4,7 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased - v1.32.0 (build 13) - calmer home, keyboard suggestions, offline note
+## v1.32.1 (build 14) - calmer home, keyboard suggestions, offline note
 
 - The home leaves out type cards without items (count 0), so it only shows what is in use; a card comes back with its first item. Folder cards always stay. Switch: Customize > Hide empty cards (on by default, also for existing layouts).
 - The keyboard (QuickType bar) now suggests a login on every web address saved in it, not only the first; a bare host such as `example.com` counts as `https://example.com`. App links (`androidapp://`, `iosapp://`) and regular expressions are skipped, since iOS cannot match them. Same for one-time codes.
