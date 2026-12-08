@@ -264,20 +264,6 @@ extension SendType {
 
 // MARK: - SendListItemIcon
 
-/// An icon used in the `SendListItemRowView`.
-///
-struct SendListItemIcon: Hashable {
-    /// The icon's accessibility ID.
-    let accessibilityID: String
-
-    /// The asset for the icon.
-    let asset: Image
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(accessibilityID)
-    }
-}
-
 // MARK: Previews
 
 #if DEBUG
