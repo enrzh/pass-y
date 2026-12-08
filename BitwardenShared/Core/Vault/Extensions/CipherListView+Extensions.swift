@@ -98,8 +98,7 @@ extension CipherListView {
             return .none
         }
 
-        if name.lowercased()
-            .folding(options: .diacriticInsensitive, locale: .current).contains(query) {
+        if name.searchFolded(contains: query) {
             return .exact
         }
 
@@ -110,13 +109,12 @@ extension CipherListView {
 
         // Fuzzy match other fields: Login Username, Card Brand, Last 4 card numbers, Identity full name.
         // This can all be done here since how the SDK builds the cipher's subtitle.
-        if subtitle.lowercased()
-            .folding(options: .diacriticInsensitive, locale: .current).contains(query) == true {
+        if subtitle.searchFolded(contains: query) {
             return .fuzzy
         }
 
         if type.loginListView?.uris?
-            .contains(where: { $0.uri?.lowercased().contains(query) == true }) == true {
+            .contains(where: { $0.uri?.searchLowercased(contains: query) == true }) == true {
             return .fuzzy
         }
 
@@ -204,5 +202,58 @@ extension CipherListView {
             localData: nil,
             partial: false,
         )
+    }
+}
+
+// MARK: - String search matching
+
+extension String {
+    /// Whether `self`, lowercased and diacritic-folded, contains `query` (the preprocessed search query).
+    ///
+    /// Same result as `lowercased().folding(options: .diacriticInsensitive, locale: .current).contains(query)`.
+    /// `folding(locale:)` is the dominant cost of a search keystroke on a large vault (it ran twice per item), so
+    /// pure ASCII text, where folding is the identity, is matched byte-wise without allocating.
+    func searchFolded(contains query: String) -> Bool {
+        if let result = asciiLowercasedContains(query) {
+            return result
+        }
+        return lowercased().folding(options: .diacriticInsensitive, locale: .current).contains(query)
+    }
+
+    /// Whether `self`, lowercased, contains `query`. Same result as `lowercased().contains(query)`.
+    func searchLowercased(contains query: String) -> Bool {
+        if let result = asciiLowercasedContains(query) {
+            return result
+        }
+        return lowercased().contains(query)
+    }
+
+    /// Byte-wise `lowercased().contains(needle)` for pure ASCII text.
+    ///
+    /// - Returns: `nil` if the fast path does not apply (an empty needle, a non-ASCII byte, or a carriage return,
+    ///   which `String` joins with a following line feed into one `Character`), so the caller falls back to the
+    ///   full comparison.
+    private func asciiLowercasedContains(_ needle: String) -> Bool? {
+        var needle = needle
+        return needle.withUTF8 { needleBytes -> Bool? in
+            guard let first = needleBytes.first, needleBytes.allSatisfy({ $0 < 0x80 && $0 != 0x0D }) else {
+                return nil
+            }
+            return utf8.withContiguousStorageIfAvailable { bytes -> Bool? in
+                guard bytes.allSatisfy({ $0 < 0x80 && $0 != 0x0D }) else { return nil }
+                guard bytes.count >= needleBytes.count else { return false }
+                @inline(__always) func lower(_ byte: UInt8) -> UInt8 {
+                    byte >= 0x41 && byte <= 0x5A ? byte | 0x20 : byte
+                }
+                for start in 0 ... (bytes.count - needleBytes.count) where lower(bytes[start]) == first {
+                    var offset = 1
+                    while offset < needleBytes.count, lower(bytes[start + offset]) == needleBytes[offset] {
+                        offset += 1
+                    }
+                    if offset == needleBytes.count { return true }
+                }
+                return false
+            } ?? nil
+        }
     }
 }

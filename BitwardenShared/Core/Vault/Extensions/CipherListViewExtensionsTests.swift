@@ -469,4 +469,34 @@ class CipherListViewExtensionsTests: BitwardenTestCase { // swiftlint:disable:th
                 .passesRestrictItemTypesPolicy(["1", "2", "3"]),
         )
     }
+
+    /// `String.searchFolded(contains:)` and `searchLowercased(contains:)` give the same answer as the full
+    /// Foundation comparison they replace (ASCII fast path versus fallback), for ASCII, diacritics, case and CRLF.
+    func test_stringSearchMatching_matchesFoundationReference() {
+        let haystacks = [
+            "", "a", "Example", "GitHub.com", "user@example.test", "Réunion Item", "Ünïcode Straße", "ÀÉÎÕÜ",
+            "line1\r\nline2", "line1\nline2", "tab\tsep", "emoji 🔐 vault", "https://Site.Example.test/Login?x=1",
+            "Zażółć gęślą jaźń", "ｆｕｌｌｗｉｄｔｈ", "İstanbul", "ǅ title", "e\u{301} combining",
+        ]
+        let queries = [
+            "a", "example", "exam", "x", "zz", "reunion", "unicode", "strasse", "item", "re", "u", "line1\nline2",
+            "\n", "line2", "🔐", "é", "e", "github", "login?x=1", "https://site", ".test/", "zazolc", "istanbul",
+            "title", "combining", "e\u{301}", "ABC",
+        ]
+        for haystack in haystacks {
+            for query in queries {
+                let folded = haystack.lowercased().folding(options: .diacriticInsensitive, locale: .current)
+                XCTAssertEqual(
+                    haystack.searchFolded(contains: query),
+                    folded.contains(query),
+                    "searchFolded \(haystack.debugDescription) contains \(query.debugDescription)",
+                )
+                XCTAssertEqual(
+                    haystack.searchLowercased(contains: query),
+                    haystack.lowercased().contains(query),
+                    "searchLowercased \(haystack.debugDescription) contains \(query.debugDescription)",
+                )
+            }
+        }
+    }
 } // swiftlint:disable:this file_length
