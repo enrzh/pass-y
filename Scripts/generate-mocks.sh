@@ -67,4 +67,39 @@ if [ -z "${BITWARDEN_SDK_PATH:-}" ]; then
 fi
 
 echo "BITWARDEN_SDK_PATH: $BITWARDEN_SDK_PATH"
+
+# Skip the Sourcery run when nothing it reads changed since the last successful run (every build ran it before, a
+# no-op build spent most of its script phase time here). The inputs are the `sources:` of the config (files and
+# directories, so a deleted source file counts as a change), the template and the config itself. The stamp lives in
+# the target's temp dir, so a clean build always runs Sourcery. SOURCERY_FORCE=1 forces a run.
+STAMP=""
+if [ -n "${TARGET_TEMP_DIR:-}" ] && [ "${SOURCERY_FORCE:-0}" != "1" ]; then
+    STAMP="$TARGET_TEMP_DIR/sourcery-$FRAMEWORK.stamp"
+fi
+GENERATED="$FRAMEWORK/Sourcery/Generated/AutoMockable.generated.swift"
+if [ -n "$STAMP" ] && [ -f "$STAMP" ] && [ -f "$GENERATED" ]; then
+    SOURCERY_DIR="$(dirname "$CONFIG")"
+    INPUTS=("$CONFIG" "$SOURCERY_DIR/../../Sourcery/Templates/AutoMockable.stencil")
+    SOURCES="$(awk '/^sources:/ { in_sources = 1; next } /^[^[:space:]-]/ { in_sources = 0 }
+        in_sources && /^[[:space:]]*-[[:space:]]/ { sub(/^[[:space:]]*-[[:space:]]*/, ""); print }' "$CONFIG")"
+    # A here-document, not process substitution: Xcode runs the script phase in sh's POSIX mode.
+    while IFS= read -r entry; do
+        entry="${entry//\$\{BITWARDEN_SDK_PATH\}/$BITWARDEN_SDK_PATH}"
+        INPUTS+=("$SOURCERY_DIR/$entry")
+    done <<HEREDOC
+$SOURCES
+HEREDOC
+    CHANGED="$(find "${INPUTS[@]}" \( -type d -o -name '*.swift' -o -name '*.stencil' -o -name '*.yml' \) \
+        -not -path '*/Sourcery/Generated/*' -newer "$STAMP" -print -quit 2>/dev/null || true)"
+    if [ -z "$CHANGED" ]; then
+        echo "Sourcery inputs unchanged since the last run, skipping ($FRAMEWORK)."
+        exit 0
+    fi
+fi
+
 sourcery --config "$CONFIG"
+
+if [ -n "$STAMP" ]; then
+    mkdir -p "$(dirname "$STAMP")"
+    touch "$STAMP"
+fi
