@@ -35,72 +35,11 @@ extension View {
         }
     }
 
-    /// Returns a floating action button positioned at the bottom-right corner of the screen.
-    ///
-    /// - Parameters:
-    ///   - hidden: Whether the button should be hidden.
-    ///   - action: The action to perform when the button is tapped.
-    /// - Returns: A `FloatingActionButton` configured for adding an item.
-    ///
-    func addItemFloatingActionButton(
-        hidden: Bool = false,
-        action: @escaping () async -> Void,
-    ) -> some View {
-        floatingActionButton(
-            hidden: hidden,
-            image: SharedAsset.Icons.plus32.swiftUIImage,
-            action: action,
-        )
-        .accessibilityLabel(Localizations.add)
-        .accessibilityIdentifier("AddItemFloatingActionButton")
-    }
-
     /// Dismisses the keyboard when the view appears.
     /// Safe for use in both app targets and app extensions.
     ///
     func dismissKeyboardOnAppear() -> some View {
         background(KeyboardDismissOnAppearView())
-    }
-
-    /// Returns a floating action button positioned at the bottom-right corner of the screen.
-    ///
-    /// - Parameters:
-    ///   - hidden: Whether the button should be hidden.
-    ///   - action: The action to perform when the button is tapped.
-    /// - Returns: A `FloatingActionButton` configured for adding an item.
-    ///
-    func editItemFloatingActionButton(
-        hidden: Bool = false,
-        action: @escaping () -> Void,
-    ) -> some View {
-        floatingActionButton(
-            hidden: hidden,
-            image: SharedAsset.Icons.pencil32.swiftUIImage,
-            action: action,
-        )
-        .accessibilityLabel(Localizations.edit)
-        .accessibilityIdentifier("EditItemFloatingActionButton")
-    }
-
-    /// Returns a floating action button positioned at the bottom-right corner of the screen.
-    ///
-    /// - Parameters:
-    ///   - hidden: Whether the button should be hidden.
-    ///   - image: The image to display within the button.
-    ///   - action: The action to perform when the button is tapped.
-    /// - Returns: A `FloatingActionButton` configured with the specified image and action.
-    ///
-    func floatingActionButton(
-        hidden: Bool = false,
-        image: Image,
-        action: @escaping () async -> Void,
-    ) -> some View {
-        FloatingActionButton(
-            image: image,
-            action: action,
-        )
-        .padding([.trailing, .bottom], 16)
-        .hidden(hidden)
     }
 }
 

@@ -43,16 +43,6 @@ public extension EnvironmentValues {
 }
 
 public extension View {
-    /// The title of the text field becomes its placeholder; no label on the left (native forms only).
-    func nativeTitleAsPlaceholder() -> some View {
-        environment(\.isTitlePlaceholder, true)
-    }
-
-    /// Shows `BitwardenField` rows with a primary label and a secondary value (Apple Passwords view state).
-    func readOnlyFieldStyle() -> some View {
-        environment(\.isReadOnlyFieldStyle, true)
-    }
-
     /// Marks the view hierarchy (a `Form` or `List`) as native: shared field components render as plain rows.
     func nativeFormRows() -> some View {
         environment(\.isNativeForm, true)

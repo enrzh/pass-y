@@ -82,15 +82,6 @@ struct CategoryTilesView<MenuItems: View>: View {
 }
 
 extension CategoryTilesView where MenuItems == EmptyView {
-    /// Cards without a long-press menu.
-    init(
-        items: [VaultListItem],
-        singleColumn: Bool = false,
-        colors: PassYLayoutPreferences.CardColors = .colorful,
-        onSelect: @escaping (VaultListItem) -> Void,
-    ) {
-        self.init(items: items, singleColumn: singleColumn, colors: colors, onSelect: onSelect, menu: nil)
-    }
 }
 
 // MARK: - CategoryTileHaptics
