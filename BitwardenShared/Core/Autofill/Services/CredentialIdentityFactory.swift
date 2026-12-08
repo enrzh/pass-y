@@ -70,16 +70,31 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
                   let raw = loginUri.uri?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty
             else { return nil }
             let identifier: String
+            // Only text that can be a URI scheme before "://" is a scheme. A bare host whose path or query carries
+            // another address (`example.com/redirect?u=https://other.example`) is still a bare host; anything else
+            // before "://" (`my_app://x`, `://x`) is not a web address.
             if let schemeEnd = raw.range(of: "://") {
-                let scheme = raw[..<schemeEnd.lowerBound].lowercased()
-                guard scheme == "https" || scheme == "http" else { return nil }
-                identifier = raw
+                let scheme = raw[..<schemeEnd.lowerBound]
+                if Self.isScheme(scheme) {
+                    guard scheme.lowercased() == "https" || scheme.lowercased() == "http" else { return nil }
+                    identifier = raw
+                } else if scheme.contains(where: { "/?#".contains($0) }) {
+                    identifier = "https://" + raw
+                } else {
+                    return nil
+                }
             } else {
                 identifier = "https://" + raw
             }
             guard seen.insert(identifier).inserted else { return nil }
             return ASCredentialServiceIdentifier(identifier: identifier, type: .URL)
         }
+    }
+
+    /// Whether the text is a URI scheme (RFC 3986: a letter, then letters, digits, `+`, `-` or `.`).
+    private static func isScheme(_ text: Substring) -> Bool {
+        guard let first = text.first, first.isASCII, first.isLetter else { return false }
+        return text.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "+-.".contains($0)) }
     }
 
     @available(iOS 17.0, *)
