@@ -38,7 +38,7 @@ test compares both paths against the Foundation expression for ASCII, diacritics
 | Vault names | Query | Before | After | Change |
 |---|---|---|---|---|
 | 100 % ASCII | no match | 5.70 ms | 0.11 ms | 52x |
-| 100 % ASCII | 1,000 hits | 6.72 ms | 0.15 ms | 45x |
+| 100 % ASCII | 1,000 hits | 6.72 ms | 0.15 ms | 44x |
 | 90 % ASCII, 10 % diacritics | no match | 4.92 ms | 1.00 ms | 4.9x |
 | 90 % ASCII, 10 % diacritics | 1,000 hits | 5.78 ms | 1.21 ms | 4.8x |
 | 100 % non-ASCII | no match | 8.93 ms | 9.50 ms | no gain (fallback; about 6 % slower, the extra ASCII scan) |
@@ -55,7 +55,7 @@ Caveats, stated plainly:
 ### Dev loop
 
 No-op `build-for-testing` (nothing changed), A/B back to back with `SOURCERY_FORCE=1` (old behaviour) versus default,
-three pairs, load average 15 to 19 (the load fell during the run, so the wall clock row is indicative only; the script
+the last three of four pairs (the first pair is a warm-up that also regenerated the stamps and is discarded), load average 15 to 19 (the load fell during the run, so the wall clock row is indicative only; the script
 phase row is the clean comparison). Logs: `ab-*.log` in the build folder, summary `ab-summary.txt`.
 
 | Metric | Before (forced) | After |
@@ -63,8 +63,9 @@ phase row is the clean comparison). Logs: `ab-*.log` in the build folder, summar
 | Script phases (`PhaseScriptExecution`, 5 tasks) | 3.42, 2.96, 3.27 s | 0.28, 0.26, 0.30 s |
 | No-op build wall clock | 11, 9, 7 s | 7, 5, 5 s |
 
-Earlier, lighter-load no-op runs showed the same script phase at 2.1 to 2.4 s forced versus 0.2 to 0.3 s skipped; a
-no-op build is dominated by these phases, so the whole build is about 2 to 4 s shorter.
+An earlier forced no-op run at lighter load took 2.15 s in these phases (`noop9.log`), skipped runs 0.2 to 0.3 s; a
+no-op build is dominated by these phases, so the whole build is about 2 to 4 s shorter. Load averages quoted in this
+document were read from `uptime` during the runs and are not stored in the logs.
 
 `Scripts/generate-mocks.sh` now skips Sourcery when no input of its config (the `sources:` files and directories,
 the template, the config) is newer than a stamp in the target's temp dir. A clean build always runs it, a deleted
