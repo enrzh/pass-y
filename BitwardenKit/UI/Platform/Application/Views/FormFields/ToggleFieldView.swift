@@ -64,38 +64,3 @@ public struct ToggleField<State>: Equatable, Identifiable {
 }
 
 // MARK: - ToggleFieldView
-
-/// A view that displays a toggle for display in a form.
-///
-public struct ToggleFieldView<State>: View {
-    // MARK: Properties
-
-    /// A closure containing the action to take when the toggle is toggled.
-    let action: @MainActor (Bool) -> Void
-
-    /// The data for displaying the field.
-    let field: ToggleField<State>
-
-    public var body: some View {
-        Toggle(
-            field.title,
-            isOn: Binding(get: { field.isOn }, set: action),
-        )
-        .accessibilityIdentifier(field.accessibilityId ?? field.id)
-        .accessibilityLabel(field.accessibilityLabel ?? field.title)
-        .disabled(field.isDisabled)
-    }
-
-    // MARK: Initialization
-
-    /// Initialize a `ToggleFieldView`.
-    ///
-    /// - Parameters:
-    ///   - field:  The data for displaying the field.
-    ///   - action: A closure containing the action to take when the toggle is toggled.
-    ///
-    public init(field: ToggleField<State>, action: @MainActor @escaping (Bool) -> Void) {
-        self.action = action
-        self.field = field
-    }
-}

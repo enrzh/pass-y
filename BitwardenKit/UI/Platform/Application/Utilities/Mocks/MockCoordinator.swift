@@ -1,10 +1,6 @@
 import BitwardenKit
 import XCTest
 
-public enum MockCoordinatorError: Error {
-    case alertRouteNotFound
-}
-
 public class MockCoordinator<Route, Event>: Coordinator {
     public var alertShown = [BitwardenKit.Alert]()
     public var alertOnDismissed: (() -> Void)?
