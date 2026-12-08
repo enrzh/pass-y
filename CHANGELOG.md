@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## v1.32.2 (build 15) - security keys over NFC
+
+- No code change from build 14. Release to point out that two-step login with a FIDO2/WebAuthn security key (for example a YubiKey held to the iPhone over NFC) works: Pass-Y opens the server's WebAuthn connector page and iOS reads the key. The server's web vault must be enabled for this.
+
 ## v1.32.1 (build 14) - calmer home, keyboard suggestions, offline note
 
 - The home leaves out type cards without items (count 0), so it only shows what is in use; a card comes back with its first item. Folder cards always stay. Switch: Customize > Hide empty cards (on by default, also for existing layouts).

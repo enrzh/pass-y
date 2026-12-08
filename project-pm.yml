@@ -12,8 +12,8 @@ options:
     "icon":
       file: true 
 settings:
-  MARKETING_VERSION: 1.32.1    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
-  CURRENT_PROJECT_VERSION: 14
+  MARKETING_VERSION: 1.32.2    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
+  CURRENT_PROJECT_VERSION: 15
 projectReferences:
   BitwardenKit:
     path: BitwardenKit.xcodeproj
