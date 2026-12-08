@@ -24,7 +24,7 @@ sample with `TEST_RUNNER_PASSY_PROPERTY_SEED=<hex>`.
 
 | # | Invariant | Status | Test |
 |---|---|---|---|
-| K1 | One password identity per web URI of a login, in URI order, trimmed, no duplicates; bare hosts get `https://`; `androidapp://`, `iosapp://`, regular-expression, "never" and empty URIs get none | **counterexample found, fixed** (`38a41a755`): a bare host with `://` later in its path or query (`example.com/redirect?u=https://other`) was taken for a URI with scheme `example.com/redirect?u=https` and dropped | `CredentialIdentityFactoryPropertyTests.passwordIdentitiesCoverEveryWebUriInOrder` (1000 cases) |
+| K1 | One password identity per web URI of a login, in URI order, trimmed, no duplicates; bare hosts get `https://`; `androidapp://`, `iosapp://`, a malformed scheme (`my_app://`, `://x`), regular-expression, "never" and empty URIs get none | **counterexample found, fixed** (`38a41a755`): a bare host with `://` later in its path or query (`example.com/redirect?u=https://other`) was taken for a URI with scheme `example.com/redirect?u=https` and dropped | `CredentialIdentityFactoryPropertyTests.passwordIdentitiesCoverEveryWebUriInOrder` (1000 cases) |
 | K2 | One-time code identities have the same addresses in the same order as the password identities, and exist only with Premium (or organization TOTP) and a TOTP key | property-tested | `oneTimeCodeIdentitiesMirrorPasswordIdentities` (500) |
 | K3 | Every identifier is an `http(s)` URL with a host that iOS can read; nothing is created without a user name | property-tested | `identifiersAreReadableWebAddresses` (1000) |
 | K4 | A keyboard-filled code is replaced by the next one exactly when less than 5 s are left; the wake-up date is in the next code period and at most 5 s away; a period of 0 never waits | property-tested (fractional dates, periods 1 to 600) | `AutofillCredentialServicePropertyTests` (1000 + 200) |
@@ -161,7 +161,7 @@ has no "fix" in its subject). Decision per group:
 | Crash and failure handling in list processors (delete of selected rows, more than 12 folders, bulk delete or move with failure, empty-delete toast, free name field) | `ec9418e9c`, `e3307ef62`, `d78424547`, `1ba3e244f` | logic in a processor with UI state: example tests with mocks exist; a property needs a processor harness, not done |
 | Test, doc, script and release fixes (README, verdicts, test flakes, Release export compliance, privacy manifests) | the remaining commits | tests, docs or config: skip |
 
-Counted honestly: of 107 commits, 13 groups of logic fixes map to **59 property or exhaustive tests** (see below);
+Counted honestly: of 107 commits, 9 groups of logic fixes map to **55 property or exhaustive tests** (see above);
 the other commits are UI, config, removals or tests and are skipped for the reason in the table. The expected 30 to 50
 testable fixes were not there: most "fix" commits of Pass-Y are UI rounds.
 

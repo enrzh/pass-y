@@ -70,12 +70,19 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
                   let raw = loginUri.uri?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty
             else { return nil }
             let identifier: String
-            // Only text that can be a URI scheme before "://" is a scheme: a bare host whose path or query carries
-            // another address (`example.com/redirect?u=https://other.example`) is still a bare host.
-            if let schemeEnd = raw.range(of: "://"), Self.isScheme(raw[..<schemeEnd.lowerBound]) {
-                let scheme = raw[..<schemeEnd.lowerBound].lowercased()
-                guard scheme == "https" || scheme == "http" else { return nil }
-                identifier = raw
+            // Only text that can be a URI scheme before "://" is a scheme. A bare host whose path or query carries
+            // another address (`example.com/redirect?u=https://other.example`) is still a bare host; anything else
+            // before "://" (`my_app://x`, `://x`) is not a web address.
+            if let schemeEnd = raw.range(of: "://") {
+                let scheme = raw[..<schemeEnd.lowerBound]
+                if Self.isScheme(scheme) {
+                    guard scheme.lowercased() == "https" || scheme.lowercased() == "http" else { return nil }
+                    identifier = raw
+                } else if scheme.contains(where: { "/?#".contains($0) }) {
+                    identifier = "https://" + raw
+                } else {
+                    return nil
+                }
             } else {
                 identifier = "https://" + raw
             }

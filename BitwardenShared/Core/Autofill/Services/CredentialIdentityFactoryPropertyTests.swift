@@ -19,7 +19,7 @@ struct CredentialIdentityFactoryPropertyTests {
     struct GeneratedUri: CustomDebugStringConvertible {
         enum Kind: String, CaseIterable {
             case https, http, bare, bareWithPath, bareWithEmbeddedScheme, upperCaseScheme
-            case androidApp, iosApp, regularExpression, never, empty, whitespace
+            case malformedScheme, androidApp, iosApp, regularExpression, never, empty, whitespace
         }
 
         var kind: Kind
@@ -33,7 +33,7 @@ struct CredentialIdentityFactoryPropertyTests {
         var isSuggested: Bool {
             switch kind {
             case .https, .http, .bare, .bareWithPath, .bareWithEmbeddedScheme, .upperCaseScheme: true
-            case .androidApp, .iosApp, .regularExpression, .never, .empty, .whitespace: false
+            case .malformedScheme, .androidApp, .iosApp, .regularExpression, .never, .empty, .whitespace: false
             }
         }
 
@@ -65,6 +65,7 @@ struct CredentialIdentityFactoryPropertyTests {
         // A bare host that carries another address in its query (a redirect link): still a bare host.
         case .bareWithEmbeddedScheme: uri = "\(host)/redirect?u=https://\(Self.host(&rng))/x"
         case .upperCaseScheme: uri = "HTTPS://\(host)"
+        case .malformedScheme: uri = rng.pick(["://\(host)", "my_app://\(host)", "1x://\(host)"])
         case .androidApp: uri = "androidapp://com.\(host)"
         case .iosApp: uri = "iosapp://\(host)"
         case .regularExpression:
