@@ -279,6 +279,10 @@ public final class PassYLayoutCloudSync: PassYLayoutCloudSyncing {
                 apply(payload)
             } else if payload.modifiedAt < local {
                 upload()
+            } else if payload.layout != layout.preferences {
+                // The same date on two different layouts (two devices changed it at the same instant): iCloud holds one
+                // value for both, so both take it.
+                apply(payload)
             }
         case .broken, .missing:
             upload()

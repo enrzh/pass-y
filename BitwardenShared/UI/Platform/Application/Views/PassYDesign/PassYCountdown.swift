@@ -55,15 +55,21 @@ struct PassYCountdown: Equatable {
 
     // MARK: Computed Properties
 
+    /// The time left until the code changes. Codes change at multiples of the period since 1970 (RFC 6238), also for
+    /// a period that does not divide the time between 1970 and the reference date of `Date`.
+    private var timeRemaining: TimeInterval {
+        let period = TimeInterval(period)
+        return period - date.timeIntervalSince1970.truncatingRemainder(dividingBy: period)
+    }
+
     /// The whole seconds left (rounded up: a code with any time left shows at least 1).
     var secondsRemaining: Int {
-        min(max(TOTPExpirationCalculator.remainingSeconds(for: date, using: period), 0), period)
+        min(max(Int(ceil(timeRemaining)), 0), period)
     }
 
     /// The fraction of the period left, 0 to 1.
     var fractionRemaining: Double {
-        let left = TOTPExpirationCalculator.timeRemaining(for: date, using: TimeInterval(period)) / TimeInterval(period)
-        return min(max(left, 0), 1)
+        min(max(timeRemaining / TimeInterval(period), 0), 1)
     }
 
     /// The colour step.

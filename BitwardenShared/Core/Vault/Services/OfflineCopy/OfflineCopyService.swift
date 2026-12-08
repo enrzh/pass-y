@@ -479,7 +479,14 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     /// Whether a copy belongs to the server chosen for the login (`true` when either side does not say).
     static func isSameServer(_ copyURLs: EnvironmentURLData?, _ copyServer: String?, _ chosen: EnvironmentURLData?) -> Bool {
         func key(_ url: URL?) -> String? {
-            url.flatMap { url in url.host.map { "\($0.lowercased()):\(url.port ?? 0)\(url.path.trimmingCharacters(in: ["/"]))" } }
+            url.flatMap { url in
+                url.host.map { host in
+                    // The default port of the scheme is the same server as no port.
+                    let defaultPort = ["https": 443, "http": 80][url.scheme?.lowercased() ?? ""]
+                    let port = url.port == defaultPort ? 0 : (url.port ?? 0)
+                    return "\(host.lowercased()):\(port)\(url.path.trimmingCharacters(in: ["/"]))"
+                }
+            }
         }
         let copyKey = key(copyURLs?.base ?? copyURLs?.webVault ?? copyServer.flatMap(URL.init(string:)))
         let chosenKey = key(chosen?.base ?? chosen?.webVault)
