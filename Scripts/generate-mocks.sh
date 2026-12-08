@@ -85,7 +85,10 @@ if [ -n "$STAMP" ] && [ -f "$STAMP" ] && [ -f "$GENERATED" ]; then
     # A here-document, not process substitution: Xcode runs the script phase in sh's POSIX mode.
     while IFS= read -r entry; do
         entry="${entry//\$\{BITWARDEN_SDK_PATH\}/$BITWARDEN_SDK_PATH}"
-        INPUTS+=("$SOURCERY_DIR/$entry")
+        case "$entry" in
+            /*) INPUTS+=("$entry") ;; # absolute, e.g. the expanded SDK checkout
+            *) INPUTS+=("$SOURCERY_DIR/$entry") ;;
+        esac
     done <<HEREDOC
 $SOURCES
 HEREDOC
@@ -97,9 +100,15 @@ HEREDOC
     fi
 fi
 
+# The stamp takes the time the run started (an input edited while Sourcery runs is newer and runs again next time) and
+# only replaces the old one when Sourcery succeeded (`set -e` exits before the `mv` otherwise).
+if [ -n "$STAMP" ]; then
+    mkdir -p "$(dirname "$STAMP")"
+    touch "$STAMP.new"
+fi
+
 sourcery --config "$CONFIG"
 
 if [ -n "$STAMP" ]; then
-    mkdir -p "$(dirname "$STAMP")"
-    touch "$STAMP"
+    mv -f "$STAMP.new" "$STAMP"
 fi
