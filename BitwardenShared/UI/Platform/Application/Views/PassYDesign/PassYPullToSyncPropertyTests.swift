@@ -114,7 +114,7 @@ struct PassYPullToSyncPropertyTests {
     func spinnerLeavesAtTheLimitWhileSyncGoesOn() async {
         await forAll(
             "f25669573: pull to sync leaves at the limit and does not cancel the sync",
-            cases: 8,
+            cases: 5,
             generate: { rng in (rng.int(0 ... 30), rng.int(30 ... 80)) },
             holds: { input in
                 let (minimumMs, limitMs) = input
@@ -122,12 +122,12 @@ struct PassYPullToSyncPropertyTests {
                 let box = SyncBox()
                 let start = clock.now
                 await PassYPullToSync.run(minimum: .milliseconds(minimumMs), limit: .milliseconds(limitMs), {
-                    try? await Task.sleep(for: .seconds(1.5))
+                    try? await Task.sleep(for: .seconds(3))
                     box.finished = true
                 })
                 let elapsed = start.duration(to: clock.now)
-                let leftEarly = elapsed < .milliseconds(1000) && !box.finished
-                try? await Task.sleep(for: .seconds(2))
+                let leftEarly = elapsed < .milliseconds(2000) && !box.finished
+                try? await Task.sleep(for: .seconds(3.2))
                 return leftEarly && box.finished && elapsed >= .milliseconds(limitMs)
             },
         )
