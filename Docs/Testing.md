@@ -1016,17 +1016,63 @@ For snapshot test failures:
 
 ### Continuous Integration
 
-Tests run automatically on CI for:
-- ✅ Pull requests to `main`
-- ✅ Commits to `main`
-- ✅ Release branches
+`.github/workflows/ci.yml` (GitHub-hosted `macos-latest`, no secrets, no signing, no paid service) runs two suites:
 
-CI runs all test plans:
-- Unit tests (fast feedback)
-- Snapshot tests (visual regression detection)
-- View inspector tests (interaction validation)
+| Suite | When | What |
+|---|---|---|
+| `fast` | every pull request | Generates the projects, builds for the iOS Simulator and runs a subset of `Bitwarden-Unit`: `PassYAppHygieneTests`, `PassYAvatarContrastTests`, `VaultGroupStateTests`, `AccountSecurityProcessorTests`, `NotificationServiceTests`, `VaultListProcessorTests`, `AppSettingsStoreTests`, `StateServiceTests`, `PassYPullToSyncPropertyTests`, `CipherBulkActionsPropertyTests`, `CustomizeScreenSnapshotTests` (the Pass-Y invariants and the code Pass-Y changed most). |
+| `full` | push to `main`, nightly (03:17 UTC), manual run (Actions > CI > Run workflow), and pull requests that change `.github/`, `TestPlans/`, `TestHelpers/` or `project-*.yml` | The complete `Bitwarden-Unit` and `Bitwarden-ViewInspector` plans (about 6,000 tests). The nightly run uses `Bitwarden-Unit-Random` (random order); all others keep the fixed order, so a failure is reproducible. |
+
+The `full` run is the gate for `main`; the `fast` run is the quick feedback on a pull request. Snapshot tests are
+skipped on every simulator that is not the reference device (iPhone 18 Pro, iOS 27, see "Snapshot reference device"),
+so on a runner they show as skipped, not failed. The runner uses the newest Xcode of its image (`.xcode-version` names
+the one the project is developed with) and an `iPhone 17` simulator. A failed run keeps its `.xcresult` bundles as an
+artifact for 7 days.
 
 Ensure all tests pass locally before pushing to prevent CI failures.
+
+### Stable tests: rules that came out of the flakes
+
+- **Never wait for a display link.** A window that a test hosts is only rendered when the system's display link fires.
+  In a busy, hidden or not frontmost simulator that can take minutes or never happen, so "wait until the refresh
+  control / the list rows exist" hung for the whole timeout, once per loop iteration. Poll with
+  `waitForRender(of:until:)` (`BaseBitwardenTestCase`): every poll lays the window out and draws it itself
+  (`renderPass(of:)`).
+- **One xcodebuild per simulator.** Two test runs on the same simulator share the installed app (the second install
+  kills the first run's host app, which then hangs stopped), the software keyboard and the render load. Parallel
+  agents or terminals must use different simulators or wait; a run that overlapped another is not evidence.
+- **A test that cannot succeed stops at its first failure** (`continueAfterFailure = false`), instead of timing out on
+  every later step (24 timeouts of 10 s made one failure last 4 minutes).
+- **A counter test must prove that the thing it counts exists.** A hosted list that did not render has 0 row builds, which
+  passes every "at most n builds" assertion. Assert that the rows are on screen first.
+- **Bound counters by what is on screen, never by a magic number** (`rowBuilds <= changes * (visibleRows + 2)`), and keep
+  the bound far from both the lazy and the eager value (10 changes: 100 builds lazy, 20,050 eager).
+- **Never `== n` on a polled counter** that can jump past `n` between two polls; wait for `>= n`, then assert the exact
+  value, and give a "coalesced" scheduler a delay so its calls are queued before the first run starts.
+- **Run in random order before you push test infrastructure changes**: `Bitwarden-Unit-Random` (below).
+
+### Randomized order
+
+```bash
+xcodebuild test -project Bitwarden.xcodeproj -scheme Bitwarden -testPlan Bitwarden-Unit-Random \
+  -destination 'id=<iPhone 18 Pro UDID>' -derivedDataPath <dd on the SSD> \
+  CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO
+```
+
+Xcode picks a new random order for every run (it does not print the seed). Do not use `-test-iterations 3` for this: it
+repeats each test three times in a row in one order. Start three separate runs, or use the nightly CI run. A test that
+fails only in some orders depends on another test's leftovers (a window that stayed visible, a first responder, a
+`UserDefaults` key, a static counter): find the neighbours in the log (`Test Case ... started`) and make the test
+create its own state.
+
+**Open flake (randomized order only, 2026-12-09):** in 2 of 4 randomized Unit runs on the iPhone 18 Pro,
+`PassYScreenSnapshotTests.test_snapshot_itemSelectionEmpty` (portrait and portraitDark) and
+`PassYItemFormSnapshotTests.test_snapshot_removeMasterPassword` did not match their references: the page is laid out about
+290 pt short with an empty area at the bottom, which looks like the software keyboard's height, but a raised keyboard
+was never captured in a failing run. Dismissing the keyboard between tests and refusing `becomeFirstResponder` during
+snapshot tests did not cure it. The fixed-order plans pass (0 failures), and CI skips snapshots off the reference device,
+so CI is not affected. Next step: in a failing run, record the key window, first responder and keyboard frame at
+snapshot time, and the test that ran just before.
 
 ## Quick Reference for AI Agents
 

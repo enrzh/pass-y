@@ -20,6 +20,13 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
 
     // MARK: Setup and Teardown
 
+    /// A page that shows no refresh control stops its test at once instead of timing out on every later step.
+    @MainActor
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     @MainActor
     override func tearDown() async throws {
         try await super.tearDown()
@@ -55,7 +62,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
 
         processor.state.loadingState = .data(items())
-        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        waitForControls(in: controller)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 2))
 
         XCTAssertFalse(refreshControls(in: controller.view).contains(where: \.isRefreshing))
@@ -71,7 +78,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         let view = VaultListView(store: Store(processor: processor), timeProvider: MockTimeProvider(.mockTime(Date())))
         let controller = UIHostingController(rootView: NavigationStack { view })
         try host(controller)
-        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        waitForControls(in: controller)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
         let control = try XCTUnwrap(refreshControls(in: controller.view).first)
 
@@ -189,7 +196,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
     ) throws {
         let controller = UIHostingController(rootView: NavigationStack { view })
         try host(controller)
-        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        waitForControls(in: controller)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
 
         let controls = refreshControls(in: controller.view)
@@ -216,6 +223,19 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         window.rootViewController = controller
         window.makeKeyAndVisible()
         hostWindow = window
+    }
+
+    /// Waits until the hosted page has a refresh control. Every poll renders the window itself (the display link of a
+    /// busy simulator can take minutes or never fire), so the wait does not depend on the machine's load.
+    @MainActor
+    private func waitForControls(in controller: UIViewController, file: StaticString = #filePath, line: UInt = #line) {
+        guard let hostWindow else { return XCTFail("no host window", file: file, line: line) }
+        waitForRender(
+            of: hostWindow,
+            failureMessage: "no refresh control appeared in the hosted page",
+            file: file,
+            line: line,
+        ) { !self.refreshControls(in: controller.view).isEmpty }
     }
 
     @MainActor

@@ -274,21 +274,35 @@ final class VaultListPerfTests: BitwardenTestCase {
 
     /// ui-r8 invariants (counters, no time thresholds): unrelated state changes neither build rows again nor create
     /// child stores; typing builds rows only for the search results.
+    ///
+    /// The bounds follow the number of rows on screen, never the number of items. An unrelated change may evaluate
+    /// the rows on screen again (whether SwiftUI does depends on its layout state in the process: 10 changes cost
+    /// 100 row builds and 200 row bodies in a fresh process, 0 and 0 after other tests had run), but never one more
+    /// than the visible ones. A list that is not lazy builds every row of the 2,000 item vault on every change
+    /// (20,050 row builds for 10 changes), which no bound that follows the screen allows.
     @MainActor
-    func test_unrelatedChanges_doNotRebuildRows() {
+    func test_unrelatedChanges_doNotRebuildRows() throws {
         processor.state.loadingState = .data(sections(count: 2000))
+        // The list must be on screen before anything is counted, or a list that never rendered passes this test
+        // with 0 builds (a rendered list is what the display link of a busy simulator does not always give in time).
+        try XCTSkipIf(UIApplication.shared.connectedScenes.isEmpty, "the host has no window scene: the list is not rendered, nothing to measure")
+        guard waitForRender(of: hostWindow, failureMessage: "the vault list did not render", until: { visibleCellCount > 3 })
+        else { return }
         // Warm-up: environment values (safe area, text size) are still settling right after the first layout and
         // re-evaluate the list once; the churn below must not.
         for _ in 0 ..< 6 { settle() }
+        let visibleRows = visibleCellCount
+        let changes = 10
         let result = measureBlock {
-            for index in 0 ..< 10 {
+            for index in 0 ..< changes {
                 processor.state.toast = index.isMultiple(of: 2) ? Toast(title: "T\(index)") : nil
                 settle()
             }
         }
-        XCTAssertLessThanOrEqual(result.childStores, 10, "at most the filter row's store per change, none per row")
-        // Not "exactly 0": a few visible rows may be built again while the toast moves the safe area. Before the
-        // list was lazy this was 20,050 (every row of the 2,000 item vault, 10 times).
-        XCTAssertLessThan(result.rowBuilds, 150, "rows are not built again for a toast change")
+        // The rows on screen, plus the two just outside of them that a list keeps ready.
+        let rowsPerChange = visibleRows + 2
+        XCTAssertLessThanOrEqual(result.childStores, changes, "at most the filter row's store per change, none per row")
+        XCTAssertLessThanOrEqual(result.rowBuilds, changes * rowsPerChange, "only the visible rows are built per change")
+        XCTAssertLessThanOrEqual(result.rowBodies, changes * 2 * rowsPerChange, "row and cell body of a visible row at most")
     }
 }

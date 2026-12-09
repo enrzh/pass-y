@@ -1,5 +1,19 @@
-# Minimal CI for the public repo: generate projects, build for the iOS Simulator, run a small unit subset.
-# No secrets, no signing, no uploads. UNVERIFIED until it has run on GitHub (see Docs/Releasing.md).
+# CI for the public repo. No secrets, no signing, no uploads, no paid services (public repo: GitHub-hosted macOS
+# runners are free).
+#
+# Two suites, see Docs/Testing.md "Continuous Integration":
+#   fast  every pull request: generate projects, build for the iOS Simulator, run a documented subset of the Unit plan
+#         (the Pass-Y invariants and the code that Pass-Y changed most).
+#   full  (includes everything fast runs; a pull request that needs it runs only this, so it takes one macOS runner)
+#         the complete Bitwarden-Unit and Bitwarden-ViewInspector plans (about 6,000 tests). It runs on every push to
+#         main, nightly, on demand (Actions > CI > Run workflow) and on pull requests that change the test setup
+#         itself (.github/, TestPlans/, TestHelpers/, project-*.yml), so a change to the CI or to the test
+#         infrastructure is proven by the run it triggers. The nightly run uses the randomized order plan.
+#
+# The runner image has the newest Xcode GitHub offers (see the "Select newest installed Xcode" step; the project is
+# developed with the Xcode in .xcode-version). Snapshot tests are skipped on any simulator that is not the reference
+# device (iPhone 18 Pro, iOS 27: BaseBitwardenTestCase.setUpWithError), so a runner without that device shows them as
+# skipped, never as failures; every other test runs on any simulator.
 name: CI
 
 on:
@@ -7,22 +21,62 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # 03:17 UTC every day: the full suite in random order on main.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  # Only pull requests are replaced by a newer push; a main or nightly run is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  # Decides which suites this event runs (cheap Linux job).
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      suites: ${{ steps.pick.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Pick the suites
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            # The checked out commit is the merge of the pull request into main: its first parent is main.
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            echo "$changed"
+            if echo "$changed" | grep -qE '^(\.github/|TestPlans/|TestHelpers/|project-.*\.yml)'; then
+              suites='["full"]'
+            else
+              suites='["fast"]'
+            fi
+          else
+            suites='["full"]'
+          fi
+          echo "suites=$suites" | tee -a "$GITHUB_OUTPUT"
+
   build-and-test:
+    name: build-and-test (${{ matrix.suite }})
+    needs: scope
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.suite == 'full' && 120 || 90 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.scope.outputs.suites) }}
     steps:
       - uses: actions/checkout@v4
 
-      # The project is developed with the Xcode in .xcode-version (27.x). Use the newest Xcode image offers;
+      # The project is developed with the Xcode in .xcode-version (27.x). Use the newest Xcode the image offers;
       # an older Xcode may fail to compile (the job then fails loudly instead of skipping).
       - name: Select newest installed Xcode
         run: |
@@ -30,6 +84,7 @@ jobs:
           if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
           xcodebuild -version
           echo "wanted (from .xcode-version): $(cat .xcode-version)"
+          xcrun simctl list devices available | grep -E "iPhone" | head -n 10
 
       - name: Install generators
         run: brew install xcodegen swiftgen sourcery
@@ -39,31 +94,71 @@ jobs:
           xcodegen --spec project-bwk.yml
           xcodegen --spec project-pm.yml
 
+      # The nightly run uses the randomized order plan (a test that depends on another test's leftovers fails there);
+      # every other full run keeps the fixed order, so a failure on a pull request or on main is reproducible.
       - name: Build and test (iOS Simulator, unsigned)
+        env:
+          SUITE: ${{ matrix.suite }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -o pipefail
-          xcodebuild test \
-            -project Bitwarden.xcodeproj \
-            -scheme Bitwarden \
-            -testPlan Bitwarden-Unit \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
-            -derivedDataPath "$RUNNER_TEMP/dd" \
-            -skipPackagePluginValidation -skipMacroValidation \
-            -only-testing:BitwardenSharedTests/PassYAppHygieneTests \
-            -only-testing:BitwardenSharedTests/PassYAvatarContrastTests \
-            -only-testing:BitwardenSharedTests/VaultGroupStateTests \
-            -only-testing:BitwardenSharedTests/AccountSecurityProcessorTests \
-            -only-testing:BitwardenSharedTests/NotificationServiceTests \
-            -only-testing:BitwardenSharedTests/VaultListProcessorTests \
-            -only-testing:BitwardenSharedTests/AppSettingsStoreTests \
-            -only-testing:BitwardenSharedTests/StateServiceTests \
-            -only-testing:BitwardenSharedTests/PassYPullToSyncPropertyTests \
-            -only-testing:BitwardenSharedTests/CipherBulkActionsPropertyTests \
-            -only-testing:BitwardenSharedTests/CustomizeScreenSnapshotTests \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- \
-            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 200
+          destination='platform=iOS Simulator,name=iPhone 17'
+          common=(
+            -project Bitwarden.xcodeproj
+            -scheme Bitwarden
+            -destination "$destination"
+            -derivedDataPath "$RUNNER_TEMP/dd"
+            -skipPackagePluginValidation -skipMacroValidation
+          )
+          # The full plans launch the app as test host: it needs its (ad-hoc signed) entitlements for the app group
+          # container (DataStore crashes without), as in the local runs. The fast subset needs no host.
+          if [ "$SUITE" = "fast" ]; then
+            common+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=-)
+          else
+            common+=(CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=-)
+          fi
+          if [ "$SUITE" = "fast" ]; then
+            xcodebuild test "${common[@]}" \
+              -testPlan Bitwarden-Unit \
+              -resultBundlePath "$RUNNER_TEMP/unit.xcresult" \
+              -only-testing:BitwardenSharedTests/PassYAppHygieneTests \
+              -only-testing:BitwardenSharedTests/PassYAvatarContrastTests \
+              -only-testing:BitwardenSharedTests/VaultGroupStateTests \
+              -only-testing:BitwardenSharedTests/AccountSecurityProcessorTests \
+              -only-testing:BitwardenSharedTests/NotificationServiceTests \
+              -only-testing:BitwardenSharedTests/VaultListProcessorTests \
+              -only-testing:BitwardenSharedTests/AppSettingsStoreTests \
+              -only-testing:BitwardenSharedTests/StateServiceTests \
+              -only-testing:BitwardenSharedTests/PassYPullToSyncPropertyTests \
+              -only-testing:BitwardenSharedTests/CipherBulkActionsPropertyTests \
+              -only-testing:BitwardenSharedTests/CustomizeScreenSnapshotTests \
+              2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 200
+          else
+            unit=Bitwarden-Unit
+            if [ "$EVENT" = "schedule" ]; then unit=Bitwarden-Unit-Random; fi
+            xcodebuild test "${common[@]}" \
+              -testPlan "$unit" \
+              -resultBundlePath "$RUNNER_TEMP/unit.xcresult" \
+              2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 60
+            xcodebuild test "${common[@]}" \
+              -testPlan Bitwarden-ViewInspector \
+              -resultBundlePath "$RUNNER_TEMP/vi.xcresult" \
+              2>&1 | tee -a "$RUNNER_TEMP/xcodebuild.log" | tail -n 60
+          fi
 
       # The tail above cuts off compiler diagnostics; print them all when the build or a test fails.
       - name: Show errors
         if: failure()
-        run: grep -nE "error:|XCTAssert|Test Case .* failed" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -n 200 || true
+        run: grep -nE "error:|XCTAssert|Test Case .* failed|✘" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -n 200 || true
+
+      # The result bundles (failure details, snapshot diffs) of a failed run, for 7 days.
+      - name: Keep result bundles of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcresult-${{ matrix.suite }}
+          path: |
+            ${{ runner.temp }}/unit.xcresult
+            ${{ runner.temp }}/vi.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
