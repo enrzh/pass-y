@@ -554,6 +554,12 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
 
         // Create certificate-aware HTTP client
         let certificateHttpClient = CertificateHTTPClient(certificateService: clientCertificateService)
+        #if PASSY_BENCH
+        // Benchmark builds only (never defined by a project configuration): no request reaches the network.
+        let apiHttpClient = BenchHTTPClient()
+        #else
+        let apiHttpClient = certificateHttpClient
+        #endif
 
         CipherIconImageLoader.shared.configure(
             certificateService: clientCertificateService,
@@ -578,7 +584,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let apiService = APIService(
             activeAccountStateProvider: stateService,
             appIDService: appIDService,
-            client: certificateHttpClient,
+            client: apiHttpClient,
             environmentService: environmentService,
             errorReporter: errorReporter,
             flightRecorder: flightRecorder,
