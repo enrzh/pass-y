@@ -90,6 +90,9 @@ public class AppProcessor {
         self.appIntentMediator = appIntentMediator
         self.appModule = appModule
         self.services = services
+        #if PASSY_BENCH
+        PassYBench.mark("appProcessorInit")
+        #endif
 
         self.services.notificationService.setDelegate(self)
         self.services.pendingAppIntentActionMediator.setDelegate(self)
@@ -150,6 +153,10 @@ public class AppProcessor {
         splashWindow: UIWindow? = nil,
         window: UIWindow?,
     ) async {
+        #if PASSY_BENCH
+        let benchStartedMs = PassYBench.processAgeMs()
+        await PassYBench.seedIfRequested(services: services)
+        #endif
         let coordinator = appModule.makeAppCoordinator(appContext: appContext, navigator: navigator)
         coordinator.start()
         self.coordinator = coordinator
@@ -193,6 +200,17 @@ public class AppProcessor {
         } else {
             await coordinator.handleEvent(.didStart)
         }
+
+        #if PASSY_BENCH
+        // The first screen is up after the next display link tick (the routed screen was laid out and committed).
+        await PassYBench.nextFrame()
+        let benchFirstScreenMs = PassYBench.processAgeMs()
+        await PassYBench.runIfRequested(
+            services: services,
+            firstScreenMs: benchFirstScreenMs,
+            startedMs: benchStartedMs,
+        )
+        #endif
     }
 
     /// Handle incoming URL from iOS AppLinks and redirect it to the correct navigation within the App

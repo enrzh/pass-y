@@ -119,6 +119,34 @@ class PassYAppHygieneTests: BitwardenTestCase {
         XCTAssertTrue(try read("\(folder)/PassYPerf.swift").contains("signposter"))
     }
 
+    /// The benchmark harness (`PASSY_BENCH`: seeded account, stubbed sync) is compiled only when a build asks for it on
+    /// the command line: no project file or build configuration defines the condition, and the harness is one
+    /// `#if PASSY_BENCH` block that never has an `#else`.
+    func test_benchHarness_notInAnyConfiguration() throws {
+        for file in ["project-bwk.yml", "project-pm.yml", "project-common.yml"] {
+            XCTAssertFalse(try read(file).contains("PASSY_BENCH"), file)
+        }
+        let configs = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Configs").path)
+        for file in configs {
+            XCTAssertFalse(try read("Configs/\(file)").contains("PASSY_BENCH"), file)
+        }
+        let harness = try read("BitwardenShared/UI/Platform/Application/PassYBench.swift")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        XCTAssertTrue(harness.hasPrefix("#if PASSY_BENCH"))
+        XCTAssertTrue(harness.hasSuffix("#endif"))
+        XCTAssertFalse(harness.contains("#else"))
+        // The call sites are each guarded; the stub client is the only thing that replaces the API client.
+        for (file, count) in [
+            ("BitwardenShared/Core/Platform/Services/ServiceContainer.swift", 1),
+            ("BitwardenShared/UI/Platform/Application/AppProcessor.swift", 3),
+            ("Bitwarden/Application/AppDelegate.swift", 2),
+            ("BitwardenShared/Core/Vault/Services/CiphersClientWrapperService.swift", 4),
+        ] {
+            let source = try read(file)
+            XCTAssertEqual(source.components(separatedBy: "#if PASSY_BENCH").count - 1, count, file)
+        }
+    }
+
     /// No production source opens the web vault from a button any more.
     func test_noWebVaultLinks() throws {
         for file in [

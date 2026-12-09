@@ -1,5 +1,6 @@
 import BitwardenKit
 import BitwardenSdk
+import Foundation
 
 // MARK: - CiphersClientWrapperService
 
@@ -90,6 +91,10 @@ struct DefaultCiphersClientWrapperService: CiphersClientWrapperService {
         preFilter: (Cipher) throws -> Bool = { _ in true },
         onCipher: (CipherListView) async throws -> Void,
     ) async {
+        #if PASSY_BENCH
+        let benchPassStart = DispatchTime.now().uptimeNanoseconds
+        defer { PassYBench.add("wrapperPassMs", since: benchPassStart) }
+        #endif
         let userId = try? await stateService?.getActiveAccountId()
         let token = userId.map { cache.beginPass(userId: $0, ciphers: ciphers) }
 
@@ -103,7 +108,13 @@ struct DefaultCiphersClientWrapperService: CiphersClientWrapperService {
                 var cachedViews = [String: CipherListView]()
                 var toDecrypt = [Cipher]()
                 if let token {
+                    #if PASSY_BENCH
+                    let benchLookupStart = DispatchTime.now().uptimeNanoseconds
+                    #endif
                     let lookups = cache.views(for: batch, token: token)
+                    #if PASSY_BENCH
+                    PassYBench.add("cacheLookupMs", since: benchLookupStart)
+                    #endif
                     for (cipher, cached) in zip(batch, lookups) {
                         if let id = cipher.id, let cached {
                             cachedViews[id] = cached
@@ -120,6 +131,10 @@ struct DefaultCiphersClientWrapperService: CiphersClientWrapperService {
                     // Everything of this batch is cached, no SDK call needed.
                     decryptResult = DecryptCipherListResult(successes: [], failures: [])
                 } else {
+                    #if PASSY_BENCH
+                    let benchSdkStart = DispatchTime.now().uptimeNanoseconds
+                    defer { PassYBench.add("sdkDecryptMs", since: benchSdkStart) }
+                    #endif
                     decryptResult = try await clientService.vault(for: userId).ciphers()
                         .decryptListWithFailures(ciphers: toDecrypt)
                 }
