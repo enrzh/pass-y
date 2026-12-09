@@ -119,8 +119,22 @@ rules are **not checkable** here.
 | # | Invariant | Status | Test |
 |---|---|---|---|
 | S1 | A failed sync is reported once and correctly: cancelled is silent and not logged; no session shows the "offline copy" note; an unreachable server shows the "saved items" note; anything else is an error dialog; a success reports nothing | **exhaustive** over 11 error classes x 2 session states x success/failure (44 combinations) | `PassYPullToSyncPropertyTests.failureReportingExhaustive` |
-| S2 | The spinner never leaves before `min(minimum, limit)` and the sync runs exactly once | property-tested (40, real clock, durations of a few ms) | `spinnerStaysAtLeastTheMinimum` |
-| S3 | The spinner leaves at the limit while a slow sync goes on and is not cancelled | property-tested (8, real clock; only the lower bound is asserted strictly, the upper one with a 2 s margin) | `spinnerLeavesAtTheLimitWhileSyncGoesOn` |
+| S2 | The spinner leaves exactly at `max(min(minimum, limit), min(sync time, limit))` (never before `min(minimum, limit)`, also for an instant sync), the sync runs exactly once, is never cancelled and ends at its own time | property-tested on a manual clock (500 cases, all durations exact, instant, deterministic) | `spinnerTimingIsExact` |
+| S3 | A sync slower than the limit does not hold the spinner (it leaves at the limit) and keeps running to its end | property-tested on a manual clock (300 cases) | `spinnerLeavesAtTheLimitWhileSyncGoesOn` |
+| S4 | The real clock (what the app uses) keeps the lower bound of S2 and runs the sync once | property-tested (10 short cases, lower bound only, so load cannot fail it) | `realClockSpinnerStaysAtLeastTheMinimum` |
+
+`PassYPullToSync.run(clock:minimum:limit:_:)` takes the clock (the app passes the real one); the properties pass
+`ManualClock` (`TestHelpers/Support/ManualClock.swift`), which only moves when the test advances it.
+
+### List processors: Select mode, bulk delete and move (`d78424547`, `1ba3e244f`)
+
+| # | Invariant | Status | Test |
+|---|---|---|---|
+| R1 | Home search results (`VaultListProcessor`): for any sequence of select, Select mode on/off, end of search, delete (confirmed or cancelled) and move over items that succeed or fail in each of the four ways (fetch returns nothing, fetch throws, permanent delete throws, ok): selection, Select mode, toast, alerts, repository calls and logged errors equal a model; a failed item is never toasted as deleted and stays selected, Select mode ends only when nothing failed and nothing is selected, a cancelled confirmation changes nothing, rows without a cipher change nothing and show no toast | property-tested (200 sequences of up to 10 operations) | `CipherBulkActionsPropertyTests.homeSearchResultsFollowTheBulkModel` |
+| R2 | The same for the group list (`VaultGroupProcessor`) | property-tested (200) | `groupListFollowsTheBulkModel` |
+| R3 | The same inside the trash, where a delete is permanent | property-tested (200) | `trashListFollowsTheBulkModel` |
+| R4 | The crash when deleting selected rows in the SwiftUI list (`ec9418e9c`: the list is rebuilt when the result changes, edit mode ends late) | **not checkable** here: it is the behaviour of `List` in a window (view code), not of the processor; covered by the UI chain of ui-r7/ui-r8 only | - |
+| R5 | `CipherBulkActions`: ids are processed once and in order, split exactly into succeeded and failed; a cipher that cannot be fetched is failed and never deleted or moved; a throw is logged once and the rest still runs | property-tested (300) | `bulkActionsPartitionTheIds` |
 
 ### Other
 
@@ -136,7 +150,7 @@ rules are **not checkable** here.
 - iCloud (key-value store delivery and merge, the ubiquity container, file coordination, quota), the keychain and
   bookmark-scoped folder access: only the app's fakes are exercised.
 - Layout, colour, animation and hit areas (UI): snapshot, ViewInspector and UI tests.
-- Timing under load (the spinner tests assert only lower bounds and a wide upper margin).
+- Real timing under load (the drag-down timing rules are checked on a manual clock; only the real-clock lower bound runs against the system clock).
 
 ## Fix inventory
 
@@ -158,7 +172,7 @@ has no "fix" in its subject). Decision per group:
 | Login push storage key | `0d11bccec`, `2ced4cf18` | config: a settings key and wiring; push is off by default and needs a real server (not checkable) |
 | Slim, dead code, assets, strings, plist keys, NFC / YubiKey / Authenticator sync / Premium removal | `0cdb82454`, `edd844c9a`, `c155166f7`, `a032876f9`, `c33d56fab`, `8a46b1f4e`, `e4204c9e9`, `ba67500a8`, `a477432ea` | removal: Track B (dead code) |
 | UI rounds ui-r3 to ui-r9 (layout, contrast, hit areas, animation idle stall, keyboard focus, hero symbol, gear clipping, large titles, search bars, native forms, empty states) | the "fix" commits of those rounds | UI: snapshot, ViewInspector and UI tests, not a property |
-| Crash and failure handling in list processors (delete of selected rows, more than 12 folders, bulk delete or move with failure, empty-delete toast, free name field) | `ec9418e9c`, `e3307ef62`, `d78424547`, `1ba3e244f` | logic in a processor with UI state: example tests with mocks exist; a property needs a processor harness, not done |
+| Crash and failure handling in list processors (delete of selected rows, more than 12 folders, bulk delete or move with failure, empty-delete toast, free name field) | `ec9418e9c`, `e3307ef62`, `d78424547`, `1ba3e244f` | **logic**: R1 to R3 and R5 (processor harness over `MockVaultRepository`); the list crash `ec9418e9c` and the folder crash `e3307ef62` are view/UI behaviour: R4, not checkable |
 | Test, doc, script and release fixes (README, verdicts, test flakes, Release export compliance, privacy manifests) | the remaining commits | tests, docs or config: skip |
 
 Counted honestly: of 107 commits, 9 groups of logic fixes map to **55 property or exhaustive tests** (see above);

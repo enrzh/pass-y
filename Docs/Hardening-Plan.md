@@ -9,6 +9,7 @@ sweeping refactors, so merges stay easy).
 | 2 | Implicit invariants are written down and checked | An invariant is either property-tested, exhaustively checked over a finite domain (that is a proof, for exactly that domain), found false (a counterexample, fixed with the failing property as regression test) or not checkable (with the reason). There is no formal proof tooling for Swift here; nothing is claimed beyond what a test run shows. | A | `Docs/Invariants.md` |
 | 3 | Dead code is removed | Unused code, assets and strings, found by build and reference checks, removed in small commits. | B | tracked on the Track B branch |
 | 4 | Performance does not regress and the worst paths get faster | Measured first (startup, home list, sync), then changed. | C | tracked on the Track C branch |
+| 5 | The test suite is green and deterministic | Snapshot references re-recorded where the UI change was intended (and made independent of the wall clock), snapshot tests skipped on non-reference simulators, drag-down timing on a manual clock, list-processor failure handling as properties. | E | see `Docs/Testing.md` ("Snapshot reference device", "Former flakes") and `Docs/Invariants.md` (S2 to S4, R1 to R5) |
 
 ## Track A (tests and invariants)
 

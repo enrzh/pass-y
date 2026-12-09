@@ -807,43 +807,46 @@ xcodebuild test \
 
 ### Simulator Configuration
 
-#### Unit Tests
+#### Snapshot reference device
 
-Unit tests can run on **any simulator** thanks to the `SKIP_SIMULATOR_CHECK_FOR_TESTS` environment variable enabled in all Unit test plans.
+Snapshot references (`__Snapshots__/`) are recorded on **iPhone 18 Pro, iOS 27** (`SnapshotReferenceDevice` in
+`TestHelpers/Support/SnapshotReferenceDevice.swift`; the name is also in [.test-simulator-device-name](../.test-simulator-device-name),
+the version in [.test-simulator-ios-version](../.test-simulator-ios-version)). Screen size, scale, safe areas and font
+rendering differ per device, so the images only compare on that device.
 
-#### Snapshot Tests
+Every test whose class or method name contains "snapshot" is **skipped** on any other simulator, with a message that names
+the reference device (`BaseBitwardenTestCase.setUpWithError`). A run on iPhone Air or iPad is therefore green or skipped
+(skipped tests are shown in the result), not 30 red failures. Everything else (unit, property and ViewInspector tests)
+runs on any simulator.
 
-Snapshot tests **must** run on the specific simulator to avoid false failures:
+To run the comparison on another device anyway (to look at the diffs), set `SKIP_SIMULATOR_CHECK_FOR_TESTS=true`
+(`TEST_RUNNER_SKIP_SIMULATOR_CHECK_FOR_TESTS=true` in front of `xcodebuild`). Never record references off the reference
+device.
 
-- **Device**: Defined in [.test-simulator-device-name](../.test-simulator-device-name)
-- **iOS Version**: Defined in [.test-simulator-ios-version](../.test-simulator-ios-version)
+Snapshot tests must not read the wall clock: a countdown ring or a date in the picture changes the image every second.
+Give the view a fixed clock (for example `.environment(\.passYCountdownClock, ...)` with a `MockTimeProvider`, as
+`CustomizeScreenSnapshotTests` does).
 
-To verify you're using the correct simulator:
+#### Unit tests
 
-```bash
-cat .test-simulator-device-name  # e.g., "iPhone 15 Pro"
-cat .test-simulator-ios-version   # e.g., "17.0"
-```
+Unit tests run on **any simulator**; only the snapshot tests need the reference device (see above).
 
 ### Recording New Snapshots
 
-When creating new snapshot tests or updating UI:
+When creating new snapshot tests or updating UI (on the reference device only, see above):
 
-1. Run snapshot tests with recording enabled:
+1. Record, for example for one class:
    ```bash
-   # Set environment variable to record new snapshots
-   RECORD_MODE=1 xcodebuild test -testPlan Bitwarden-Snapshot ...
+   TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all xcodebuild test -testPlan Bitwarden-Unit \
+     -destination 'id=<iPhone 18 Pro UDID>' -only-testing:BitwardenSharedTests/CustomizeScreenSnapshotTests ...
    ```
+   (swift-snapshot-testing 1.19: `SNAPSHOT_TESTING_RECORD=all` rewrites every reference of the run, `missing` only new
+   ones). A recording run reports every snapshot as a failure ("Record mode is on"); that is expected.
 
-2. Or in Xcode, edit the test scheme and add environment variable:
-   - Key: `RECORD_MODE`
-   - Value: `1`
+2. Run again without the variable and check that it is green, also a few seconds later (a picture that depends on the
+   clock is not deterministic).
 
-3. Run the tests to record snapshots
-
-4. Remove the environment variable and run tests again to verify
-
-5. Commit the new snapshot images with your changes
+3. Look at the changed images (`git diff --stat`, open them) and commit them with the change that caused them.
 
 ## Test Maintenance
 
@@ -1395,6 +1398,8 @@ The ui-r9 final validation (`Docs/verdicts/2026-11-23-ui-r9-final.md`) needed a 
 | 2FA dark (`AuthTwoFactorTests`) | The master password went into the revealed field with an unverified `typeText`; a lost key gives "Username or password is incorrect" and the two-step screen never appears (the README's earlier server-log evidence for the same account). The step also started from an uninstall, not from a defined screen. | `replaceText` into the revealed field (exact value compared, retypes logged), `reachLoginPasswordScreen` starts from any state, a login alert is logged as `LOGIN-ALERT 2fa`. |
 | iPad light (`IPadTests`) | "Login keeps failing": the Vaultwarden log showed the user name `passy-test@exam.`, i.e. the e-mail typed by `ensureUnlockedVault` with an unverified `typeText` right after the server sheet closed, on a freshly erased simulator. | Server URL and e-mail are typed with `replaceText` (verified, after keyboard focus and the end of the keyboard animation); the landing's remembered e-mail is replaced, never appended to. |
 | iPad landscape (`ShotsIPadLandscapeTests`) | Screenshot collector with an out-of-process handshake over the shared `/tmp/r6hold` (parallel validators share it) and a 600 s driver wait; the first run restarted the runner ("Interface orientation changed to Portrait"). No functional assertion. | Moved to the shots tier (never gating); own hold directory (`TEST_RUNNER_PASSY_HOLD_DIR`), whole-screen shots also attached in the test, orientation reset in a teardown block. |
+| Spinner timing properties (`PassYPullToSyncPropertyTests`) | The three drag-down timing properties ran 5 to 40 cases against the real clock with durations of a few ms and an upper bound with a 2 s margin: a loaded machine can break the margin. | `PassYPullToSync.run(clock:minimum:limit:_:)` takes the clock (default `ContinuousClock`); the properties run 500 and 300 cases on `ManualClock` (`TestHelpers/Support/ManualClock.swift`, advances only when the test says so) and assert exact times; one 10-case real-clock property keeps only the lower bound. Stress: 30 repetitions under 16 busy loops, all green. |
+| `PassYPullToSyncPagesTests` (timed out once under load; `test_autofillList` and `test_folders` waited 4 x 60 s for a refresh control that never appeared in one full-suite run, also `PassYItemFormSnapshotTests.test_snapshot_removeMasterPassword` was off in that run) | **Cause not found.** The tests host SwiftUI lists in a window of the app's scene and wait for the refresh control. The failure did not repeat: the same classes pass alone, in a later full Unit run, and in 3 repetitions with 16 busy loops on 12 cores. A longer wait does not help (60 s did not either), so the wait stays at 10 s. | none; if it returns, keep the xcresult of the failing run (`-resultBundlePath`) and look at the scene and window state at the time. |
 
 Other causes found on the way (all fixed): `deleteCurrentItem` slept 3 s before "item deleted" (now waits for the row
 to go); the "copied" toast lives 3 s (`ToastView`) and was looked for after a fixed `sleep(1)` (now polled right

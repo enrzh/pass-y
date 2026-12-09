@@ -4,18 +4,15 @@ open class BaseBitwardenTestCase: XCTestCase {
     /// The window being used for testing. Defaults to a new window with the same size as `UIScreen.main.bounds`.
     public var window: UIWindow!
 
-    @MainActor
-    override open class func setUp() {
-        let shouldSkipSimulatorCheck = ProcessInfo.processInfo.environment["SKIP_SIMULATOR_CHECK_FOR_TESTS"] == "true"
-        let isCorrectSimulator = UIDevice.current.name == "iPhone 18 Pro" || UIDevice.current.systemVersion == "27.0"
-        if !shouldSkipSimulatorCheck, !isCorrectSimulator {
-            assertionFailure(
-                """
-                Tests must be run using iOS 26.5 on an iPhone 17 Pro simulator.
-                Snapshot tests depend on using the correct device.
-                """,
-            )
-        }
+    /// Skips snapshot tests (test name or class name contains "snapshot") when the simulator is not the reference
+    /// device the images were recorded on (`SnapshotReferenceDevice`). Everything else runs on any simulator.
+    /// `SKIP_SIMULATOR_CHECK_FOR_TESTS=true` runs the snapshot tests anyway (to re-record or to look at the diffs).
+    override open func setUpWithError() throws {
+        try super.setUpWithError()
+        let testName = invocation?.selector.description ?? name
+        let isSnapshotTest = "\(Self.self) \(testName)".localizedCaseInsensitiveContains("snapshot")
+        guard isSnapshotTest, !SnapshotReferenceDevice.isCurrent, !SnapshotReferenceDevice.checkIsDisabled else { return }
+        throw XCTSkip(SnapshotReferenceDevice.skipMessage)
     }
 
     /// Executes any logic that should be applied before each test runs.
