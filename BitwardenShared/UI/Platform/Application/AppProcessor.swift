@@ -90,6 +90,9 @@ public class AppProcessor {
         self.appIntentMediator = appIntentMediator
         self.appModule = appModule
         self.services = services
+        #if PASSY_BENCH
+        PassYBench.mark("appProcessorInit")
+        #endif
 
         self.services.notificationService.setDelegate(self)
         self.services.pendingAppIntentActionMediator.setDelegate(self)
@@ -199,8 +202,8 @@ public class AppProcessor {
         }
 
         #if PASSY_BENCH
-        // The first screen is up once the next main-queue turn ran (the unlock screen was handed to UIKit).
-        await MainActor.run {}
+        // The first screen is up after the next display link tick (the routed screen was laid out and committed).
+        await PassYBench.nextFrame()
         let benchFirstScreenMs = PassYBench.processAgeMs()
         await PassYBench.runIfRequested(
             services: services,

@@ -18,7 +18,7 @@ BUNDLE=com.8bit.bitwarden
 mkdir -p "$OUT"
 
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
-  xcodebuild build -project "$ROOT/Bitwarden.xcodeproj" -scheme Bitwarden -configuration Release -sdk iphonesimulator \
+  xcodebuild build -project "$ROOT/Bitwarden.xcodeproj" -scheme Bitwarden -configuration Release \
     -destination "id=$SIM" -derivedDataPath "$DD" -skipPackagePluginValidation -skipMacroValidation \
     SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) PASSY_BENCH' \
     CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO > "$OUT/build.log" 2>&1 || { echo "BUILD FAILED, see $OUT/build.log"; exit 1; }

@@ -5,6 +5,8 @@ import Darwin
 import Foundation
 import Networking
 import OSLog
+import QuartzCore
+import UIKit
 
 // MARK: - PassYBench
 
@@ -66,6 +68,61 @@ enum PassYBench {
         return Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
     }
 
+    // MARK: Marks
+
+    /// Process age (ms since `exec`) at named steps of the launch, in the result file.
+    nonisolated(unsafe) static var marks = [String: Double]()
+
+    /// Milliseconds accumulated by the instrumented wrapper (`wrapperPassMs`, `cacheLookupMs`, `sdkDecryptMs`).
+    nonisolated(unsafe) static var stats = [String: Double]()
+    private static let statsLock = NSLock()
+
+    static func add(_ name: String, since start: UInt64) {
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        statsLock.lock()
+        stats[name, default: 0] += elapsed
+        statsLock.unlock()
+    }
+
+    /// Returns and clears the accumulated stats.
+    static func takeStats() -> [String: Double] {
+        statsLock.lock()
+        defer { statsLock.unlock() }
+        let taken = stats
+        stats = [:]
+        return taken
+    }
+
+    static func mark(_ name: String) {
+        marks[name] = processAgeMs()
+    }
+
+    /// Resolves after the next display link tick on the main thread (the next frame the display pipeline produced),
+    /// so "first screen" includes layout and commit of the screen that was just routed to.
+    @MainActor
+    static func nextFrame() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let waiter = FrameWaiter(continuation)
+            waiter.start()
+        }
+    }
+
+    /// An unsigned JWT with the claims `TokenParser` reads (the stub server never validates it).
+    static func fakeAccessToken() -> String {
+        func encode(_ object: [String: Any]) -> String {
+            let data = (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
+            return data.base64EncodedString()
+                .replacingOccurrences(of: "+", with: "-")
+                .replacingOccurrences(of: "/", with: "_")
+                .replacingOccurrences(of: "=", with: "")
+        }
+        let payload: [String: Any] = [
+            "amr": ["Application"], "email": email, "email_verified": true, "exp": 4_102_444_800,
+            "name": "Bench", "premium": false, "sub": userId,
+        ]
+        return [encode(["alg": "none", "typ": "JWT"]), encode(payload), "bench"].joined(separator: ".")
+    }
+
     // MARK: Seed
 
     /// Seeds the synthetic account and the sync body (launch 1). Call before the app routes.
@@ -81,7 +138,7 @@ enum PassYBench {
     }
 
     private static func seed(count: Int, services: ServiceContainer) async throws {
-        struct NoTokens: ClientManagedTokens {
+        final class NoTokens: ClientManagedTokens, @unchecked Sendable {
             func getAccessToken() async -> String? { nil }
         }
         let concrete = Client(
@@ -209,7 +266,7 @@ enum PassYBench {
         )
         await services.stateService.addAccount(account)
         try await services.stateService.setAccountCryptographicState(.v1(privateKey: keys.keys.private))
-        try await services.keychainRepository.setAccessToken("bench-access-token", userId: userId)
+        try await services.keychainRepository.setAccessToken(fakeAccessToken(), userId: userId)
         try await services.keychainRepository.setRefreshToken("bench-refresh-token", userId: userId)
         // Last: the script waits for this file.
         try syncBody.write(to: syncFile)
@@ -225,6 +282,7 @@ enum PassYBench {
             "build": "PASSY_BENCH",
             "coldLaunchToFirstScreenMs": firstScreenMs,
             "processAgeAtAppProcessorStartMs": startedMs,
+            "marksMs": marks,
         ]
         do {
             guard try await services.stateService.getActiveAccount().profile.userId == userId else {
@@ -238,6 +296,7 @@ enum PassYBench {
             }
             // The home list data (prepare data + sections) from the stored ciphers: first emission decrypts all in the
             // SDK (cache empty after the sync), later emissions hit the cache.
+            _ = takeStats()
             var firstEmission = 0.0
             var items = 0
             let publisher = try await services.vaultRepository.vaultListPublisher(filter: VaultListFilter())
@@ -246,6 +305,7 @@ enum PassYBench {
                 if let data = try await iterator.next() { items = data.sections.map(\.items.count).reduce(0, +) }
             }
             result["homeListFirstEmissionMs"] = firstEmission
+            result["homeListFirstEmissionBreakdownMs"] = takeStats()
             result["homeListItems"] = items
             var again = [Double]()
             for _ in 0 ..< 3 {
@@ -254,12 +314,40 @@ enum PassYBench {
                 again.append(try await ms { _ = try await iterator.next() })
             }
             result["homeListLaterEmissionsMs"] = again
+            result["homeListLaterEmissionsBreakdownMs"] = takeStats()
         } catch {
             result["error"] = String(describing: error)
         }
         let data = (try? JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys])) ?? Data()
         try? data.write(to: resultFile)
         logger.notice("bench result \(String(decoding: data, as: UTF8.self), privacy: .public)")
+    }
+}
+
+// MARK: - FrameWaiter
+
+/// Resumes its continuation on the first display link tick.
+private final class FrameWaiter: NSObject {
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var link: CADisplayLink?
+
+    init(_ continuation: CheckedContinuation<Void, Never>) {
+        self.continuation = continuation
+    }
+
+    @MainActor
+    func start() {
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc
+    private func tick() {
+        link?.invalidate()
+        link = nil
+        continuation?.resume()
+        continuation = nil
     }
 }
 
