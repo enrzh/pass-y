@@ -55,7 +55,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
 
         processor.state.loadingState = .data(items())
-        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        eventually { !self.refreshControls(in: controller.view).isEmpty }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 2))
 
         XCTAssertFalse(refreshControls(in: controller.view).contains(where: \.isRefreshing))
@@ -71,7 +71,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         let view = VaultListView(store: Store(processor: processor), timeProvider: MockTimeProvider(.mockTime(Date())))
         let controller = UIHostingController(rootView: NavigationStack { view })
         try host(controller)
-        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        eventually { !self.refreshControls(in: controller.view).isEmpty }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
         let control = try XCTUnwrap(refreshControls(in: controller.view).first)
 
@@ -81,7 +81,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
 
         XCTAssertTrue(processor.effects.contains { if case .refreshVault = $0 { true } else { false } })
         XCTAssertTrue(control.isRefreshing)
-        waitFor { !control.isRefreshing }
+        eventually { !control.isRefreshing }
     }
 
     @MainActor
@@ -189,7 +189,7 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
     ) throws {
         let controller = UIHostingController(rootView: NavigationStack { view })
         try host(controller)
-        waitFor { !self.refreshControls(in: controller.view).isEmpty }
+        eventually { !self.refreshControls(in: controller.view).isEmpty }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
 
         let controls = refreshControls(in: controller.view)
@@ -200,10 +200,21 @@ class PassYPullToSyncPagesTests: BitwardenTestCase {
         for (index, control) in controls.enumerated() {
             let before = processor.effects.filter(isSync).count
             control.sendActions(for: .valueChanged)
-            waitFor { processor.effects.filter(isSync).count > before }
+            eventually { processor.effects.filter(isSync).count > before }
             let after = processor.effects.filter(isSync).count
             XCTAssertGreaterThan(after, before, "control \(index) does not sync", file: file, line: line)
         }
+    }
+
+    /// Waits for a condition with a generous limit: the default 10 s ran out once on a loaded machine (hosting a
+    /// SwiftUI list in a window and the refresh control's first layout are slow when many simulators run).
+    @MainActor
+    private func eventually(
+        _ condition: () -> Bool,
+        file: StaticString = #filePath,
+        line: UInt = #line,
+    ) {
+        waitFor(condition, timeout: 60, file: file, line: line)
     }
 
     /// Shows the controller in a window of the app's scene.
