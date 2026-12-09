@@ -168,6 +168,9 @@ extension ClientService {
 actor DefaultClientService: ClientService {
     // MARK: Private properties
 
+    /// The cache of decrypted cipher list views, invalidated when a user's client is removed (lock, logout).
+    private let cipherListViewCache: CipherListViewCache?
+
     /// A helper object that builds a Bitwarden SDK `Client`.
     private let clientBuilder: ClientBuilder
 
@@ -194,6 +197,7 @@ actor DefaultClientService: ClientService {
     /// Initialize a `DefaultClientService`.
     ///
     /// - Parameters:
+    ///   - cipherListViewCache: The cache of decrypted cipher list views, invalidated when a client is removed.
     ///   - clientBuilder: A helper object that builds a Bitwarden SDK `Client`.
     ///   - configService: The service to get server-specified configuration.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
@@ -203,6 +207,7 @@ actor DefaultClientService: ClientService {
     ///   - stateService: The service used by the application to manage account state.
     ///
     init(
+        cipherListViewCache: CipherListViewCache? = nil,
         clientBuilder: ClientBuilder,
         configService: ConfigService,
         errorReporter: ErrorReporter,
@@ -210,6 +215,7 @@ actor DefaultClientService: ClientService {
         sdkStateBridgeStateService: SdkStateBridgeStateService,
         stateService: StateService,
     ) {
+        self.cipherListViewCache = cipherListViewCache
         self.clientBuilder = clientBuilder
         self.configService = configService
         self.errorReporter = errorReporter
@@ -257,6 +263,9 @@ actor DefaultClientService: ClientService {
     }
 
     func removeClient(for userId: String?) async throws {
+        // Drop the decrypted list views first and unconditionally: even if the account can't be resolved below (it
+        // may be gone already on logout), no decrypted vault data stays behind.
+        cipherListViewCache?.invalidate()
         let userId = try await stateService.getAccountIdOrActiveId(userId: userId)
         userClientArray.removeValue(forKey: userId)
     }

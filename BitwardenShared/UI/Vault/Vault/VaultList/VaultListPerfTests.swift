@@ -168,6 +168,64 @@ final class VaultListPerfTests: BitwardenTestCase {
         XCTAssertGreaterThan(visibleCellCount, 3, "the list renders rows")
     }
 
+    /// The rows are built lazily: the number of row builds follows the visible cells, not the number of items (before
+    /// the fix every row was built twice, 4,010 builds for 2,000 items, because the `ForEach` closure of the home list
+    /// returned conditional content).
+    @MainActor
+    func test_listLoad_buildsFollowVisibleRows() throws {
+        let small = measureBlock { processor.state.loadingState = .data(sections(count: 200)) }
+        try XCTSkipIf(visibleCellCount < 0, "the host has no window scene: the list is not rendered, nothing to measure")
+        XCTAssertGreaterThan(small.rowBuilds, 0, "the list renders rows")
+        let large = measureBlock { processor.state.loadingState = .data(sections(count: 2000)) }
+        report("listBuilds200", small)
+        report("listBuilds2000", large)
+
+        XCTAssertLessThan(small.rowBuilds, 150, "200 items: only about the visible rows are built")
+        XCTAssertLessThan(large.rowBuilds, 150, "2000 items: still only about the visible rows")
+        XCTAssertLessThan(large.rowBuilds - small.rowBuilds, 60, "ten times the items, no more row builds")
+    }
+
+    /// Same for a group page (a folder, a type): the rows are built for the visible cells only.
+    @MainActor
+    func test_groupListLoad_buildsFollowVisibleRows() throws {
+        let groupProcessor = MockProcessor<VaultGroupState, VaultGroupAction, VaultGroupEffect>(
+            state: VaultGroupState(loadingState: .loading(nil), searchVaultFilterType: .allVaults, vaultFilterType: .allVaults),
+        )
+        let view = VaultGroupView(
+            store: Store(processor: groupProcessor),
+            timeProvider: MockTimeProvider(.mockTime(Date(year: 2023, month: 12, day: 31))),
+        )
+        hostWindow.isHidden = true
+        hostWindow.rootViewController = UINavigationController(rootViewController: UIHostingController(rootView: view))
+        hostWindow.makeKeyAndVisible()
+        settle()
+
+        func items(_ count: Int) -> [VaultListSection] {
+            [VaultListSection(
+                id: "items",
+                items: (0 ..< count).map { index in
+                    VaultListItem.fixture(cipherListView: .fixture(
+                        id: "id-\(index)",
+                        name: "Perf Item \(String(format: "%04d", index))",
+                        subtitle: "user\(index)@example.test",
+                    ))
+                },
+                name: "",
+            )]
+        }
+
+        let small = measureBlock { groupProcessor.state.loadingState = .data(items(200)) }
+        try XCTSkipIf(visibleCellCount < 0, "the host has no window scene: the list is not rendered, nothing to measure")
+        XCTAssertGreaterThan(small.rowBuilds, 0, "the list renders rows")
+        let large = measureBlock { groupProcessor.state.loadingState = .data(items(2000)) }
+        report("groupBuilds200", small)
+        report("groupBuilds2000", large)
+
+        XCTAssertLessThan(small.rowBuilds, 150)
+        XCTAssertLessThan(large.rowBuilds, 150)
+        XCTAssertLessThan(large.rowBuilds - small.rowBuilds, 60)
+    }
+
     /// Control: 30 settle passes without any state change (the fixed cost of the harness itself).
     @MainActor
     func test_perf_control_noChange_2000() {
@@ -229,6 +287,8 @@ final class VaultListPerfTests: BitwardenTestCase {
             }
         }
         XCTAssertLessThanOrEqual(result.childStores, 10, "at most the filter row's store per change, none per row")
-        XCTAssertEqual(result.rowBuilds, 0, "rows are not built again for a toast change")
+        // Not "exactly 0": a few visible rows may be built again while the toast moves the safe area. Before the
+        // list was lazy this was 20,050 (every row of the 2,000 item vault, 10 times).
+        XCTAssertLessThan(result.rowBuilds, 150, "rows are not built again for a toast change")
     }
 }

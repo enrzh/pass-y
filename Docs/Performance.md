@@ -1,6 +1,9 @@
 # Performance
 
-Honest status: **no 100x was found, and none is claimed.** The measured Pass-Y-owned code was already cheap. The
+Round 2 (Track D, bottom of this section) fixed the two bottlenecks that round 1 only measured: the vault list built
+every row, and every search keystroke decrypted the whole vault in the SDK again. The numbers are in "Round 2".
+
+Round 1 status: **no 100x was found, and none is claimed.** The measured Pass-Y-owned code was already cheap. The
 vault list UI had its own optimization round earlier (ui-r8, see `VaultListPerfTests`). What this pass changed, and
 measured, is a faster search matcher and a build script phase that no longer runs Sourcery when nothing changed.
 Everything else is listed under "Not improved" with the reason.
@@ -21,6 +24,12 @@ Everything else is listed under "Not improved" with the reason.
   compiles the real `String` extension from `CipherListView+Extensions.swift` next to the old expression.
 
 ## Test status
+
+Round 2 branch (`passy/hardening-d`), iPad Pro 13-inch (M5) simulator: Unit plan 5,988 XCTest (baseline `main`: 5,967,
+the 21 new ones are the cache and list tests) with the **same 66 failures** (33 snapshot tests, byte-identical list),
+572 Swift Testing tests pass; ViewInspector 631 tests, 0 failures (same as `main`). Release configuration
+(`-configuration Release`, iOS Simulator, unsigned) builds for the app, the Action, AutoFill, Share and Notification
+extensions, the watch app and the watch widget (the last two through the app scheme, they need a watch destination).
 
 The Unit plan is **red on this device on main and on this branch, identically**: 33 `*SnapshotTests` (66 assertions,
 `PassYScreenSnapshotTests`, `CustomizeScreenSnapshotTests`, `PassYItemFormSnapshotTests`) fail because the reference
@@ -84,14 +93,88 @@ or changed source runs it, `SOURCERY_FORCE=1` forces it. Touching one `Bitwarden
 
 ## Not improved, and why
 
-- **List render with a large vault.** `VaultListPerfTests` shows `rowBuilds` equal to twice the item count while only
-  12 cells are visible: the row closures run for all items (SwiftUI `List` internals). Fixing it needs Instruments on
-  a real device and a UI change in a security-critical app; not attempted blind.
-- **Search and list rebuild cost.** Every cipher change or keystroke decrypts all ciphers in the SDK and rebuilds the
-  list; incremental updates would be a redesign, not a fix. The SDK share was not measured (no real SDK client
-  without an account).
+- **List render with a large vault** and **search and list rebuild cost**: fixed in round 2 (below).
 - **Parallel test execution.** It clones simulators, which this machine forbids. Not used.
 - **Cold launch, unlock, AutoFill extension launch, sync with a server.** Not measured: they need a seeded Vaultwarden
   and a Release build. `xcrun xctrace record --launch` hung on the simulator, and an attach trace only captured the
   idle landing screen. The existing `PassYStartupTimeline` diagnostics are DEBUG only and were not used for numbers.
 - **Sourcery and SwiftGen on a clean build.** Still run once per clean build, by design.
+
+## Round 2 (Track D): lazy vault list and decrypt cache
+
+Same method as above (Mac mini, Xcode 27, simulator iPad Pro 13-inch (M5), **Debug** `-Onone`, shared machine with load
+average 13 to 45, so milliseconds are indicative and counters are exact). Before = `main` at `1d5292e1d`, after = this
+branch, same tests (`VaultListPerfTests`, `VaultPipelinePerfTests`), back to back. **No Release measurement**: an `-O`
+test build crashes `swift-frontend` (see "Method and device"); the Release configuration of all app targets was built
+(see "Test status").
+
+### 1. The home list built every row (fixed)
+
+Root cause, found by bisecting the real view (all modifiers stripped, still eager): the `ForEach` closure of the home
+sections returned conditional content (`if item.isPassYHomeElement { row.contextMenu } else { row }`). A SwiftUI `List`
+then runs the closure for every element up front, twice, instead of for the visible cells. Wrapping the conditional in
+a helper view did not help; a `ForEach` whose closure returns one fixed view is lazy. The kind of row is now decided per
+section (`section.items.allSatisfy(\.isPassYGroupRow)`: sections of groups (types, folders, collections) get the row
+with the home long-press menu, sections of items the plain row, whose own cipher menu is unchanged), so the PassYDesign
+rows, sections, cards and the menus look and behave as before.
+
+`VaultListPerfTests`, 2,000 items (only about 12 cells are visible):
+
+| Counter | Before | After |
+|---|---|---|
+| Row builds, first layout of the list | 4,010 | 22 to 42 |
+| Row builds, 200 items / 2,000 items | not measured | 42 / 21 (do not grow with the item count) |
+| Row builds while typing 14 characters (search text churn) | 18,045 | 24 |
+| Row builds, 30 unrelated state changes (toast) | 60,150 | 0 to 20 |
+| Main thread CPU, first layout | 286 ms | 35 to 70 ms |
+| Main thread CPU, 30 toast changes | 3,043 ms | 351 to 405 ms |
+| Main thread CPU, 14 search text changes | 1,016 ms | 228 to 323 ms |
+
+The group pages (a folder or type, `VaultGroupView`) were measured after the fix only: 50 row builds for 200 items, 25
+for 2,000 items, so they are lazy (their rows are not conditional). New tests assert it:
+`test_listLoad_buildsFollowVisibleRows` and `test_groupListLoad_buildsFollowVisibleRows` (builds below 150 and no growth
+between 200 and 2,000 items). `test_unrelatedChanges_doNotRebuildRows` failed on `main` when run alone (20,050 builds;
+it was not among the failures of the full plan baseline, reason not investigated) and now passes alone with a bound instead of
+"exactly 0".
+
+### 2. Search decrypted the whole vault on every keystroke (cache added)
+
+Every vault list, group list and search pass decrypts all ciphers through `DefaultCiphersClientWrapperService`
+(`decryptListWithFailures`, the Rust SDK). `CipherListViewCache` now keeps the decrypted `CipherListView` per cipher.
+A cached view is only served for a cipher that is **equal in every field** to the one that was decrypted (not by
+revision date, a local edit keeps it), so edits, deletes, restores and ciphers changed by a sync can never be served
+stale. Debouncing already existed (`searchDebouncedTask`, 4 search surfaces); nothing was added there.
+
+Invalidation (each one has a test in `CipherListViewCacheTests`):
+
+| Event | What happens | Test |
+|---|---|---|
+| Edit of a cipher | that cipher is decrypted again, the others are served (also when the revision date is unchanged) | `test_edit_*` |
+| Delete / delete and re-add with the same id | gone from the result, the entry is pruned; a new cipher with the same id is decrypted | `test_delete_*`, `test_deleteThenAddSameId_*` |
+| Sync that fetched the vault | whole cache dropped before and after the data is replaced (organization keys and collection permissions can change a decryption without changing the encrypted cipher) | `test_sync_*`, `test_syncService_fetchSync_invalidatesCache` |
+| Lock, timeout, logout, account removal | `DefaultClientService.removeClient` (reached from `DefaultVaultTimeoutService.lockVault` / `remove`) drops the cache first and unconditionally | `test_lockAndLogout_*`, `test_vaultTimeoutService_lockAndRemove_*` |
+| Lock while a decryption is in flight | a late result is dropped (generation token), it cannot refill the cache | `test_lockDuringDecrypt_*`, `test_cache_staleTokenIsRejected` |
+| Account switch | the cache holds one user; another user id starts empty, switching back decrypts again | `test_accountSwitch_*` |
+| Decryption failure | never cached, retried | `test_failures_areNotCached` |
+| Pre-filter, order, no state service | applied to cached ciphers, vault order kept, no state service means no caching | `test_preFilter_*`, `test_unchangedVault_*`, `test_withoutStateService_*` |
+
+`test_property_cachedPassEqualsFreshDecryption` runs 40 seeds of 40 random steps (edit, delete, add, sync, lock,
+account switch, key change) and asserts after every step that the cached pass equals a fresh uncached decryption.
+
+`test_perf_searchKeystrokes_decryptCache_5000` types a 17 character query over 5,000 ciphers through the real wrapper
+and a fake SDK that counts what it is asked to decrypt (the Rust SDK itself is **not measured**; there is no way to
+build an unlocked SDK client in a unit test without an account):
+
+| 5,000 ciphers, 17 keystrokes | Before (no cache) | After |
+|---|---|---|
+| Ciphers decrypted by the SDK per query | 85,000 | 5,000 (first keystroke only) |
+| Ciphers decrypted per later keystroke | 5,000 | 0 |
+| Pass-Y Swift time, first keystroke (Debug, min of 5 runs) | 18 ms | 39 ms |
+| Pass-Y Swift time, later keystroke, median (Debug) | 19 ms | 31 ms |
+
+The cache costs Swift time (cipher equality for 5,000 ciphers, about 12 ms per keystroke in Debug) and saves 5,000 SDK
+decryptions per keystroke. **Whether that is a net win in milliseconds depends on the SDK decrypt time for 5,000
+ciphers, which was not measured**; it pays off as soon as that exceeds the Swift overhead (12 ms per keystroke in Debug,
+less in Release). Treat "decrypts per keystroke 5,000 to 0" as the measured result and the time win as expected, not
+proven.
+

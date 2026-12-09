@@ -623,7 +623,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             serverCommunicationConfigStateService: stateService,
             stateService: stateService,
         )
+        let cipherListViewCache = CipherListViewCache()
         let clientService = DefaultClientService(
+            cipherListViewCache: cipherListViewCache,
             clientBuilder: clientBuilder,
             configService: configService,
             errorReporter: errorReporter,
@@ -762,6 +764,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let syncService = DefaultSyncService(
             accountAPIService: apiService,
             appContextHelper: appContextHelper,
+            cipherListViewCache: cipherListViewCache,
             cipherService: cipherService,
             clientService: clientService,
             collectionService: collectionService,
@@ -937,8 +940,10 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
                     stateService: stateService,
                 ),
                 ciphersClientWrapperService: DefaultCiphersClientWrapperService(
+                    cache: cipherListViewCache,
                     clientService: clientService,
                     errorReporter: errorReporter,
+                    stateService: stateService,
                 ),
                 clientService: clientService,
                 configService: configService,
