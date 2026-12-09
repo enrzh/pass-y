@@ -71,6 +71,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     ) -> Bool {
         // Exit early if testing to avoid running any app functionality.
         guard !isTesting else { return true }
+        #if PASSY_BENCH
+        passyBenchMark("didFinishLaunching")
+        #endif
         #if DEBUG
         PassYStartupTimeline.start(application: UIApplication.shared)
         #endif
@@ -82,6 +85,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             errorReporter: { ErrorReporterFactory.makeDefaultErrorReporter() },
             nfcReaderService: { PassYNFC.isEnabled ? DefaultNFCReaderService() : nil },
         )
+        #if PASSY_BENCH
+        passyBenchMark("servicesBuilt")
+        #endif
         // Pass-Y "Sync layout with iCloud" runs in the main app only (does nothing unless switched on). It needs the
         // services for the website icons setting, which it syncs with the layout.
         PassYLayoutCloudSync.shared.start(services: services)
