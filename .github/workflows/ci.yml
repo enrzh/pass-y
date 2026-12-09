@@ -108,8 +108,14 @@ jobs:
             -destination "$destination"
             -derivedDataPath "$RUNNER_TEMP/dd"
             -skipPackagePluginValidation -skipMacroValidation
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=-
           )
+          # The full plans launch the app as test host: it needs its (ad-hoc signed) entitlements for the app group
+          # container (DataStore crashes without), as in the local runs. The fast subset needs no host.
+          if [ "$SUITE" = "fast" ]; then
+            common+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=-)
+          else
+            common+=(CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=-)
+          fi
           if [ "$SUITE" = "fast" ]; then
             xcodebuild test "${common[@]}" \
               -testPlan Bitwarden-Unit \
