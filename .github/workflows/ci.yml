@@ -57,6 +57,9 @@ jobs:
             -only-testing:BitwardenSharedTests/VaultListProcessorTests \
             -only-testing:BitwardenSharedTests/AppSettingsStoreTests \
             -only-testing:BitwardenSharedTests/StateServiceTests \
+            -only-testing:BitwardenSharedTests/PassYPullToSyncPropertyTests \
+            -only-testing:BitwardenSharedTests/CipherBulkActionsPropertyTests \
+            -only-testing:BitwardenSharedTests/CustomizeScreenSnapshotTests \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -n 200
 
