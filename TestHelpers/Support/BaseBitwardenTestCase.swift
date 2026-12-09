@@ -1,3 +1,4 @@
+import ObjectiveC
 import XCTest
 
 open class BaseBitwardenTestCase: XCTestCase {
@@ -11,6 +12,14 @@ open class BaseBitwardenTestCase: XCTestCase {
         try super.setUpWithError()
         let testName = invocation?.selector.description ?? name
         let isSnapshotTest = "\(Self.self) \(testName)".localizedCaseInsensitiveContains("snapshot")
+        if isSnapshotTest {
+            // Views with a focused field (PIN, master password, search) raise the software keyboard in the key window
+            // while the snapshot is taken: if it is up by then, the page is laid out about 290 pt shorter, and
+            // whether it is up depends on the order of the tests (a warm keyboard shows at once). The references
+            // were recorded without it, so snapshot tests never give the keyboard a first responder.
+            Self.installFirstResponderGate()
+            Self.blocksFirstResponder = true
+        }
         guard isSnapshotTest, !SnapshotReferenceDevice.isCurrent, !SnapshotReferenceDevice.checkIsDisabled else { return }
         throw XCTSkip(SnapshotReferenceDevice.skipMessage)
     }
@@ -24,6 +33,18 @@ open class BaseBitwardenTestCase: XCTestCase {
         window.layer.speed = 100
         Self.dismissKeyboard()
     }
+
+    /// Whether `becomeFirstResponder` is refused (during snapshot tests, see `setUpWithError`).
+    nonisolated(unsafe) static var blocksFirstResponder = false
+
+    /// Exchanges `UIResponder.becomeFirstResponder` once for a version that honours `blocksFirstResponder`.
+    static let installFirstResponderGate: () -> Void = {
+        if let original = class_getInstanceMethod(UIResponder.self, #selector(UIResponder.becomeFirstResponder)),
+           let gated = class_getInstanceMethod(UIResponder.self, #selector(UIResponder.passYGatedBecomeFirstResponder)) {
+            method_exchangeImplementations(original, gated)
+        }
+        return {}
+    }()
 
     /// Resigns the first responder of the whole app. A test that focused a text field (a PIN field, a search bar)
     /// leaves the software keyboard up in the shared key window; it hides asynchronously, and a snapshot taken
@@ -41,6 +62,7 @@ open class BaseBitwardenTestCase: XCTestCase {
     ///
     override open func tearDown() {
         super.tearDown()
+        Self.blocksFirstResponder = false
         MainActor.assumeIsolated { Self.dismissKeyboard() }
         window = nil
     }
@@ -299,5 +321,13 @@ open class BaseBitwardenTestCase: XCTestCase {
             let elapsedString: String = numberFormatter.string(from: NSNumber(value: elapsed)) ?? "nil"
             print("warning: \(name) line \(line) `\(functionName)` took \(elapsedString) seconds")
         }
+    }
+}
+
+extension UIResponder {
+    /// After the exchange this is `becomeFirstResponder`; the call inside reaches the original implementation.
+    @objc fileprivate func passYGatedBecomeFirstResponder() -> Bool {
+        if BaseBitwardenTestCase.blocksFirstResponder { return false }
+        return passYGatedBecomeFirstResponder()
     }
 }
