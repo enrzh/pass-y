@@ -56,6 +56,7 @@ schemes:
         - path: TestPlans/Bitwarden-Default.xctestplan
           defaultPlan: true
         - path: TestPlans/Bitwarden-Unit.xctestplan
+        - path: TestPlans/Bitwarden-Unit-Random.xctestplan
         - path: TestPlans/Bitwarden-Snapshot.xctestplan
         - path: TestPlans/Bitwarden-ViewInspector.xctestplan
   BitwardenActionExtension:
@@ -136,6 +137,7 @@ schemes:
         - path: TestPlans/Bitwarden-Default.xctestplan
           defaultPlan: true
         - path: TestPlans/Bitwarden-Unit.xctestplan
+        - path: TestPlans/Bitwarden-Unit-Random.xctestplan
         - path: TestPlans/Bitwarden-Snapshot.xctestplan
         - path: TestPlans/Bitwarden-ViewInspector.xctestplan
   PassYUITests:

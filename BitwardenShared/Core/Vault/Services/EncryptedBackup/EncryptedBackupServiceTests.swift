@@ -611,11 +611,16 @@ class EncryptedBackupServiceTests: BitwardenTestCase {
     /// `scheduleAutomaticBackup` runs the automatic backup in the background after the delay, coalesced.
     @MainActor
     func test_scheduleAutomaticBackup() async throws {
+        // A delay, so that both calls enqueue before the run starts. With no delay the first run can finish before
+        // the second call is enqueued (a task hop), and two runs write twice: `== 1` was then never seen (random
+        // order, loaded machine).
+        makeSubject(delay: 0.3)
         try await enable()
 
         subject.scheduleAutomaticBackup()
         subject.scheduleAutomaticBackup()
-        try await waitForAsync { self.fileSystem.writtenURLs.count == 1 }
+        try await waitForAsync { !self.fileSystem.writtenURLs.isEmpty }
+        XCTAssertEqual(fileSystem.writtenURLs.count, 1)
 
         // A later schedule after the run starts a new (not due) run.
         subject.scheduleAutomaticBackup()

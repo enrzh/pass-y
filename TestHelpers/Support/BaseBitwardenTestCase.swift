@@ -22,12 +22,26 @@ open class BaseBitwardenTestCase: XCTestCase {
         super.setUp()
         window = UIWindow(frame: UIScreen.main.bounds)
         window.layer.speed = 100
+        Self.dismissKeyboard()
+    }
+
+    /// Resigns the first responder of the whole app. A test that focused a text field (a PIN field, a search bar)
+    /// leaves the software keyboard up in the shared key window; it hides asynchronously, and a snapshot taken
+    /// meanwhile is laid out about 290 pt shorter (an empty state centered too high), but only in the orders and
+    /// loads in which the next test starts before the keyboard is gone.
+    @MainActor
+    static func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows { window.endEditing(true) }
+        }
     }
 
     /// Executes any logic that should be applied after each test runs.
     ///
     override open func tearDown() {
         super.tearDown()
+        MainActor.assumeIsolated { Self.dismissKeyboard() }
         window = nil
     }
 
@@ -119,6 +133,56 @@ open class BaseBitwardenTestCase: XCTestCase {
     open func setKeyWindowRoot(viewController: UIViewController) {
         window.rootViewController = viewController
         window.makeKeyAndVisible()
+    }
+
+    /// One synchronous render pass of a hosted window: lets the run loop turn once, lays the window out and draws
+    /// it, so SwiftUI commits and realizes what the window shows (lists, refresh controls).
+    ///
+    /// A window that is hosted in a test is only rendered when the system's display link fires. In a simulator that is
+    /// busy (parallel builds, other simulators), hidden or not frontmost this can take many seconds or not happen at
+    /// all, so a test that merely waits for "something appears" can wait for minutes. Tests that need rendered content
+    /// call this in their polling loop (`waitForRender`) instead of depending on the display link.
+    ///
+    /// - Parameter window: The window to render.
+    ///
+    @MainActor
+    public func renderPass(of window: UIWindow) {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+        window.layoutIfNeeded()
+        _ = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        window.layoutIfNeeded()
+    }
+
+    /// Waits for a condition of a hosted window, forcing a render pass of the window before every check (see
+    /// `renderPass(of:)`). Fails the test if the condition is not met in time.
+    ///
+    /// - Parameters:
+    ///     - window: The hosted window to render while waiting.
+    ///     - timeout: How long to wait before failing.
+    ///     - failureMessage: Message to display when the condition fails to be met.
+    ///     - condition: Return `true` when the awaited content exists.
+    /// - Returns: Whether the condition was met.
+    ///
+    @MainActor
+    @discardableResult
+    public func waitForRender(
+        of window: UIWindow,
+        timeout: TimeInterval = 10.0,
+        failureMessage: String = "the hosted window did not render the awaited content within the time limit",
+        file: StaticString = #file,
+        line: UInt = #line,
+        until condition: () -> Bool,
+    ) -> Bool {
+        let limit = Date(timeIntervalSinceNow: timeout)
+        renderPass(of: window)
+        while !condition(), limit > Date() {
+            renderPass(of: window)
+        }
+        let met = condition()
+        if !met { XCTFail(failureMessage, file: file, line: line) }
+        return met
     }
 
     /// Wait for a condition to be true. The test will fail if the condition isn't met before the
