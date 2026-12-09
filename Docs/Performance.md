@@ -241,7 +241,7 @@ Reading the table:
   of it is dyld versus static initializers). The Pass-Y part (container build, routing, first frame) is about 300 to
   350 ms.
 - **Unlock** at 166 to 367 ms is almost all KDF (600,000 PBKDF2 rounds) inside the SDK; Pass-Y code is a small part.
-  The range is load noise; the two fastest runs were 166 and 170 ms.
+  The range is load noise; the fastest runs of the 7 were 166 and 170 ms (an independent re-run saw one at 98 ms).
 - **Sync processing** about 1.0 s for 5,000 items is service level: JSON decode of 5.5 MB, converting and storing
   5,000 ciphers (the cipher store replace is the large part: 199 ms in the round 1 Debug test, see above), publisher
   re-emission. Network time is not in it. Not broken down further.
