@@ -180,8 +180,41 @@ class CipherListViewCacheTests: BitwardenTestCase {
         let names = await pass(ciphers)
 
         XCTAssertEqual(names, ["key1:enc-0", "key1:enc-2", "key1:enc-3", "key1:enc-4"])
-        XCTAssertEqual(cache.count, 4, "the deleted cipher is pruned")
-        XCTAssertEqual(decryptedCount, 5)
+        XCTAssertEqual(decryptedCount, 5, "nothing is decrypted again")
+    }
+
+    /// A pass over a subset of the vault (a group list, a pre-filtered list) must not evict the entries of the
+    /// ciphers it did not see: the next full pass (home list, search) is served from the cache without the SDK.
+    func test_subsetPass_doesNotEvictOtherEntries() async {
+        let ciphers = vault(10)
+        await pass(ciphers)
+        XCTAssertEqual(decryptedCount, 10)
+        XCTAssertEqual(cache.count, 10)
+
+        let subset = Array(ciphers[2 ..< 5])
+        let names = await pass(subset)
+        XCTAssertEqual(names, ["key1:enc-2", "key1:enc-3", "key1:enc-4"])
+        XCTAssertEqual(cache.count, 10, "the subset pass keeps the 7 entries it did not see")
+        XCTAssertEqual(decryptedCount, 10, "the subset pass was served from the cache")
+
+        // Pass over a single cipher and over an empty subset: same.
+        await pass([ciphers[9]])
+        await pass([])
+        XCTAssertEqual(cache.count, 10)
+
+        let full = await pass(ciphers)
+        XCTAssertEqual(full.count, 10)
+        XCTAssertEqual(decryptedCount, 10, "the full pass after the subset passes decrypts nothing")
+    }
+
+    /// Entries of deleted ciphers are bounded: a cache that grew past `maxEntries` is emptied, never served stale.
+    func test_entriesBeyondMaxEntries_areDropped() async {
+        let big = (0 ..< CipherListViewCache.maxEntries + 5).map { Cipher.fixture(id: "id-\($0)", name: "enc-\($0)") }
+        let token = cache.beginPass(userId: "1", ciphers: big)
+        cache.store(big.map { (cipher: $0, view: CipherListView.fixture(id: $0.id, name: "v")) }, token: token)
+        XCTAssertEqual(cache.count, big.count)
+        _ = cache.beginPass(userId: "1", ciphers: [big[0]])
+        XCTAssertEqual(cache.count, 0)
     }
 
     /// A cipher that is deleted and added again (restore, or same id) is not served from the old entry.

@@ -14,7 +14,8 @@ import Foundation
 ///   - locking or logging out (`invalidate(userId:)`, called when the user's SDK client is removed),
 ///   - an account switch (the cache holds one user, a different user id starts empty).
 ///
-/// Decryption failures are never cached. Entries of ciphers that are no longer in the vault are pruned.
+/// Decryption failures are never cached. A pass never evicts entries of ciphers it did not see (it may work on a subset
+/// of the vault); entries of deleted ciphers are never served and are dropped with the next invalidation.
 final class CipherListViewCache: @unchecked Sendable {
     // MARK: Types
 
@@ -35,6 +36,10 @@ final class CipherListViewCache: @unchecked Sendable {
     }
 
     // MARK: Properties
+
+    /// The most entries the cache holds; a bigger cache is emptied at the start of the next pass. Well above the
+    /// size of a large vault, so it only bounds what deletions leave behind.
+    static let maxEntries = 50000
 
     /// The number of cached entries.
     var count: Int {
@@ -83,7 +88,7 @@ final class CipherListViewCache: @unchecked Sendable {
     }
 
     /// Starts a pass over `ciphers` for `userId`: switches the cache to that user (dropping the entries of any other
-    /// user) and drops the entries of ciphers that are gone.
+    /// user). `ciphers` may be a subset of the vault; entries of other ciphers are kept.
     ///
     /// - Parameters:
     ///   - userId: The active user.
@@ -97,11 +102,12 @@ final class CipherListViewCache: @unchecked Sendable {
             reset()
             self.userId = userId
         }
-        // More entries than ciphers means that ciphers were deleted: drop what is gone. Stale entries are never
-        // served (a cipher is only served from an equal entry), so a pass that does not prune only holds memory.
-        if entries.count > ciphers.count {
-            let ids = Set(ciphers.compactMap(\.id))
-            entries = entries.filter { ids.contains($0.key) }
+        // A pass can work on a subset of the vault (a group list, a pre-filtered list), so it must never prune the
+        // entries it did not see: that would evict ciphers that the next full pass needs again. Entries of deleted
+        // ciphers are never served (a cipher is only served from an equal entry), they only hold memory until the
+        // next sync, lock or logout drops the cache. `maxEntries` bounds that memory.
+        if entries.count > Self.maxEntries {
+            entries = [:]
         }
         return Token(userId: userId, generation: generation)
     }
