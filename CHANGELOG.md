@@ -4,6 +4,12 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## v1.32.3 (build 16) - faster search and list, four fixes
+
+- Hardening rounds (PRs #22-#28): property tests and an invariant catalogue (Docs/Invariants.md), dead code removed, test suite stable and run in full on CI.
+- Vault list builds only the visible rows; search filters cached decrypted items instead of decrypting the whole vault on every keystroke (about 11x less work per keystroke at 5,000 items, Docs/Performance.md).
+- Fixes found by property tests: keyboard suggestions for bare hosts with `://` in path or query; offline copy treats `https://host` and `https://host:443` as the same server; code countdown ring stays in step with the code for periods such as 7, 11 or 13 s; iCloud layout sync converges when two devices change at the same instant.
+
 ## v1.32.2 (build 15) - security keys over NFC
 
 - No code change from build 14. Release to point out that two-step login with a FIDO2/WebAuthn security key (for example a YubiKey held to the iPhone over NFC) works: Pass-Y opens the server's WebAuthn connector page and iOS reads the key. The server's web vault must be enabled for this.
