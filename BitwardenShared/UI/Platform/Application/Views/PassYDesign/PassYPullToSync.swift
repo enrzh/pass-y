@@ -32,7 +32,24 @@ enum PassYPullToSync {
         limit: Duration = maximumSpinnerTime,
         _ sync: @escaping @MainActor @Sendable () async -> Void,
     ) async {
-        let clock = ContinuousClock()
+        await run(clock: ContinuousClock(), minimum: minimum, limit: limit, sync)
+    }
+
+    /// `run(minimum:limit:_:)` on a given clock (tests pass a manual clock, so the timing rules are checked without
+    /// waiting).
+    ///
+    /// - Parameters:
+    ///   - clock: The clock that measures `minimum` and `limit`.
+    ///   - minimum: The shortest time to wait, counted from the start. A shorter `limit` wins.
+    ///   - limit: The longest time to wait for the sync.
+    ///   - sync: The sync to run. It is not cancelled when this method returns.
+    ///
+    static func run<C: Clock>(
+        clock: C,
+        minimum: Duration,
+        limit: Duration,
+        _ sync: @escaping @MainActor @Sendable () async -> Void,
+    ) async where C.Duration == Duration {
         let earliestEnd = clock.now.advanced(by: min(minimum, limit))
         let (finished, continuation) = AsyncStream<Void>.makeStream()
         Task {
@@ -40,13 +57,13 @@ enum PassYPullToSync {
             continuation.finish()
         }
         let timer = Task {
-            try? await Task.sleep(for: limit)
+            try? await clock.sleep(for: limit)
             continuation.finish()
         }
         for await _ in finished {}
         timer.cancel()
         // Returns at once when the time has already passed or the refresh was cancelled.
-        try? await clock.sleep(until: earliestEnd)
+        try? await clock.sleep(until: earliestEnd, tolerance: nil)
     }
 
     /// Syncs for a page that keeps showing the saved items: a cancelled sync is silent, a missing session or an
