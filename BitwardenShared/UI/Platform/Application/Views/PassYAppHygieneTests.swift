@@ -139,6 +139,7 @@ class PassYAppHygieneTests: BitwardenTestCase {
         for (file, count) in [
             ("BitwardenShared/Core/Platform/Services/ServiceContainer.swift", 1),
             ("BitwardenShared/UI/Platform/Application/AppProcessor.swift", 3),
+            ("Bitwarden/Application/AppDelegate.swift", 2),
             ("BitwardenShared/Core/Vault/Services/CiphersClientWrapperService.swift", 4),
         ] {
             let source = try read(file)

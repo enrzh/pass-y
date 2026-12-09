@@ -8,6 +8,11 @@ import OSLog
 import QuartzCore
 import UIKit
 
+/// Records the process age at a named step of the launch (called by the app target).
+public func passyBenchMark(_ name: String) {
+    PassYBench.mark(name)
+}
+
 // MARK: - PassYBench
 
 /// An in-process benchmark of cold launch, unlock and sync with a synthetic 5,000 item vault, for `Docs/Performance.md`.
