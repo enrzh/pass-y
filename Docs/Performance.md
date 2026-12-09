@@ -207,7 +207,7 @@ median of the later keystrokes:
 The raw SDK call (`decryptListWithFailures` over all ciphers in batches of 100) took 55 ms for 1,000 and 304 ms for
 5,000 (min of 5; about 55 to 61 microseconds per cipher, a noisier run than the keystroke test at higher load). So
 the cache turns a 220 ms keystroke into 20 ms at 5,000 items: **about 11x per keystroke, 6.7x for a whole query**, and
-the first keystroke pays about 5 % more than without a cache. The 20 ms of a cache hit is Swift in `-Onone` (cipher
+the first keystroke costs the same within noise (231 ms with the cache, 240 ms without). The 20 ms of a cache hit is Swift in `-Onone` (cipher
 equality for 5,000 ciphers plus the search filter); see the Release figure below for what ships.
 
 ### 2. Cold launch, unlock, sync, home list (Release build, PASSY_BENCH harness)
@@ -239,17 +239,17 @@ Reading the table:
   `didFinishLaunching`. That is process start, dyld and 5 dynamic frameworks, on a simulator, which has no dyld shared
   cache closure for the app, so it is not representative of a device and was not split further (not measured: how much
   of it is dyld versus static initializers). The Pass-Y part (container build, routing, first frame) is about 300 to
-  350 ms. Launch 1 of a series (a populated store, not the first run) is not separated out; the first run of the 7 was
-  1,510 ms, inside the range.
+  350 ms.
 - **Unlock** at 166 to 367 ms is almost all KDF (600,000 PBKDF2 rounds) inside the SDK; Pass-Y code is a small part.
   The range is load noise; the two fastest runs were 166 and 170 ms.
 - **Sync processing** about 1.0 s for 5,000 items is service level: JSON decode of 5.5 MB, converting and storing
   5,000 ciphers (the cipher store replace is the large part: 199 ms in the round 1 Debug test, see above), publisher
   re-emission. Network time is not in it. Not broken down further.
 - **The cache in Release**, from the wrapper instrumentation of this build (`PASSY_BENCH` only), first emission
-  (sums of the best runs): SDK decrypt 152 to 238 ms, cache lookup 0.5 ms. Later emissions (3 per run, summed): cache
-  lookup 10 to 17 ms in total, so **3 to 6 ms per pass for equality of 5,000 ciphers, against 150 to 240 ms of SDK
-  decrypt saved**. The cache is a net win by a factor of 30 to 50 in the Release build.
+  (sums of the best runs): SDK decrypt 152 to 392 ms (median run 236 ms), cache lookup 0.5 to 1 ms. Later emissions (3 per run, summed): cache
+  lookup 10 to 17 ms in total, so **3 to 6 ms per pass for equality of 5,000 ciphers, against 150 to 400 ms of SDK
+  decrypt saved**. The cache is a clear net win (tens of times cheaper than the decryption it replaces) in the Release
+  build.
 - What a later emission still costs (63 to 100 ms for the home list) is mostly outside the wrapper: the wrapper pass
   is about 25 to 40 ms of it (cache lookup plus the callbacks that build the sections), the rest, about 35 to 45 ms,
   is the store publisher reading and converting 5,000 stored ciphers (`CipherData` to `Cipher`) and merging. That is
