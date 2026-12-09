@@ -58,17 +58,6 @@ public extension AsyncButton where Label == Text {
     /// Creates a new `AsyncButton`.
     ///
     /// - Parameters:
-    ///   - titleKey: The key for the button's localized title, that describes the purpose of the button's
-    ///     `action`.
-    ///   - action: The async action to perform when the user interacts with this button.
-    ///
-    init(_ titleKey: LocalizedStringKey, action: @escaping () async -> Void) {
-        self.init(action: action, label: { Text(titleKey) })
-    }
-
-    /// Creates a new `AsyncButton`.
-    ///
-    /// - Parameters:
     ///   - title: A string that describes the purpose of the button's `action`.
     ///   - role: An optional semantic role describing the button. A value of `nil` means that the button doesn't
     ///     have an assigned role.

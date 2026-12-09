@@ -176,12 +176,6 @@ protocol KeychainRepository: AnyObject, ServerCommunicationConfigKeychainReposit
     ///
     func deleteAllItems() async throws
 
-    /// Attempts to delete the authenticator vault key from the keychain.
-    ///
-    /// - Parameter userId: The user ID associated with the authenticator vault key.
-    ///
-    func deleteAuthenticatorVaultKey(userId: String) async throws
-
     /// Deletes the client certificate identity from the keychain by certificate fingerprint.
     ///
     /// - Parameter fingerprint: The SHA-256 fingerprint of the certificate to delete.
@@ -217,13 +211,6 @@ protocol KeychainRepository: AnyObject, ServerCommunicationConfigKeychainReposit
     /// - Returns: The user's access token.
     ///
     func getAccessToken(userId: String) async throws -> String
-
-    /// Gets the authenticator vault key for a user ID.
-    ///
-    /// - Parameter userId: The user ID associated with the authenticator vault key.
-    /// - Returns: The authenticator vault key.
-    ///
-    func getAuthenticatorVaultKey(userId: String) async throws -> String
 
     /// Gets the client certificate identity from the keychain by certificate fingerprint.
     ///
@@ -267,14 +254,6 @@ protocol KeychainRepository: AnyObject, ServerCommunicationConfigKeychainReposit
     ///   - userId: The user's ID, used to get back the token later on.
     ///
     func setAccessToken(_ value: String, userId: String) async throws
-
-    /// Sets the authenticator vault key for a user ID.
-    ///
-    /// - Parameters:
-    ///   - value: The authenticator vault key to store.
-    ///   - userId: The user ID associated with the authenticator vault key.
-    ///
-    func setAuthenticatorVaultKey(_ value: String, userId: String) async throws
 
     /// Stores the client certificate identity in the keychain, keyed by certificate fingerprint.
     ///
@@ -359,10 +338,6 @@ extension DefaultKeychainRepository {
         }
     }
 
-    func deleteAuthenticatorVaultKey(userId: String) async throws {
-        try await keychainServiceFacade.deleteValue(for: BitwardenKeychainItem.authenticatorVaultKey(userId: userId))
-    }
-
     func deleteClientCertificateIdentity(fingerprint: String) async throws {
         try await keychainServiceFacade.deleteIdentity(
             for: BitwardenKeychainItem.clientCertificateIdentity(fingerprint: fingerprint),
@@ -410,10 +385,6 @@ extension DefaultKeychainRepository {
         try await keychainServiceFacade.getValue(for: BitwardenKeychainItem.accessToken(userId: userId))
     }
 
-    func getAuthenticatorVaultKey(userId: String) async throws -> String {
-        try await keychainServiceFacade.getValue(for: BitwardenKeychainItem.authenticatorVaultKey(userId: userId))
-    }
-
     func getClientCertificateIdentity(fingerprint: String) async throws -> SecIdentity? {
         try await keychainServiceFacade.getIdentity(
             for: BitwardenKeychainItem.clientCertificateIdentity(fingerprint: fingerprint),
@@ -452,13 +423,6 @@ extension DefaultKeychainRepository {
 
     func setAccessToken(_ value: String, userId: String) async throws {
         try await keychainServiceFacade.setValue(value, for: BitwardenKeychainItem.accessToken(userId: userId))
-    }
-
-    func setAuthenticatorVaultKey(_ value: String, userId: String) async throws {
-        try await keychainServiceFacade.setValue(
-            value,
-            for: BitwardenKeychainItem.authenticatorVaultKey(userId: userId),
-        )
     }
 
     func setClientCertificateIdentity(_ identity: SecIdentity, fingerprint: String) async throws {

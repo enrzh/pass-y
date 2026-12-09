@@ -61,19 +61,6 @@ final class KeychainRepositoryTests: BitwardenTestCase { // swiftlint:disable:th
         )
     }
 
-    // MARK: Tests - deleteAuthenticatorVaultKey(userId:)
-
-    /// `deleteAuthenticatorVaultKey(userId:)` deletes the correct item via the facade.
-    ///
-    func test_deleteAuthenticatorVaultKey_success() async throws {
-        try await subject.deleteAuthenticatorVaultKey(userId: "1")
-
-        XCTAssertEqual(
-            keychainServiceFacade.deleteValueReceivedItem?.unformattedKey,
-            BitwardenKeychainItem.authenticatorVaultKey(userId: "1").unformattedKey,
-        )
-    }
-
     // MARK: Tests - deleteItems(for:)
 
     /// `deleteItems(for:)` deletes the expected items via the facade in order.
@@ -174,33 +161,6 @@ final class KeychainRepositoryTests: BitwardenTestCase { // swiftlint:disable:th
 
         await assertAsyncThrows(error: error) {
             _ = try await subject.getAccessToken(userId: "1")
-        }
-    }
-
-    // MARK: Tests - getAuthenticatorVaultKey(userId:)
-
-    /// `getAuthenticatorVaultKey(userId:)` returns the stored authenticator vault key.
-    ///
-    func test_getAuthenticatorVaultKey() async throws {
-        keychainServiceFacade.getValueReturnValue = "AUTHENTICATOR_VAULT_KEY"
-
-        let result = try await subject.getAuthenticatorVaultKey(userId: "1")
-
-        XCTAssertEqual(result, "AUTHENTICATOR_VAULT_KEY")
-        XCTAssertEqual(
-            keychainServiceFacade.getValueReceivedItem?.unformattedKey,
-            BitwardenKeychainItem.authenticatorVaultKey(userId: "1").unformattedKey,
-        )
-    }
-
-    /// `getAuthenticatorVaultKey(userId:)` rethrows errors from the facade.
-    ///
-    func test_getAuthenticatorVaultKey_error() async {
-        let error = KeychainServiceError.keyNotFound(BitwardenKeychainItem.authenticatorVaultKey(userId: "1"))
-        keychainServiceFacade.getValueThrowableError = error
-
-        await assertAsyncThrows(error: error) {
-            _ = try await subject.getAuthenticatorVaultKey(userId: "1")
         }
     }
 
@@ -348,31 +308,6 @@ final class KeychainRepositoryTests: BitwardenTestCase { // swiftlint:disable:th
 
         await assertAsyncThrows(error: error) {
             try await subject.setAccessToken("ACCESS_TOKEN", userId: "1")
-        }
-    }
-
-    // MARK: Tests - setAuthenticatorVaultKey(_:userId:)
-
-    /// `setAuthenticatorVaultKey(_:userId:)` stores the value via the facade for the correct item.
-    ///
-    func test_setAuthenticatorVaultKey() async throws {
-        try await subject.setAuthenticatorVaultKey("AUTHENTICATOR_VAULT_KEY", userId: "1")
-
-        XCTAssertEqual(keychainServiceFacade.setValueReceivedArguments?.value, "AUTHENTICATOR_VAULT_KEY")
-        XCTAssertEqual(
-            keychainServiceFacade.setValueReceivedArguments?.item.unformattedKey,
-            BitwardenKeychainItem.authenticatorVaultKey(userId: "1").unformattedKey,
-        )
-    }
-
-    /// `setAuthenticatorVaultKey(_:userId:)` rethrows errors from the facade.
-    ///
-    func test_setAuthenticatorVaultKey_error() async {
-        let error = KeychainServiceError.accessControlFailed(nil)
-        keychainServiceFacade.setValueThrowableError = error
-
-        await assertAsyncThrows(error: error) {
-            try await subject.setAuthenticatorVaultKey("AUTHENTICATOR_VAULT_KEY", userId: "1")
         }
     }
 

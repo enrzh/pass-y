@@ -178,23 +178,6 @@ public extension View {
             .fixedSize()
     }
 
-    /// Returns a `Button` that displays a text label for use in a toolbar.
-    ///
-    /// - Parameters:
-    ///   - label: The label to display in the button.
-    ///   - action: The action to perform when the button is tapped.
-    /// - Returns: A `Button` for displaying a text label in a toolbar.
-    ///
-    func toolbarButton(_ label: String, action: @escaping () async -> Void) -> some View {
-        AsyncButton(label, action: action)
-            .buttonStyle(.toolbar)
-            // Ideally we would set both `minHeight` and `minWidth` to 44. Setting `minWidth` causes
-            // padding to be applied equally on both sides of the image. This results in extra padding
-            // along the margin though.
-            .frame(minHeight: 44)
-            .fixedSize()
-    }
-
     // MARK: Menus
 
     /// Returns a `Menu` for use in a toolbar.

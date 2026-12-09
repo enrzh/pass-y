@@ -23,14 +23,8 @@ public enum URLDecodingError: Error, Equatable {
 public extension String {
     // MARK: Type Properties
 
-    /// En-dashes are used to represent number ranges. https://en.wikipedia.org/wiki/Dash#En_dash
-    static let enDash = "\u{2013}"
-
     /// Double paragraph breaks to show the next line of text separated by a blank line.
     static let newLine = "\n\n"
-
-    /// A word joiner. https://en.wikipedia.org/wiki/Word_joiner
-    static let wordJoiner = "\u{2060}"
 
     /// A zero-width space. https://en.wikipedia.org/wiki/Zero-width_space
     static let zeroWidthSpace = "\u{200B}"

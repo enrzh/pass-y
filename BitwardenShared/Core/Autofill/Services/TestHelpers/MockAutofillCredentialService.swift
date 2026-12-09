@@ -82,8 +82,6 @@ extension ASPasskeyAssertionCredential: PasskeyAssertionCredential {}
 
 // MARK: - MockPasskeyAssertionCredential
 
-class MockPasskeyAssertionCredential: PasskeyAssertionCredential {}
-
 // MARK: - OneTimeCodeCredential
 
 /// Protocol to bypass using @available for one time code credential.
@@ -93,5 +91,3 @@ public protocol OneTimeCodeCredential {}
 extension ASOneTimeCodeCredential: OneTimeCodeCredential {}
 
 // MARK: - MockOneTimeCodeCredential
-
-class MockOneTimeCodeCredential: OneTimeCodeCredential {}
