@@ -8,9 +8,6 @@ import Foundation
 extension ExternalLinksConstants {
     // MARK: Properties
 
-    /// A link to Pass-Y's organizations information webpage.
-    static let aboutOrganizations = support("organizations")
-
     /// A deep link to the Bitwarden app.
     static let appDeepLink = URL(string: "bitwarden://")!
 
@@ -34,9 +31,6 @@ extension ExternalLinksConstants {
 
     /// A link to the import logins help page.
     static let importHelp = support("importing-passwords")
-
-    /// A link to the password options within the passwords section of the settings menu.
-    static let passwordOptions = URL(string: "App-prefs:PASSWORDS&path=PASSWORD_OPTIONS")!
 
     /// A markdown link to Pass-Y's help page about protecting individual items.
     static let protectIndividualItems = support("master-password-re-prompt")

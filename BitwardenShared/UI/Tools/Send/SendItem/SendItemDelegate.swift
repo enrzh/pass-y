@@ -26,15 +26,3 @@ public protocol SendItemDelegate: AnyObject {
     /// The send item flow was completed by deleting the send in the flow.
     func sendItemDeleted()
 }
-
-/// A delegate object that responds to send item events.
-///
-@MainActor
-public protocol ShareExtensionDelegate: AnyObject {
-    /// Handle an auth action
-    ///
-    func handle(
-        _ coordinator: AnyCoordinator<SendRoute, AuthEvent>,
-        authAction: AuthAction,
-    ) async
-}

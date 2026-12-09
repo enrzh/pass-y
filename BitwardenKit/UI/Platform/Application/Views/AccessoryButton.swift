@@ -74,27 +74,6 @@ public struct AccessoryButton: View {
         self.accessibilityIdentifier = accessibilityIdentifier
         self.asset = asset
     }
-
-    /// Initializes a `AccessoryButton` which styles a button for display as an accessory to a
-    /// field.
-    ///
-    /// - Parameters:
-    ///   - asset: The image to display in the button.
-    ///   - accessibilityLabel: The accessibility label of the button.
-    ///   - accessibilityIdentifier: The accessibility identifier of the button.
-    ///   - action: The action to perform when the user triggers the button.
-    ///
-    public init(
-        asset: SharedImageAsset,
-        accessibilityLabel: String,
-        accessibilityIdentifier: String = "",
-        action: @escaping () async -> Void,
-    ) {
-        self.accessibilityLabel = accessibilityLabel
-        self.action = .async(action)
-        self.accessibilityIdentifier = accessibilityIdentifier
-        self.asset = asset
-    }
 }
 
 // MARK: Previews

@@ -84,17 +84,6 @@ public extension View {
 // MARK: Image + ScaledFrame
 
 public extension Image {
-    /// Set the frame of an `Image` to width/height values that will scale with dynamic font size.
-    ///
-    /// - Parameters:
-    ///   - width: The width of the image before scaling
-    ///   - height: The height of the image before scaling.
-    ///
-    @MainActor
-    func scaledFrame(width: CGFloat, height: CGFloat) -> some View {
-        resizable()
-            .modifier(ScaledFrame(width: width, height: height))
-    }
 }
 
 #if DEBUG

@@ -93,32 +93,6 @@ public struct BitwardenSlider: View {
 
     // MARK: Initialization
 
-    /// Initialize a `BitwardenSlider`.
-    ///
-    /// - Parameters:
-    ///   - value: The current value of the slider.
-    ///   - range: The range of allowable values for the slider.
-    ///   - step: The distance between each valid value.
-    ///   - onEditingChanged: A closure containing the action to take when the slider begins or ends editing.
-    ///   - trackColor: The color of the slider track.
-    ///   - filledTrackColor: The color of the filled portion of the slider track.
-    ///
-    public init(
-        value: Binding<Double>,
-        in range: ClosedRange<Double>,
-        step: Double,
-        onEditingChanged: @escaping (Bool) -> Void,
-        trackColor: Color = SharedAsset.Colors.sliderTrack.swiftUIColor,
-        filledTrackColor: Color = SharedAsset.Colors.sliderFilled.swiftUIColor,
-    ) {
-        _value = value
-        self.range = range
-        self.step = step
-        self.onEditingChanged = onEditingChanged
-        self.trackColor = trackColor
-        self.filledTrackColor = filledTrackColor
-    }
-
     // MARK: private methods
 
     /// Calculate the position of the thumb view based on the current `value`.
