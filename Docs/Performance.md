@@ -1,7 +1,9 @@
 # Performance
 
-Round 2 (Track D, bottom of this section) fixed the two bottlenecks that round 1 only measured: the vault list built
-every row, and every search keystroke decrypted the whole vault in the SDK again. The numbers are in "Round 2".
+Round 2 (Track D) fixed the two bottlenecks that round 1 only measured: the vault list built every row, and every
+search keystroke decrypted the whole vault in the SDK again. Round 3 (Track F, bottom of this file) measured the real
+Rust SDK, cold launch, unlock and sync for the first time, and fixed a cache eviction bug. Where "Round 2" says
+"expected, not proven", Round 3 has the proof.
 
 Round 1 status: **no 100x was found, and none is claimed.** The measured Pass-Y-owned code was already cheap. The
 vault list UI had its own optimization round earlier (ui-r8, see `VaultListPerfTests`). What this pass changed, and
@@ -95,9 +97,10 @@ or changed source runs it, `SOURCERY_FORCE=1` forces it. Touching one `Bitwarden
 
 - **List render with a large vault** and **search and list rebuild cost**: fixed in round 2 (below).
 - **Parallel test execution.** It clones simulators, which this machine forbids. Not used.
-- **Cold launch, unlock, AutoFill extension launch, sync with a server.** Not measured: they need a seeded Vaultwarden
-  and a Release build. `xcrun xctrace record --launch` hung on the simulator, and an attach trace only captured the
-  idle landing screen. The existing `PassYStartupTimeline` diagnostics are DEBUG only and were not used for numbers.
+- **Cold launch, unlock, sync (service level)**: measured in Round 3 with a synthetic vault and no server (below).
+  **AutoFill extension launch is still not measured** (it needs a system AutoFill invocation that the simulator
+  cannot script without a UI test against a server). `xcrun xctrace record --launch` was not retried; the Round 3
+  numbers come from an in-process harness instead.
 - **Sourcery and SwiftGen on a clean build.** Still run once per clean build, by design.
 
 ## Round 2 (Track D): lazy vault list and decrypt cache
@@ -150,7 +153,7 @@ Invalidation (each one has a test in `CipherListViewCacheTests`):
 | Event | What happens | Test |
 |---|---|---|
 | Edit of a cipher | that cipher is decrypted again, the others are served (also when the revision date is unchanged) | `test_edit_*` |
-| Delete / delete and re-add with the same id | gone from the result, the entry is pruned; a new cipher with the same id is decrypted | `test_delete_*`, `test_deleteThenAddSameId_*` |
+| Delete / delete and re-add with the same id | gone from the result (an entry is only served for an equal cipher); since Round 3 the entry of a deleted cipher is **not** pruned by a pass (see Round 3) and stays in memory until the next sync, lock or logout (or `maxEntries`); a new cipher with the same id is decrypted | `test_delete_*`, `test_deleteThenAddSameId_*` |
 | Sync that fetched the vault | whole cache dropped before and after the data is replaced (organization keys and collection permissions can change a decryption without changing the encrypted cipher) | `test_sync_*`, `test_syncService_fetchSync_invalidatesCache` |
 | Lock, timeout, logout, account removal | `DefaultClientService.removeClient` (reached from `DefaultVaultTimeoutService.lockVault` / `remove`) drops the cache first and unconditionally | `test_lockAndLogout_*`, `test_vaultTimeoutService_lockAndRemove_*` |
 | Lock while a decryption is in flight | a late result is dropped (generation token), it cannot refill the cache | `test_lockDuringDecrypt_*`, `test_cache_staleTokenIsRejected` |
@@ -178,3 +181,106 @@ ciphers, which was not measured**; it pays off as soon as that exceeds the Swift
 less in Release). Treat "decrypts per keystroke 5,000 to 0" as the measured result and the time win as expected, not
 proven.
 
+## Round 3 (Track F): the real SDK, cold launch, unlock, sync; cache eviction fix
+
+Branch `passy/hardening-f`. Everything is a **simulator** measurement (iPad Pro 13-inch (M5) simulator, iOS 27.0, Mac
+mini, Xcode 27), on a **shared machine** (load average 9 to 54 during the runs, read from `uptime` before and after;
+not stored in the logs), so absolute milliseconds are indicative, the ratios and the counters are what to trust.
+Nothing here was measured on a physical iPhone. No server and none of the author's data was involved: every vault is
+synthetic (generated keys, `perf@example.test` / `bench@example.test`).
+
+### 1. SDK decryption with the real Rust SDK, with and without the cache
+
+`RealSdkDecryptPerfTests` (unit test, `-Onone` Swift, the Rust SDK is a release library) builds a **real** SDK
+`Client`, makes the user key with the SDK itself (`makeRegisterKeys`, PBKDF2 5,000 iterations to keep setup short),
+initializes it the way unlock does (`initializeUserCrypto`, master password method), encrypts N synthetic ciphers with
+`encryptList` (70 % logins, cards, secure notes) and decrypts them through the real `DefaultCiphersClientWrapperService`
+and the real `decryptListWithFailures`. The test asserts that the SDK really decrypts what it encrypted. Query: 18
+characters, one keystroke each, a pass over the whole vault per keystroke (the search path). Min over 5 runs of the
+median of the later keystrokes:
+
+| Vault | Per keystroke, no cache | Per keystroke, cache hit | First keystroke (fills the cache) | Whole 18 key query, no cache / cache |
+|---|---|---|---|---|
+| 1,000 ciphers | 64.7 ms | 4.7 ms | 61.5 ms | 1,189 ms / 145 ms |
+| 5,000 ciphers | 220 ms | 19.9 ms | 231 ms | 4,259 ms / 635 ms |
+
+The raw SDK call (`decryptListWithFailures` over all ciphers in batches of 100) took 55 ms for 1,000 and 304 ms for
+5,000 (min of 5; about 55 to 61 microseconds per cipher, a noisier run than the keystroke test at higher load). So
+the cache turns a 220 ms keystroke into 20 ms at 5,000 items: **about 11x per keystroke, 6.7x for a whole query**, and
+the first keystroke pays about 5 % more than without a cache. The 20 ms of a cache hit is Swift in `-Onone` (cipher
+equality for 5,000 ciphers plus the search filter); see the Release figure below for what ships.
+
+### 2. Cold launch, unlock, sync, home list (Release build, PASSY_BENCH harness)
+
+`Scripts-passy/bench_launch.sh` builds the app in **Release (`-O`)** for the simulator with the compile condition
+`PASSY_BENCH` added on the command line (no project configuration defines it; `PassYAppHygieneTests.
+test_benchHarness_notInAnyConfiguration` checks that, and that the harness is one `#if` block). The harness
+(`PassYBench.swift`) seeds a synthetic account with 5,000 ciphers made by the SDK (PBKDF2 600,000 iterations, the app
+default) in launch 1, and in each later cold launch measures from the kernel process start time (`sysctl`): `exec` to
+`didFinishLaunching`, to the services being built, to the unlock screen's first display link tick, then drives
+`unlockVaultWithPassword`, `fetchSync(forceSync: true)` and the home list data. `GET /sync` is answered from a local
+file by `BenchHTTPClient`, which replaces the API client in this build only and fails every other API request at once.
+(The website icon loader does not use that client; the driver never shows a list, so it was not exercised.) 7 cold
+launches (each after `simctl terminate`), min / median / max:
+
+| Step | Min | Median | Max | What it is |
+|---|---|---|---|---|
+| `exec` to `didFinishLaunching` | 1,069 ms | 1,164 ms | 1,368 ms | before any Pass-Y code: dyld, 5 dynamic frameworks (110 MB, 58 MB of it the SDK), static init, simulator launch |
+| Service container build | 25 ms | 31 ms | 37 ms | `ServiceContainer.shared` |
+| **`exec` to first screen** (unlock screen, one display link tick after routing) | **1,369 ms** | **1,510 ms** | **1,726 ms** | the "cold launch" number |
+| **Unlock with master password** (service level, no UI) | **166 ms** | **286 ms** | **367 ms** | PBKDF2 600k + SDK crypto init + password hash; no biometrics, no PIN |
+| **Sync processing, 5,000 ciphers** (stubbed `/sync`, 5.5 MB JSON; service level) | **951 ms** | **1,032 ms** | **1,100 ms** | decode, replace all ciphers in the store, cache invalidation; no network time |
+| Home list data, first emission after the sync (cache empty) | 227 ms | 325 ms | 501 ms | store read + SDK decrypt of 5,000 + sections (data only, no UI render) |
+| Home list data, later emissions (cache hit) | 63 ms | 78 ms | 100 ms | same, decrypted views from the cache |
+
+Reading the table:
+
+- **Cold launch is dominated by what happens before Pass-Y code runs**: about 1.1 to 1.2 s of 1.5 s pass before
+  `didFinishLaunching`. That is process start, dyld and 5 dynamic frameworks, on a simulator, which has no dyld shared
+  cache closure for the app, so it is not representative of a device and was not split further (not measured: how much
+  of it is dyld versus static initializers). The Pass-Y part (container build, routing, first frame) is about 300 to
+  350 ms. Launch 1 of a series (a populated store, not the first run) is not separated out; the first run of the 7 was
+  1,510 ms, inside the range.
+- **Unlock** at 166 to 367 ms is almost all KDF (600,000 PBKDF2 rounds) inside the SDK; Pass-Y code is a small part.
+  The range is load noise; the two fastest runs were 166 and 170 ms.
+- **Sync processing** about 1.0 s for 5,000 items is service level: JSON decode of 5.5 MB, converting and storing
+  5,000 ciphers (the cipher store replace is the large part: 199 ms in the round 1 Debug test, see above), publisher
+  re-emission. Network time is not in it. Not broken down further.
+- **The cache in Release**, from the wrapper instrumentation of this build (`PASSY_BENCH` only), first emission
+  (sums of the best runs): SDK decrypt 152 to 238 ms, cache lookup 0.5 ms. Later emissions (3 per run, summed): cache
+  lookup 10 to 17 ms in total, so **3 to 6 ms per pass for equality of 5,000 ciphers, against 150 to 240 ms of SDK
+  decrypt saved**. The cache is a net win by a factor of 30 to 50 in the Release build.
+- What a later emission still costs (63 to 100 ms for the home list) is mostly outside the wrapper: the wrapper pass
+  is about 25 to 40 ms of it (cache lookup plus the callbacks that build the sections), the rest, about 35 to 45 ms,
+  is the store publisher reading and converting 5,000 stored ciphers (`CipherData` to `Cipher`) and merging. That is
+  upstream Bitwarden code, not Pass-Y code, and not a small fix (it would need a decoded cipher cache). Left as is.
+
+### 3. Cache eviction bug (fixed)
+
+The validator of round 2 found that `CipherListViewCache.beginPass` pruned the entries of "ciphers that are gone" by
+comparing with the ciphers of the current pass. A pass over a **subset** (a group list, a pre-filtered list) therefore
+evicted every entry it did not see, and the next full pass (home list, search) decrypted them all again. Fix: a pass
+never prunes. The entry of a deleted cipher is still never served (an entry is only used for a cipher that is equal in
+every field); it only occupies memory until the next sync, lock, logout, or until the cache holds more than
+`CipherListViewCache.maxEntries` (50,000, far above a large vault), when it is emptied at the start of the next pass.
+Tests: `test_subsetPass_doesNotEvictOtherEntries` (fails on the old code), `test_entriesBeyondMaxEntries_areDropped`,
+and `test_delete_removesTheCipher` no longer asserts the pruned count. Trade-off stated plainly: decrypted list views of
+deleted ciphers stay in memory until the next sync or lock (they hold the same data the vault list holds).
+
+### 4. Bottlenecks in Pass-Y code
+
+None found that is small. The two largest costs, the pre-main time (frameworks and the 58 MB SDK, simulator) and the
+store-to-`Cipher` conversion per list emission, are not Pass-Y logic; changing the first would mean static linking of
+the frameworks (a build-system decision with its own risks), the second a decoded cipher cache (a new invalidation
+surface). Documented, not changed.
+
+### Method notes and limits
+
+- Debug unit test vs Release app: the keystroke table (section 1) has `-Onone` Swift around a release Rust library;
+  the section 2 numbers are `-O` Swift. Do not compare them across sections.
+- Simulator on a Mac mini shared with other agents; no device, no thermal or battery effects, no Face ID.
+- The seeded account has no organizations, folders or collections, no attachments and no sends; a real vault has these.
+- Not measured: AutoFill extension launch, UI render after unlock (`VaultListPerfTests` counters from round 2 stand),
+  Argon2id unlock (the harness used PBKDF2 600,000), and any server round trip.
+- Harness files: `BitwardenShared/UI/Platform/Application/PassYBench.swift` (only compiled with `PASSY_BENCH`), the
+  benchmark test `BitwardenShared/Core/Vault/Helpers/RealSdkDecryptPerfTests.swift`, `Scripts-passy/bench_launch.sh`.
