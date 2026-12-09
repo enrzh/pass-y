@@ -17,6 +17,16 @@ import XCTest
 class CustomizeScreenSnapshotTests: BitwardenTestCase {
     // MARK: Helpers
 
+    /// The moment every countdown ring shows: 18 s into a 30 s period (12 s left). Without it the preview's ring
+    /// reads the wall clock and the images change every second.
+    private static let fixedNow = Date(timeIntervalSince1970: 1_700_000_028)
+
+    /// A countdown clock that stands still at `fixedNow` (never started).
+    @MainActor
+    private func fixedClock() -> PassYCountdownClock {
+        PassYCountdownClock(timeProvider: MockTimeProvider(.mockTime(Self.fixedNow)))
+    }
+
     @MainActor
     private func snap(_ view: some View, file: StaticString = #file, testName: String = #function, line: UInt = #line) {
         assertSnapshots(
@@ -95,7 +105,7 @@ class CustomizeScreenSnapshotTests: BitwardenTestCase {
             webIcons: PassYWebIconsSetting(read: { true }, write: { _ in }),
             folders: PassYCustomizeFolders(elements: [.init(id: "folder:f1", name: "Work")]),
         )
-        snap(NavigationView { subject })
+        snap(NavigationView { subject }.environment(\.passYCountdownClock, fixedClock()))
     }
 
     /// The home with the default preferences (today's look).
