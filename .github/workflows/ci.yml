@@ -4,7 +4,8 @@
 # Two suites, see Docs/Testing.md "Continuous Integration":
 #   fast  every pull request: generate projects, build for the iOS Simulator, run a documented subset of the Unit plan
 #         (the Pass-Y invariants and the code that Pass-Y changed most).
-#   full  the complete Bitwarden-Unit and Bitwarden-ViewInspector plans (about 6,000 tests). It runs on every push to
+#   full  (includes everything fast runs; a pull request that needs it runs only this, so it takes one macOS runner)
+#         the complete Bitwarden-Unit and Bitwarden-ViewInspector plans (about 6,000 tests). It runs on every push to
 #         main, nightly, on demand (Actions > CI > Run workflow) and on pull requests that change the test setup
 #         itself (.github/, TestPlans/, TestHelpers/, project-*.yml), so a change to the CI or to the test
 #         infrastructure is proven by the run it triggers. The nightly run uses the randomized order plan.
@@ -54,7 +55,7 @@ jobs:
             changed=$(git diff --name-only HEAD^1 HEAD)
             echo "$changed"
             if echo "$changed" | grep -qE '^(\.github/|TestPlans/|TestHelpers/|project-.*\.yml)'; then
-              suites='["fast","full"]'
+              suites='["full"]'
             else
               suites='["fast"]'
             fi
