@@ -1065,6 +1065,15 @@ fails only in some orders depends on another test's leftovers (a window that sta
 `UserDefaults` key, a static counter): find the neighbours in the log (`Test Case ... started`) and make the test
 create its own state.
 
+**Open flake (randomized order only, 2026-12-09):** in 2 of 4 randomized Unit runs on the iPhone 18 Pro,
+`PassYScreenSnapshotTests.test_snapshot_itemSelectionEmpty` (portrait and portraitDark) and
+`PassYItemFormSnapshotTests.test_snapshot_removeMasterPassword` did not match their references: the page is laid out about
+290 pt short with an empty area at the bottom, which looks like the software keyboard's height, but a raised keyboard
+was never captured in a failing run. Dismissing the keyboard between tests and refusing `becomeFirstResponder` during
+snapshot tests did not cure it. The fixed-order plans pass (0 failures), and CI skips snapshots off the reference device,
+so CI is not affected. Next step: in a failing run, record the key window, first responder and keyboard frame at
+snapshot time, and the test that ran just before.
+
 ## Quick Reference for AI Agents
 
 ### Decision Matrix: Test Type Selection
