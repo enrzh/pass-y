@@ -33,7 +33,12 @@ struct CipherBulkActionsPropertyTests {
         case deleteThrows
 
         var description: String {
-            "\(self)"
+            switch self {
+            case .ok: "ok"
+            case .fetchNil: "fetchNil"
+            case .fetchThrows: "fetchThrows"
+            case .deleteThrows: "deleteThrows"
+            }
         }
     }
 
