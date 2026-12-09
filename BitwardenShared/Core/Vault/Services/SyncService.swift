@@ -175,6 +175,9 @@ class DefaultSyncService: SyncService {
     /// The service for managing the ciphers for the user.
     private let cipherService: CipherService
 
+    /// The cache of decrypted cipher list views, invalidated when a sync fetched the vault.
+    private let cipherListViewCache: CipherListViewCache?
+
     /// The service that handles common client functionality such as encryption and decryption.
     private let clientService: ClientService
 
@@ -236,6 +239,7 @@ class DefaultSyncService: SyncService {
     /// - Parameters:
     ///   - accountAPIService: The services used by the application to make account related API requests.
     ///   - appContextHelper: Helper to know about the app context.
+    ///   - cipherListViewCache: The cache of decrypted cipher list views, invalidated when a sync fetched the vault.
     ///   - cipherService: The service for managing the ciphers for the user.
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - collectionService: The service for managing the collections for the user.
@@ -256,6 +260,7 @@ class DefaultSyncService: SyncService {
     init(
         accountAPIService: AccountAPIService,
         appContextHelper: AppContextHelper,
+        cipherListViewCache: CipherListViewCache? = nil,
         cipherService: CipherService,
         clientService: ClientService,
         collectionService: CollectionService,
@@ -276,6 +281,7 @@ class DefaultSyncService: SyncService {
     ) {
         self.accountAPIService = accountAPIService
         self.appContextHelper = appContextHelper
+        self.cipherListViewCache = cipherListViewCache
         self.cipherService = cipherService
         self.clientService = clientService
         self.collectionService = collectionService
@@ -494,10 +500,14 @@ extension DefaultSyncService {
         }
         await stateService.setV2UpgradeToken(response.userDecryption?.v2UpgradeToken, userId: userId)
 
+        // A sync can change what a decryption yields without changing the encrypted cipher (organization keys,
+        // collection permissions): drop the decrypted list views before and after the vault data is replaced.
+        cipherListViewCache?.invalidate()
         try await cipherService.replaceCiphers(response.ciphers, userId: userId)
         try await collectionService.replaceCollections(response.collections, userId: userId)
         try await folderService.replaceFolders(response.folders, userId: userId)
         try await sendService.replaceSends(response.sends, userId: userId)
+        cipherListViewCache?.invalidate()
         try await settingsService.replaceEquivalentDomains(response.domains, userId: userId)
         try await policyService.replacePolicies(response.effectivePolicies, userId: userId)
         try await stateService.setLastSyncTime(timeProvider.presentTime, userId: userId)

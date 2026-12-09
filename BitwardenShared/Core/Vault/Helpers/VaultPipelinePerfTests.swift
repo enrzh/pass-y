@@ -83,9 +83,13 @@ final class VaultPipelinePerfTests: BitwardenTestCase {
     }
 
     func makeDataPreparator(_ views: [CipherListView]) -> DefaultVaultListDataPreparator {
+        makeDataPreparator(wrapper: PrebuiltCiphersClientWrapperService(views: views))
+    }
+
+    func makeDataPreparator(wrapper: CiphersClientWrapperService) -> DefaultVaultListDataPreparator {
         DefaultVaultListDataPreparator(
             cipherMatchingHelperFactory: MockCipherMatchingHelperFactory(),
-            ciphersClientWrapperService: PrebuiltCiphersClientWrapperService(views: views),
+            ciphersClientWrapperService: wrapper,
             clientService: clientService,
             configService: configService,
             errorReporter: errorReporter,
@@ -166,6 +170,71 @@ final class VaultPipelinePerfTests: BitwardenTestCase {
         }
     }
 
+
+    /// Typing a 14 character query through the real `DefaultCiphersClientWrapperService` (the SDK decryption is a fake
+    /// that returns prebuilt views and counts the ciphers it was asked to decrypt): without the decrypt cache every
+    /// keystroke asks the SDK to decrypt all 5,000 ciphers, with it only the first pass does. The count is exact; the
+    /// milliseconds contain only Pass-Y's Swift code and a fake SDK, the real SDK cost is on top of the uncached ones.
+    func test_perf_searchKeystrokes_decryptCache_5000() async throws {
+        let views = listViews()
+        let ciphers = views.enumerated().map { Cipher.fixture(id: $1.id, name: "enc-\($0)") }
+        let viewsById = Dictionary(uniqueKeysWithValues: views.map { ($0.id ?? "", $0) })
+        var sdkDecrypts = 0
+        clientService.mockVault.clientCiphers.decryptListWithFailuresClosure = { batch in
+            sdkDecrypts += batch.count
+            return DecryptCipherListResult(successes: batch.compactMap { viewsById[$0.id ?? ""] }, failures: [])
+        }
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+
+        let query = Array("reunion item 1999")
+        var hitCounts = [String: [Int]]()
+        for label in ["uncached", "cached"] {
+            var bestMedian = Double.infinity
+            var bestTotal = Double.infinity
+            var bestFirst = Double.infinity
+            for _ in 0 ..< 5 {
+                let wrapper = DefaultCiphersClientWrapperService(
+                    cache: CipherListViewCache(),
+                    clientService: clientService,
+                    errorReporter: errorReporter,
+                    stateService: label == "cached" ? stateService : nil,
+                )
+                let strategy = SearchVaultListDirectorStrategy(
+                    builderFactory: sectionsBuilderFactory,
+                    cipherService: cipherService,
+                    vaultListDataPreparator: makeDataPreparator(wrapper: wrapper),
+                )
+                sdkDecrypts = 0
+                var perKeystroke = [Double]()
+                var hits = [Int]()
+                for length in 1 ... query.count {
+                    let start = DispatchTime.now().uptimeNanoseconds
+                    let result = try await strategy.build(
+                        from: ciphers,
+                        filter: VaultListFilter(searchText: String(query[0 ..< length])),
+                    )
+                    perKeystroke.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000)
+                    hits.append(result.sections.map(\.items.count).reduce(0, +))
+                }
+                hitCounts[label] = hits
+                if label == "uncached" {
+                    XCTAssertEqual(sdkDecrypts, itemCount * query.count)
+                } else {
+                    XCTAssertEqual(sdkDecrypts, itemCount, "the cache decrypts the vault once for the whole query")
+                }
+                // The median of the keystrokes after the first (the first one fills the cache).
+                let later = perKeystroke.dropFirst().sorted()
+                bestMedian = min(bestMedian, later[later.count / 2])
+                bestTotal = min(bestTotal, perKeystroke.reduce(0, +))
+                bestFirst = min(bestFirst, perKeystroke[0])
+            }
+            print("PERF pipeline keystrokes[\(label)] keystrokes=\(query.count) items=\(itemCount) "
+                + "sdkDecryptsPerQuery=\(label == "cached" ? itemCount : itemCount * query.count) "
+                + "firstMs=\(String(format: "%.1f", bestFirst)) laterMedianMs=\(String(format: "%.1f", bestMedian)) "
+                + "totalMs=\(String(format: "%.1f", bestTotal)) (min of 5 runs)")
+        }
+        XCTAssertEqual(hitCounts["cached"], hitCounts["uncached"], "the cache never changes the results")
+    }
 
     /// Sync processing and store reads: replace 5,000 stored ciphers (what a full sync does), read them all back, and
     /// the re-emission of the cipher publisher after one cipher changed (what feeds every list rebuild).

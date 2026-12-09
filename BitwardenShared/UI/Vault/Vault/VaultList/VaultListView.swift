@@ -303,8 +303,19 @@ private struct SearchableVaultListView: View {
         let isExpanded = !store.state.collapsedSectionIds.contains(section.id)
         Section {
             if isExpanded {
-                ForEach(section.items) { item in
-                    homeRow(for: item)
+                // The kind of the rows is decided per section, not per row: a `ForEach` closure that returns
+                // conditional content (or any wrapper around it) makes the `List` build every row up front (2,000
+                // rows built twice for a 2,000 item vault, measured in `VaultListPerfTests`) instead of the visible
+                // ones. Sections of cipher rows use the plain row, sections of groups (type rows, folders) the row
+                // with the home menu.
+                if section.items.allSatisfy(\.isPassYGroupRow) {
+                    ForEach(section.items) { item in
+                        homeGroupRow(for: item)
+                    }
+                } else {
+                    ForEach(section.items) { item in
+                        swipeableRow(for: item)
+                    }
                 }
             }
         } header: {
@@ -320,16 +331,16 @@ private struct SearchableVaultListView: View {
         }
     }
 
-    /// A row of the home: home elements (type rows, folders) get the long-press menu of the home (show as card,
-    /// Customize…); other rows are the plain list row.
-    @ViewBuilder
-    private func homeRow(for item: VaultListItem) -> some View {
-        if item.isPassYHomeElement {
-            swipeableRow(for: item)
-                .contextMenu { rowMenu(for: item) }
-        } else {
-            swipeableRow(for: item)
-        }
+    /// A row of a section of groups: home elements (type rows, folders) get the long-press menu of the home (show as
+    /// card, Customize…).
+    /// Group rows have no menu of their own; the content is empty for groups that are not home elements (collections).
+    private func homeGroupRow(for item: VaultListItem) -> some View {
+        swipeableRow(for: item)
+            .contextMenu {
+                if item.isPassYHomeElement {
+                    rowMenu(for: item)
+                }
+            }
     }
 
     /// The long-press menu of a card: move it among the cards, show it as a folder row, open Customize.
@@ -632,6 +643,11 @@ extension VaultListItem {
     var isEmptyPassYTypeCard: Bool {
         guard case let .group(group, count) = itemType else { return false }
         return group.isCategoryTile && count == 0
+    }
+
+    /// Whether the item is a group row (a type, a folder, a collection) and not an item of the vault.
+    var isPassYGroupRow: Bool {
+        if case .group = itemType { true } else { false }
     }
 
     /// Whether the item is a home element (a type tile, a folder or "No folder"): a card or a folder row.
