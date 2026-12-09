@@ -277,12 +277,12 @@
         <string>%d أسابيع</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ سيتم إعادة تعيين إعدادات رمز PIN في حال سجلت الخروج الكامل من التطبيق.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ سيتم إعادة تعيين إعدادات رمز PIN في حال سجلت الخروج الكامل من التطبيق.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>zero</key>
         <string>يجب أن يتكون رمز PIN الخاص بك من %d حرف على الأقل.</string>

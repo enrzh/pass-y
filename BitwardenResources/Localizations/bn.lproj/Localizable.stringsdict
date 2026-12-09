@@ -189,12 +189,12 @@
         <string>%d সপ্তাহ</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ আপনি অ্যাপ্লিকেশন থেকে সম্পূর্ণরূপে লগ আউট করলে আপনার PIN সেটিংস রিসেট হবে।</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ আপনি অ্যাপ্লিকেশন থেকে সম্পূর্ণরূপে লগ আউট করলে আপনার PIN সেটিংস রিসেট হবে।</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
