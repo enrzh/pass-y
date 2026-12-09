@@ -25,6 +25,12 @@ Everything else is listed under "Not improved" with the reason.
 
 ## Test status
 
+Round 2 branch (`passy/hardening-d`), iPad Pro 13-inch (M5) simulator: Unit plan 5,988 XCTest (baseline `main`: 5,967,
+the 21 new ones are the cache and list tests) with the **same 66 failures** (33 snapshot tests, byte-identical list),
+572 Swift Testing tests pass; ViewInspector 631 tests, 0 failures (same as `main`). Release configuration
+(`-configuration Release`, iOS Simulator, unsigned) builds for the app, the Action, AutoFill, Share and Notification
+extensions, the watch app and the watch widget (the last two through the app scheme, they need a watch destination).
+
 The Unit plan is **red on this device on main and on this branch, identically**: 33 `*SnapshotTests` (66 assertions,
 `PassYScreenSnapshotTests`, `CustomizeScreenSnapshotTests`, `PassYItemFormSnapshotTests`) fail because the reference
 images were recorded on another device, and nothing else fails. The failing set is byte-identical before and after.
