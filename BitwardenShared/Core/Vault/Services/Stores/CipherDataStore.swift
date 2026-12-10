@@ -134,10 +134,11 @@ extension DataStore: CipherDataStore {
         let fetchRequest = CipherData.fetchByUserIdRequest(userId: userId)
         // A sort descriptor is needed by `NSFetchedResultsController`.
         fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \CipherData.id, ascending: true)]
+        let decodeCache = CipherDecodeCache()
         return FetchedResultsPublisher(
             context: backgroundContext,
             request: fetchRequest,
-            transform: { try $0.map(Cipher.init) },
+            transform: { try decodeCache.ciphers(for: $0) },
         )
         .eraseToAnyPublisher()
     }
@@ -197,5 +198,66 @@ extension DataStore: CipherDataStore {
         }
 
         cipherChangeSubject.send((userId, .upserted(cipher)))
+    }
+}
+
+// MARK: - CipherDecodeCache
+
+/// Remembers the decoded `Cipher` of every stored `CipherData` between two emissions of the cipher publisher, so an
+/// emission after one changed cipher decodes that one cipher instead of all of them.
+///
+/// An entry is only used when the stored JSON bytes (`modelData`) of the object are equal to the bytes the entry was
+/// decoded from, so a changed, replaced or re-inserted row can never serve a stale cipher; there is no separate
+/// invalidation signal to miss. Entries of rows that are no longer in the result are dropped on every pass. One cache
+/// belongs to one `cipherPublisher(userId:)`, so a different user never shares it. Failed decodes are never cached.
+///
+final class CipherDecodeCache: @unchecked Sendable {
+    // MARK: Types
+
+    private struct Entry {
+        let modelData: Data
+        let cipher: Cipher
+    }
+
+    // MARK: Properties
+
+    /// How many ciphers were decoded (cache misses) since the cache was created.
+    var decodeCount: Int { lock.withLock { decodes } }
+
+    /// How many entries the cache holds.
+    var entryCount: Int { lock.withLock { entries.count } }
+
+    private var decodes = 0
+    private var entries = [NSManagedObjectID: Entry]()
+    private let lock = NSLock()
+
+    // MARK: Methods
+
+    /// Converts the stored ciphers to `Cipher`s, in the same order, decoding only those that changed.
+    /// Must be called on the context's queue.
+    ///
+    func ciphers(for objects: [CipherData]) throws -> [Cipher] {
+        try lock.withLock {
+            var next = [NSManagedObjectID: Entry](minimumCapacity: objects.count)
+            var result = [Cipher]()
+            result.reserveCapacity(objects.count)
+            for object in objects {
+                let objectId = object.objectID
+                let data = object.modelData
+                if let data, let entry = entries[objectId], entry.modelData == data {
+                    next[objectId] = entry
+                    result.append(entry.cipher)
+                    continue
+                }
+                let cipher = try Cipher(cipherData: object)
+                decodes += 1
+                if let data {
+                    next[objectId] = Entry(modelData: data, cipher: cipher)
+                }
+                result.append(cipher)
+            }
+            entries = next
+            return result
+        }
     }
 }
