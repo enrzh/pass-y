@@ -330,8 +330,8 @@ the same.
   runtime frames. Every framework has a single 4 byte `__init_offsets` section, i.e. no static initializers worth
   removing, and no `+load`.
 - Fixups are small: BitwardenShared 29k rebases and 16k binds, the SDK 84k rebases and 4k binds, Kit 5k/4k. That is
-  not what costs 700 ms. The SDK is 59 MB (86k exports); BitwardenShared links 50 dependencies, 22 of them weak
-  libswift overlays and 8 system frameworks (VisionKit, PhotosUI, AVFoundation and others).
+  not what costs 700 ms. The SDK is 59 MB (86k exports); BitwardenShared links about 45 dependencies (simulator build), 14 of them weak
+  libswift overlays, plus system frameworks such as VisionKit, PhotosUI and AVFoundation.
 - **Floor:** an empty UIKit app with a scene delegate, same sysctl method, same simulator, 7 cold launches: `exec` to
   `didFinishLaunching` 182 to 756 ms, typically 200 to 400 ms. So about 700 ms of the 1,000 to 1,100 ms is
   attributable to Pass-Y's image set, in dyld, on a simulator without a closure for the app. Merging 5 dylibs into 2
