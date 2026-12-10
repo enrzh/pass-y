@@ -19,20 +19,6 @@ extension _MessagePackDecoder {
             index = self.data.startIndex
         }
 
-        func checkCanDecode<T>(_ type: T.Type, format: UInt8) throws {
-            guard index <= data.endIndex else {
-                throw DecodingError.dataCorruptedError(in: self, debugDescription: "Unexpected end of data")
-            }
-
-            guard data[index] == format else {
-                let context = DecodingError.Context(
-                    codingPath: codingPath,
-                    debugDescription: "Invalid format: \(format)",
-                )
-                throw DecodingError.typeMismatch(type, context)
-            }
-        }
-
         var nonMatchingFloatDecodingStrategy: MessagePackDecoder.NonMatchingFloatDecodingStrategy {
             userInfo[MessagePackDecoder.nonMatchingFloatDecodingStrategyKey] as? MessagePackDecoder
                 .NonMatchingFloatDecodingStrategy ?? .strict

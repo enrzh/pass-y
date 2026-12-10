@@ -28,10 +28,6 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
         }
     }
 
-    var isSessionActivated: Bool {
-        WCSession.default.isCompanionAppInstalled && WCSession.default.activationState == .activated
-    }
-
     func triggerSync() {
         send([ACTION_MESSAGE_KEY: TRIGGER_SYNC_ACTION_KEY])
     }

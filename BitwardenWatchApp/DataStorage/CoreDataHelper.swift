@@ -3,11 +3,8 @@ import Foundation
 
 // Based on https://medium.com/swlh/using-core-data-in-your-swiftui-app-with-combine-mvvm-and-protocols-4577f44d240d
 
-class CoreDataHelper: DBHelperProtocol {
+class CoreDataHelper {
     static let shared = CoreDataHelper()
-
-    typealias ObjectType = NSManagedObject
-    typealias PredicateType = NSPredicate
 
     var context: NSManagedObjectContext { persistentContainer.viewContext }
 
@@ -25,27 +22,7 @@ class CoreDataHelper: DBHelperProtocol {
         return container
     }()
 
-    func saveContext() {
-        let context = persistentContainer.viewContext
-        if context.hasChanges {
-            do {
-                try context.save()
-            } catch {
-                let nserror = error as NSError
-                fatalError("Unresolved error \(nserror), \(nserror.userInfo)")
-            }
-        }
-    }
-
-    // MARK: -  DBHelper Protocol
-
-    func create(_: NSManagedObject) {
-        do {
-            try context.save()
-        } catch {
-            fatalError("error saving context while creating an object")
-        }
-    }
+    // MARK: - Queries
 
     func fetch<T: NSManagedObject>(_: T.Type, _ entityName: String, predicate: NSPredicate? = nil,
                                    limit: Int? = nil) -> Result<[T], Error> {
@@ -60,28 +37,6 @@ class CoreDataHelper: DBHelperProtocol {
         } catch {
             return .failure(error)
         }
-    }
-
-    func fetchFirst<T: NSManagedObject>(_ objectType: T.Type, predicate: NSPredicate?) -> Result<T?, Error> {
-        let result = fetch(objectType, predicate: predicate, limit: 1)
-        switch result {
-        case let .success(todos):
-            return .success(todos.first as? T)
-        case let .failure(error):
-            return .failure(error)
-        }
-    }
-
-    func update(_: NSManagedObject) {
-        do {
-            try context.save()
-        } catch {
-            fatalError("error saving context while updating an object")
-        }
-    }
-
-    func delete(_ object: NSManagedObject) {
-        context.delete(object)
     }
 
     func insertBatch(

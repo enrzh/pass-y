@@ -1,15 +1,6 @@
 import SwiftUI
 
 extension Color {
-    static let ui = Color.UI()
-
-    struct UI {
-        let primary = Color(hex: "#175DDC")
-        let itemBackground = Color("ItemBackground")
-        let darkTextMuted = Color("DarkTextMuted")
-        let avatarItemBackground = Color("AvatarItemBackground")
-    }
-
     init?(hex: String) {
         var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")

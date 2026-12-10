@@ -10,10 +10,6 @@ class CryptoFunctionService {
         case Sha512
     }
 
-    enum CryptoError: Error {
-        case AlgorithmNotImplemented
-    }
-
     func hmac(_ data: Data, _ key: SymmetricKey, algorithm alg: CryptoHashAlgorithm) -> Data {
         switch alg {
         case .Sha1:
