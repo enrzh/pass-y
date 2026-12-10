@@ -318,3 +318,80 @@ delete then re-add with new content, replace, delete all, undecodable row, other
 `CipherDecodeCachePropertyTests` (seeded: 200 random operation sequences against an uncached conversion, 25 through the
 real publisher against a fresh full read). With the byte comparison removed (mutation, not committed) 2 unit tests and
 both properties failed.
+
+## Round 4 (Track I): launch
+
+Goal: lower cold launch. Result: **no change shipped to the app; the one lever tried (mergeable libraries) did not
+help and doubled the bundle, so it is rejected.** What this round adds is where the time goes, and what was ruled out.
+All numbers: Release, `Scripts-passy/bench_launch.sh` (PASSY_BENCH), iPhone Air simulator (iOS 27.0), 5,000 item
+vault, Mac mini shared with other agents running builds and tests, so the max column is load noise; read the min.
+
+### Before / after
+
+Baseline = `main` (1.32.3, build 16). Candidate = `MERGED_BINARY_TYPE = automatic` on the app target and
+`MAKE_MERGEABLE = YES` on BitwardenKit, BitwardenResources, Networking and BitwardenShared (Release only). 7 cold
+launches each, ms:
+
+| Step | Baseline min / median / max | Baseline repeat (later, busier) | Merged min / median / max |
+|---|---|---|---|
+| `exec` to `didFinishLaunching` | 1,101 / 1,234 / 4,378 | 1,161 / 1,617 / 2,273 | 1,151 / 1,971 / 3,825 |
+| `exec` to first screen | 1,500 / 1,669 / 6,556 | 1,515 / 2,989 / 3,439 | 1,578 / 4,320 / 6,604 |
+
+Quietest 5 launches of the baseline (extra marks, see below): `didFinishLaunching` 1,014 to 1,215, first screen
+1,312 to 1,587. The merged build is **not faster at the min** (1,151 against 1,101 and 1,161) and the medians were
+worse, but the machine was busy, so the honest reading is "no gain", not "slower".
+
+Bundle size (`du`, KB):
+
+| | Baseline | Merged |
+|---|---|---|
+| App, simulator build | 122,220 | 290,592 |
+| App, device archive (arm64) | 85,360 | 150,372 |
+| AutoFill extension, device archive | 176 | 28,388 |
+| Action extension, device archive | 180 | 28,424 |
+| Share extension, device archive | 80 | 28,312 |
+| Watch app (with widget) | 1,572 | not measured |
+
+The extensions link the same frameworks, so merging copies the app's code into each of them (28 MB per extension,
+and the merged frameworks stay for the extensions), which is also a memory risk for AutoFill. Decision: **rejected**.
+Static linking into the app and extensions has the same duplication and was not built; the unit of duplication is
+the same.
+
+### Where the cold launch goes
+
+- **Pre-`main` is dyld, not static initializers.** A Time Profiler recording (xctrace, first 2 s of a cold launch)
+  has all main-thread samples before `didFinishLaunching` inside `dyld4::prepareSim` (dyld_sim); no Pass-Y or Swift
+  runtime frames. Every framework has a single 4 byte `__init_offsets` section, i.e. no static initializers worth
+  removing, and no `+load`.
+- Fixups are small: BitwardenShared 29k rebases and 16k binds, the SDK 84k rebases and 4k binds, Kit 5k/4k. That is
+  not what costs 700 ms. The SDK is 59 MB (86k exports); BitwardenShared links about 45 dependencies (simulator build), 14 of them weak
+  libswift overlays, plus system frameworks such as VisionKit, PhotosUI and AVFoundation.
+- **Floor:** an empty UIKit app with a scene delegate, same sysctl method, same simulator, 7 cold launches: `exec` to
+  `didFinishLaunching` 182 to 756 ms, typically 200 to 400 ms. So about 700 ms of the 1,000 to 1,100 ms is
+  attributable to Pass-Y's image set, in dyld, on a simulator without a closure for the app. Merging 5 dylibs into 2
+  did not move it, so the cost is not the image count; it is per image content (mapping and page-in of ~110 MB,
+  system frameworks pulled in by BitwardenShared).
+- **Pass-Y's own part** (marks added for this round, quiet machine, ms after `didFinishLaunching`): services built
+  +33, scene and app coordinator made +45, migrations and environment config +10, auth router +14, show unlock +7,
+  then **about 200 to 250** until the first display link tick after the unlock screen is routed (SwiftUI/UIKit first
+  layout and commit). The 130 ms of Pass-Y code before it has no single large item. The marks themselves were
+  removed again: the hygiene test pins the number of `#if PASSY_BENCH` blocks per file.
+
+### Not done, and why
+
+- Device: the iPhone Air (00008150-000120AC0287801C) was `unavailable` to `devicectl` during the whole round (paired,
+  last connection earlier the same day), so **no real device launch numbers**. A device build also needs a separate
+  bundle id and app group for a benchmark build, since the harness seeds a synthetic account and must not touch the
+  installed app's container; not attempted without the device. The simulator numbers say nothing about the dyld shared
+  cache and closure behaviour of a device, where mergeable libraries could behave differently. If a device is
+  available, the experiment is the five xcconfig lines in the section above plus this harness.
+- Reducing the dependency list of BitwardenShared (weak overlays, VisionKit, PhotosUI) or the 59 MB SDK image would
+  need source level changes in many files (imports) or an SDK change; not a safe change without device numbers.
+- AutoFill extension launch was not measured; nothing in the extensions or their linking changed.
+
+### Checks run on `main` (the code is unchanged by this PR)
+
+- Release archive `xcodebuild archive -scheme Bitwarden -configuration Release -destination generic/platform=iOS`
+  unsigned: succeeded. It contains the App, AutoFill, Action and Share extensions and the Watch app with its widget.
+  (The Notification extension is not embedded in this app, see `project-pm.yml`.) The merged variant also archived.
+- `Bitwarden-Unit` test plan on iPhone Air: 6,542 passed, 0 failed, 39 skipped.
