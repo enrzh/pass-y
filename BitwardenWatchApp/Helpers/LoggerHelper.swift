@@ -14,8 +14,6 @@ func print(_ object: Any) {
 }
 
 class Log {
-    static let shared = Log()
-
     private init() {}
 
     private static var isLoggingEnabled: Bool {

@@ -285,6 +285,40 @@ surface). Documented, not changed.
 - Harness files: `BitwardenShared/UI/Platform/Application/PassYBench.swift` (only compiled with `PASSY_BENCH`), the
   benchmark test `BitwardenShared/Core/Vault/Helpers/RealSdkDecryptPerfTests.swift`, `Scripts-passy/bench_launch.sh`.
 
+## Round 4 (Track H): cipher store publisher decode cache
+
+The store publisher (`CipherDataStore.cipherPublisher(userId:)`) used to convert every stored `CipherData` to a `Cipher`
+(a `JSONDecoder` run per row) on every emission. After one upsert in a 5,000-cipher store that was nearly the whole
+cost of the emission. Now `CipherDecodeCache` keeps the decoded cipher of each row, keyed by the row's object ID, and
+uses it only while the row's stored JSON bytes (`modelData`) are equal to the bytes it was decoded from. There is no
+invalidation signal that can be missed: a changed, replaced or re-inserted row has different bytes (or a different
+object ID) and is decoded again; rows that vanished are dropped on every pass; a failed decode throws as before and is
+not cached; one cache per `cipherPublisher(userId:)` call, so users never share one (invariant H1 in `Invariants.md`).
+A cipher is a pure function of its stored bytes, so an encryption key change needs no invalidation (the stored cipher
+strings are the same encrypted strings; nothing is decrypted here).
+
+Measured with `VaultPipelinePerfTests.test_perf_cipherStore_5000` (same test, same config, Debug unit test on the iPhone 18 Pro
+simulator, in-memory store, 5,000 ciphers, 3 separate runs each, 5 samples per run). The time is one
+`upsertCipher` of an existing cipher (save included) until the publisher's next emission arrived:
+
+| Run | Before min / median | After min / median |
+|---|---|---|
+| 1 | 27.8 / 57.5 ms | 7.8 / 14.9 ms |
+| 2 | 25.9 / 48.3 ms | 8.7 / 14.4 ms |
+| 3 | 23.7 / 45.5 ms | 10.5 / 16.1 ms |
+
+Best run of 3: min 23.7 ms to 7.8 ms, median of the medians 48.3 ms to 14.9 ms (about 3 times cheaper). What is left is
+the Core Data save, the fetched results controller and the per-row bytes comparison (about 5,000 `Data` equality checks
+plus rebuilding the entry dictionary), not JSON decoding. Cost: the cache holds one decoded `Cipher` per row for the
+life of the subscription (the same data the list already holds downstream). Not measured: Release build, device, an
+emission after a full replace (all rows are new objects, so it decodes all of them, as before).
+
+Tests: `CipherDecodeCacheTests` (11 unit tests: unchanged rows decode nothing, one upsert decodes one cipher, delete,
+delete then re-add with new content, replace, delete all, undecodable row, other user) and
+`CipherDecodeCachePropertyTests` (seeded: 200 random operation sequences against an uncached conversion, 25 through the
+real publisher against a fresh full read). With the byte comparison removed (mutation, not committed) 2 unit tests and
+both properties failed.
+
 ## Round 4 (Track I): launch
 
 Goal: lower cold launch. Result: **no change shipped to the app; the one lever tried (mergeable libraries) did not

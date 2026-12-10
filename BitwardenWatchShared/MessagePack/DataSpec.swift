@@ -22,27 +22,6 @@ public class DataSpecBuilder: NSCopying {
         specsIterator = IndexingIterator(_elements: [])
     }
 
-    public func append(_ name: String) -> DataSpecBuilder {
-        append(DataSpec(name, false, false, nil))
-    }
-
-    public func appendObj(_ name: String, _ dataSpecBuilder: DataSpecBuilder) -> DataSpecBuilder {
-        append(DataSpec(name, true, false, dataSpecBuilder))
-    }
-
-    public func appendArray(_ name: String) -> DataSpecBuilder {
-        append(DataSpec(name, false, true, nil))
-    }
-
-    public func appendArray(_ name: String, _ dataSpecBuilder: DataSpecBuilder) -> DataSpecBuilder {
-        append(DataSpec(name, false, true, dataSpecBuilder))
-    }
-
-    public func append(_ spec: DataSpec) -> DataSpecBuilder {
-        specs.append(spec)
-        return self
-    }
-
     public func build() -> DataSpecBuilder {
         specsIterator = specs.makeIterator()
         return self

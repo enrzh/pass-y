@@ -12,10 +12,6 @@ struct ArrayQueue<T>: CustomStringConvertible {
         elements.isEmpty
     }
 
-    var peek: T? {
-        elements.first
-    }
-
     var description: String {
         if isEmpty {
             return "Queue empty"

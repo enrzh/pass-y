@@ -82,10 +82,6 @@ extension _MessagePackDecoder {
         var userInfo: [CodingUserInfoKey: Any]
         var currentSpec: DataSpec?
 
-        func nestedCodingPath(forKey key: CodingKey) -> [CodingKey] {
-            codingPath + [key]
-        }
-
         init(data: Data, codingPath: [CodingKey], userInfo: [CodingUserInfoKey: Any]) {
             self.codingPath = codingPath
             self.userInfo = userInfo
