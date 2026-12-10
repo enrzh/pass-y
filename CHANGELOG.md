@@ -4,6 +4,12 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## v1.32.4 (build 17) - quicker list updates
+
+- The vault list updates about 3x faster after an item is added, edited or deleted (5,000 items: about 21 ms instead of 63 ms per update): stored items are decoded again only when their stored data changed (PR #30, invariant H1 in Docs/Invariants.md).
+- Watch app: 508 lines of unused code removed, no change in behaviour (PR #31).
+- Launch time investigated, no app change (PR #32, Docs/Performance.md).
+
 ## v1.32.3 (build 16) - faster search and list, four fixes
 
 - Hardening rounds (PRs #22-#28): property tests and an invariant catalogue (Docs/Invariants.md), dead code removed, test suite stable and run in full on CI.
