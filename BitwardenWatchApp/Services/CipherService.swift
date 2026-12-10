@@ -2,7 +2,6 @@ import CoreData
 import Foundation
 
 protocol CipherServiceProtocol {
-    func getCipher(_ id: String) -> CipherDTO?
     func fetchCiphers(_ withUserId: String?) -> [CipherDTO]
     func saveCiphers(_ ciphers: [CipherDTO], completionHandler: @escaping () -> Void)
     func deleteAll(_ withUserId: String?, completionHandler: @escaping () -> Void)
@@ -14,20 +13,6 @@ class CipherService {
     var dbHelper: CoreDataHelper = .shared
 
     private init() {}
-
-    func getCipher(_ id: String) -> CipherDTO? {
-        let predicate = NSPredicate(
-            format: "id = %@",
-            id as CVarArg,
-        )
-        let result = dbHelper.fetchFirst(CipherEntity.self, predicate: predicate)
-        switch result {
-        case let .success(cipherEntity):
-            return cipherEntity?.toCipher()
-        case .failure:
-            return nil
-        }
-    }
 }
 
 // MARK: - CipherServiceProtocol
