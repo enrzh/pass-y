@@ -4,9 +4,12 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased
+## v1.32.5 (build 18) - upstream fixes, newer SDK
 
-- Bitwarden SDK updated to 4.0.0-10167-569e775 (upstream `f94be13a9`; crypto fixes). One Swift adaptation for Key Connector registration; no change to server request formats (upstream PM-32848 not taken).
+- PIN entry keeps only digits when a PIN is pasted; the PIN length message now says digits (upstream `c8caa789d`, PR #39).
+- Registration trims and lowercases the email used as salt for the master password, so mixed-case or padded emails derive the same key as on other clients (upstream `e1c61d6e4`, PR #39).
+- Bitwarden SDK updated to 4.0.0-10167-569e775 (upstream `f94be13a9`; crypto fixes). One Swift adaptation for Key Connector registration; no change to server request formats (upstream PM-32848 not taken, PR #40).
+- Test fix: race in the credential identity store mock that failed the nightly run (PR #38).
 
 ## v1.32.4 (build 17) - quicker list updates
 
