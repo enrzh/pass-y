@@ -14,7 +14,7 @@ include:
 packages:
   BitwardenSdk:
     url: https://github.com/bitwarden/sdk-swift
-    revision: e8dfdbaecc482655f824495e115645a23d500575 # 4.0.0-9536-8d6a671
+    revision: a1344e32c2b8937bfb05c27a549b87f025a02eba # 4.0.0-10167-569e775
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
     exactVersion: 1.19.4
