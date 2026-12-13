@@ -1,10 +1,10 @@
 {
- "sdkRevision": "569e77563934bc7ad4a2d685c5bce2ed0e95c398",
+ "sdkRevision": "569e775",
  "gplText": 0,
  "components": [
   {
    "name": "Bitwarden SDK",
-   "version": "sdk-internal 569e77563934bc7ad4a2d685c5bce2ed0e95c398",
+   "version": "sdk-internal 569e775",
    "license": "GPL-3.0-only OR LicenseRef-Bitwarden-SDK (used under GPL-3.0-only)",
    "url": "https://github.com/bitwarden/sdk-internal",
    "texts": [
