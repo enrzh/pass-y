@@ -40,4 +40,10 @@ GITHUB_TOKEN=$(gh auth token) DRY_RUN=1 python3 -I Scripts-passy/upstream_watch.
 
 | Date | Upstream | Decision |
 |---|---|---|
+| 2026-12-13 | c8caa789d PIN only digits when pasting (PM-13087) | Taken. Key renamed to `YourPINMustBeAtLeastXDigitsDescriptionLong` in all languages (German: "Ziffern"); the Premium grace period string of the same commit left out. |
+| 2026-12-13 | e1c61d6e4 normalized master password salt on registration (PM-47568) | Taken. Matches Vaultwarden, which lowercases emails. |
+| 2026-12-13 | 8f8afbaae split master password authentication/unlock data in requests (PM-32848) | Not taken: the request bodies drop the old fields (`key`, `masterPasswordHash`, KDF) for a new format Vaultwarden 1.37.5 does not read; set/change master password would break. Recheck when Vaultwarden supports it. |
+| 2026-12-13 | release v2026.12.0-bwpm ("Improved account security") | Not taken as a whole; the security item is PM-32848 above. |
+| 2026-12-13 | PM-45494 account setup / biometric onboarding steps, PM-44123 AutoFill-off banner, PM-45250 Premium alerts, PM-44228 Premium refresh, PM-23636 Authenticator sync, PM-38996 desktop pairings | Not relevant: Pass-Y has no such onboarding, removed Premium and the Authenticator bridge, no desktop pairing. |
+| 2026-12-13 | PM-45789/45790/45791/45792 cipher operations via the SDK, PM-48424 ES384 passkeys | Later, after the SDK bump. |
 | 2026-12-13 | `f94be13a9` Update SDK to a1344e3 (4.0.0-10167-569e775), incl. intermediate bumps `0b295fd96` (aea0d09), `1eaf766cf` (d9afe6f), `7dbeaa74b` (774d1d1) | taken. `sdk-swift` revision `a1344e32c2b8937bfb05c27a549b87f025a02eba`; one Swift change (`acceptOrganizationInvite: nil` for Key Connector registration, as in `0b295fd96`). Not taken: PM-32848 (`8f8afbaae`, split master password authentication/unlock data), Vaultwarden does not accept it. |
