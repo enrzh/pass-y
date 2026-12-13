@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased
+
+- Bitwarden SDK updated to 4.0.0-10167-569e775 (upstream `f94be13a9`; crypto fixes). One Swift adaptation for Key Connector registration; no change to server request formats (upstream PM-32848 not taken).
+
 ## v1.32.4 (build 17) - quicker list updates
 
 - The vault list updates about 3x faster after an item is added, edited or deleted (5,000 items: about 21 ms instead of 63 ms per update): stored items are decoded again only when their stored data changed (PR #30, invariant H1 in Docs/Invariants.md).
