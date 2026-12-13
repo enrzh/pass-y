@@ -28,28 +28,30 @@ class MockCredentialIdentityStore: CredentialIdentityStore {
 
     @available(iOS 17.0, *)
     func removeCredentialIdentities(_ identities: [any ASCredentialIdentity]) async throws {
-        removeCredentialIdentitiesCalled = true
         removeCredentialIdentitiesIdentities = identities.compactMap(CredentialIdentity.init)
+        removeCredentialIdentitiesCalled = true
         try removeCredentialIdentitiesResult.get()
     }
 
     @available(iOS 17, *)
     func replaceCredentialIdentities(_ identities: [ASCredentialIdentity]) async throws {
-        replaceCredentialIdentitiesCalled = true
+        // Identities first: tests wait for the flag and then read the identities from another thread.
         replaceCredentialIdentitiesIdentities = identities.compactMap(CredentialIdentity.init)
+        replaceCredentialIdentitiesCalled = true
         try replaceCredentialIdentitiesResult.get()
     }
 
     func replaceCredentialIdentities(with identities: [ASPasswordCredentialIdentity]) async throws {
-        replaceCredentialIdentitiesCalled = true
+        // Identities first: tests wait for the flag and then read the identities from another thread.
         replaceCredentialIdentitiesIdentities = identities.compactMap(CredentialIdentity.init)
+        replaceCredentialIdentitiesCalled = true
         try replaceCredentialIdentitiesResult.get()
     }
 
     @available(iOS 17.0, *)
     func saveCredentialIdentities(_ identities: [any ASCredentialIdentity]) async throws {
-        saveCredentialIdentitiesCalled = true
         saveCredentialIdentitiesIdentities = identities.compactMap(CredentialIdentity.init)
+        saveCredentialIdentitiesCalled = true
         try saveCredentialIdentitiesResult.get()
     }
 
