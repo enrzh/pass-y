@@ -13,7 +13,7 @@ options:
       file: true 
 settings:
   MARKETING_VERSION: 1.32.6    # Pass-Y scheme MAJOR.MINOR.PATCH, see Docs/Releasing.md.
-  CURRENT_PROJECT_VERSION: 19
+  CURRENT_PROJECT_VERSION: 22
 projectReferences:
   BitwardenKit:
     path: BitwardenKit.xcodeproj
