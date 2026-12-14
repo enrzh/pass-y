@@ -4,6 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased
+
+- iCloud offline copy: updated as soon as a sync stored the vault, no longer only at the very end of the sync (a later check that failed, e.g. a policy or migration check, skipped the copy for good; the copy of one device stayed at 9 Dec although the vault changed). Also updated when the app goes to the background and when Settings › Vault opens. The status line now also says when the copy was last checked ("Aktuell, geprüft: …") if nothing changed since the last write.
+- After opening the offline copy at login (server not reachable), Face ID / Touch ID unlocks the vault from then on, as after a normal login.
+
 ## v1.32.6 (build 19) - TestFlight: reorder sections
 
 - Customize: "Sections" has its own Reorder button like "Show as card"; rows of both lists can only be dragged while their Reorder mode is on (before, a long press could move them at any time).

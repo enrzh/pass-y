@@ -1332,3 +1332,4 @@
 "LoginRequestPush" = "Notify about login requests";
 "LoginRequestPushFooter" = "Only works if your server uses the Pass-Y push relay.";
 "LoginRequestPushNotAllowed" = "Allow notifications for Pass-Y in the iOS Settings first.";
+"ICloudOfflineCopyCheckedX" = "Up to date, checked: %1$@.";

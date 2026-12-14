@@ -1331,3 +1331,4 @@
 "LoginRequestPush" = "Bei Anmeldeanfragen benachrichtigen";
 "LoginRequestPushFooter" = "Funktioniert nur, wenn dein Server den Push-Relay von Pass-Y nutzt.";
 "LoginRequestPushNotAllowed" = "Erlaube Pass-Y zuerst in den iOS-Einstellungen Mitteilungen.";
+"ICloudOfflineCopyCheckedX" = "Aktuell, geprüft: %1$@.";
