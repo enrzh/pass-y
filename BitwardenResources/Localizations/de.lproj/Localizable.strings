@@ -1106,7 +1106,7 @@
 /* Customize: the list sections of the home screen (Favorites, folders ...). */
 "HomeSections" = "Bereiche";
 /* Customize: footer of the sections list. */
-"HomeSectionsFooter" = "Ziehen ändert die Reihenfolge. Eingeklappte Bereiche sind beim Öffnen des Tresors geschlossen.";
+"HomeSectionsFooter" = "„Anordnen“ ändert die Reihenfolge der Bereiche. Eingeklappte Bereiche sind beim Öffnen des Tresors geschlossen.";
 /* Customize: section title for the sections collapsed when the vault opens. */
 "CollapsedWhenOpened" = "Beim Öffnen eingeklappt";
 /* Customize: section title for list rows. */
@@ -1128,7 +1128,6 @@
 /* Customize: footer of the rows section. */
 "ListsAndRowsFooter" = "Die Textgröße folgt der Systemeinstellung (Einstellungen › Anzeige & Helligkeit › Textgröße).";
 /* Customize: toggle that shows codes as 123 456. */
-"GroupDigits" = "Ziffern gruppieren";
 /* Customize: menu entry of the home cards and rows that opens the Customize screen. */
 "CustomizeEllipsis" = "Anpassen…";
 /* Customize: section title of the home elements switched between card and folder row. */
@@ -1151,7 +1150,6 @@
 "TileColorsFooter" = "Bunt: weiße Karten mit farbigem Symbol. Vollfarbig: die ganze Karte in ihrer Farbe. Leere Karten: Typen ohne Einträge werden weggelassen.";
 "HideEmptyCards" = "Leere Karten ausblenden";
 /* Customize: footer of the digit grouping toggle. */
-"GroupDigitsFooter" = "Ein: 123 456. Aus: 123456.";
 /* Customize: button that restores the default layout. */
 "ResetToDefaults" = "Auf Standard zurücksetzen";
 /* Customize: title of the live preview. */

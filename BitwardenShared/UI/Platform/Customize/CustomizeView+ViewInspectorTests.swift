@@ -18,6 +18,17 @@ class CustomizeViewTests: BitwardenTestCase {
     var storedWebIcons: [Bool] = []
     var subject: CustomizeView!
 
+    /// The screen with one list in reorder mode (as after tapping its Reorder button).
+    @MainActor
+    func reorderingSubject(_ target: CustomizeView.ReorderTarget?) -> CustomizeView {
+        CustomizeView(
+            layout: layout,
+            webIcons: PassYWebIconsSetting(isOn: true, read: { true }, write: { _ in }),
+            folders: PassYCustomizeFolders(elements: [.init(id: "folder:f1", name: "Work")]),
+            reordering: target,
+        )
+    }
+
     // MARK: Setup & Teardown
 
     @MainActor
@@ -63,6 +74,7 @@ class CustomizeViewTests: BitwardenTestCase {
     /// Dragging an element (onMove) stores the new order, folders included.
     @MainActor
     func test_elements_onMove_reorders() throws {
+        let subject = reorderingSubject(.elements)
         let elements = try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_totp")
             .find(ViewType.ForEach.self, relation: .parent)
         try elements.callOnMove(IndexSet(integer: 0), 2)
@@ -74,9 +86,38 @@ class CustomizeViewTests: BitwardenTestCase {
         XCTAssertEqual(layout.preferences.orderedElements(folders: ["folder:f1"]).first, "folder:f1")
     }
 
+    /// Outside of reorder mode no list can be moved (no drag handles, no long-press drag), and reordering one list
+    /// leaves the other one fixed.
+    @MainActor
+    func test_onMove_onlyInReorderModeOfThatList() throws {
+        func move(_ subject: CustomizeView, _ identifier: String) throws {
+            try subject.inspect().find(viewWithAccessibilityIdentifier: identifier)
+                .find(ViewType.ForEach.self, relation: .parent)
+                .callOnMove(IndexSet(integer: 0), 2)
+        }
+        for target: CustomizeView.ReorderTarget? in [nil, .sections] {
+            XCTAssertThrowsError(try move(reorderingSubject(target), "CustomizeTileToggle_totp"), "\(String(describing: target))")
+        }
+        for target: CustomizeView.ReorderTarget? in [nil, .elements] {
+            XCTAssertThrowsError(try move(reorderingSubject(target), "CustomizeSectionToggle_NoFolder"), "\(String(describing: target))")
+        }
+        XCTAssertEqual(layout.preferences, .default, "nothing moved")
+    }
+
+    /// Each list has its own Reorder button.
+    @MainActor
+    func test_reorderButtons() throws {
+        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeReorderButton").button())
+        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionsReorderButton").button())
+        let done = try reorderingSubject(.sections).inspect()
+            .find(viewWithAccessibilityIdentifier: "CustomizeSectionsReorderButton").button().labelView().text().string()
+        XCTAssertEqual(done, Localizations.done)
+    }
+
     /// Sections: show/hide, collapsed when opened, order.
     @MainActor
     func test_sections_toggleCollapseAndMove() throws {
+        let subject = reorderingSubject(.sections)
         try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_Favorites").toggle().tap()
         XCTAssertEqual(layout.home.hiddenSections, ["Favorites"])
         try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionCollapsed_Folders").toggle().tap()
@@ -94,7 +135,7 @@ class CustomizeViewTests: BitwardenTestCase {
             .select(value: PassYLayoutPreferences.CardColors.filled)
         XCTAssertEqual(layout.home.cardColors, .filled)
         for removed in ["CustomizeTileLayoutPicker", "CustomizeDensityPicker", "CustomizeTileColorsPicker",
-                        "CustomizeCountdownRingToggle", "CustomizeCountdownSecondsToggle"] {
+                        "CustomizeCountdownRingToggle", "CustomizeCountdownSecondsToggle", "CustomizeGroupDigitsToggle"] {
             XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: removed), removed)
         }
     }
@@ -108,7 +149,6 @@ class CustomizeViewTests: BitwardenTestCase {
             ("CustomizeFavoriteBadgeToggle", { $0.rows.showsFavoriteBadge }),
             ("CustomizeSharedBadgeToggle", { $0.rows.showsSharedBadge }),
             ("CustomizeAttachmentBadgeToggle", { $0.rows.showsAttachmentBadge }),
-            ("CustomizeGroupDigitsToggle", { $0.codes.groupsDigits }),
         ]
         for (identifier, value) in expectations {
             XCTAssertTrue(value(layout), identifier)

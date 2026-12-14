@@ -187,7 +187,8 @@ struct PassYLayoutPreferences: Codable, Equatable, Sendable {
 
     /// How verification codes are drawn.
     struct Codes: Codable, Equatable, Sendable {
-        /// Whether codes are split into two groups ("123 456").
+        /// Whether codes are split into two groups ("123 456"). No switch in Customize any more and not read by the
+        /// code rows any more (always grouped); kept so stored and synced preferences still decode.
         var groupsDigits = true
 
         /// Whether the countdown ring is shown (no switch in Customize since version 2; the code rows still read it).
