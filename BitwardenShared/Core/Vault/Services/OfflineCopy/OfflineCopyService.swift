@@ -41,6 +41,15 @@ protocol OfflineCopyService: AnyObject {
     ///
     func restoreAccount(email: String, password: String) async throws -> OfflineCopySummary?
 
+    /// Whether a locked account without a server session may be unlocked on this device (Face ID, PIN or master
+    /// password) instead of being sent to the login screen: it was opened from the offline copy and the server still
+    /// cannot be reached. Once the server answers, the login screen is the way back to a normal session.
+    ///
+    /// - Parameter userId: The account.
+    /// - Returns: `true` when the vault unlock screen should be shown.
+    ///
+    func canUnlockWithoutServer(userId: String) async -> Bool
+
     /// Schedules `updateIfNeeded()` after a short delay, off the main path (coalesced; main app only). Called after a
     /// successful sync.
     ///
@@ -89,6 +98,9 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     /// The service writing a restored account's items.
     private let cipherService: CipherService
 
+    /// Asks the server for its configuration, to see whether it can be reached.
+    private let configAPIService: ConfigAPIService
+
     /// The environment of the app.
     private let environmentService: EnvironmentService
 
@@ -122,6 +134,9 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     /// The file operations.
     private let store: OfflineCopyStore
 
+    /// How long the server gets to answer before it counts as not reachable.
+    private let reachabilityTimeout: TimeInterval
+
     /// The clock.
     private let timeProvider: TimeProvider
 
@@ -133,11 +148,13 @@ actor DefaultOfflineCopyService: OfflineCopyService {
     ///   - appContextHelper: The app context.
     ///   - appSettingsStore: The settings store holding the configuration.
     ///   - cipherService: Writes a restored account's items.
+    ///   - configAPIService: Asks the server for its configuration, to see whether it can be reached.
     ///   - environmentService: The environment of the app.
     ///   - errorReporter: The error reporter.
     ///   - exportVaultService: The service with the export's item filter.
     ///   - folderService: The folder service.
     ///   - policyService: The policy service.
+    ///   - reachabilityTimeout: How long the server gets to answer before it counts as not reachable.
     ///   - stateService: The state service.
     ///   - store: The file operations.
     ///   - timeProvider: The clock.
@@ -148,11 +165,13 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         appContextHelper: AppContextHelper,
         appSettingsStore: AppSettingsStore,
         cipherService: CipherService,
+        configAPIService: ConfigAPIService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
         exportVaultService: ExportVaultService,
         folderService: FolderService,
         policyService: PolicyService,
+        reachabilityTimeout: TimeInterval = 2,
         stateService: StateService,
         store: OfflineCopyStore,
         timeProvider: TimeProvider,
@@ -160,6 +179,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         verifier: OfflineCopyPasswordVerifier = DefaultOfflineCopyPasswordVerifier(),
     ) {
         self.cipherService = cipherService
+        self.configAPIService = configAPIService
         self.environmentService = environmentService
         self.verifier = verifier
         self.appContextHelper = appContextHelper
@@ -168,6 +188,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         self.exportVaultService = exportVaultService
         self.folderService = folderService
         self.policyService = policyService
+        self.reachabilityTimeout = reachabilityTimeout
         self.stateService = stateService
         self.store = store
         self.timeProvider = timeProvider
@@ -250,6 +271,11 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         return list
     }
 
+    func canUnlockWithoutServer(userId: String) async -> Bool {
+        guard await stateService.isOfflineCopySession(userId: userId) else { return false }
+        return await !isServerReachable()
+    }
+
     func restoreAccount(email: String, password: String) async throws -> OfflineCopySummary? {
         let list = await copies()
         let urls = await stateService.getPreAuthEnvironmentURLs()
@@ -270,6 +296,8 @@ actor DefaultOfflineCopyService: OfflineCopyService {
             guard try await !stateService.isAuthenticated(userId: userId) else { return nil }
             try await stateService.setActiveAccount(userId: userId)
             if try await cipherService.cipherCount() > 0 {
+                // A timeout logout removed the account keys; the unlock needs them again.
+                try await stateService.setAccountCryptographicState(copy.accountCryptographicState)
                 await environmentService.loadURLsForActiveAccount()
                 return summary
             }
@@ -307,6 +335,28 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         }
         guard let copy = await newestCopy(of: file) else { throw OfflineCopyError.unreadable }
         return copy
+    }
+
+    /// Whether the server answers within `reachabilityTimeout` (any answer counts, also a refusal).
+    ///
+    private func isServerReachable() async -> Bool {
+        await withTaskGroup(of: Bool?.self) { group in
+            group.addTask { [configAPIService] in
+                do {
+                    _ = try await configAPIService.getConfig()
+                    return true
+                } catch {
+                    return !error.isServerUnreachable
+                }
+            }
+            group.addTask { [reachabilityTimeout] in
+                try? await Task.sleep(nanoseconds: UInt64(reachabilityTimeout * 1_000_000_000))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? false
+        }
     }
 
     // MARK: Writing
@@ -603,5 +653,20 @@ extension DefaultOfflineCopyService {
               copy.formatVersion <= OfflineVaultCopy.currentFormatVersion
         else { return nil }
         return copy
+    }
+}
+
+// MARK: - StateService
+
+extension StateService {
+    /// Whether the account is open from the iCloud offline copy: it has its keys on this device but no server session
+    /// (a logged-out account has neither: every logout removes the keys).
+    ///
+    /// - Parameter userId: The account, `nil` for the active one.
+    /// - Returns: `true` for an account opened from the offline copy.
+    ///
+    func isOfflineCopySession(userId: String?) async -> Bool {
+        guard await (try? isAuthenticated(userId: userId)) == false else { return false }
+        return await (try? getAccountCryptographicState(userId: userId)) != nil
     }
 }

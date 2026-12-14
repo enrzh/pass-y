@@ -1106,6 +1106,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             appContextHelper: appContextHelper,
             appSettingsStore: appSettingsStore,
             cipherService: cipherService,
+            configAPIService: apiService,
             environmentService: environmentService,
             errorReporter: errorReporter,
             exportVaultService: exportVaultService,

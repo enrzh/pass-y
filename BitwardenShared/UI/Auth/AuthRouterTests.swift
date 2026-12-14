@@ -16,6 +16,7 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
     var biometricsRepository: MockBiometricsRepository!
     var configService: MockConfigService!
     var errorReporter: MockErrorReporter!
+    var offlineCopyService: MockOfflineCopyService!
     var rehydrationHelper: MockRehydrationHelper!
     var stateService: MockStateService!
     var subject: AuthRouter!
@@ -30,6 +31,7 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
         biometricsRepository = MockBiometricsRepository()
         configService = MockConfigService()
         errorReporter = MockErrorReporter()
+        offlineCopyService = MockOfflineCopyService()
         rehydrationHelper = MockRehydrationHelper()
         stateService = MockStateService()
         vaultTimeoutService = MockVaultTimeoutService()
@@ -41,6 +43,7 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
                 biometricsRepository: biometricsRepository,
                 configService: configService,
                 errorReporter: errorReporter,
+                offlineCopyService: offlineCopyService,
                 rehydrationHelper: rehydrationHelper,
                 stateService: stateService,
                 vaultTimeoutService: vaultTimeoutService,
@@ -55,6 +58,7 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
         biometricsRepository = nil
         configService = nil
         errorReporter = nil
+        offlineCopyService = nil
         rehydrationHelper = nil
         stateService = nil
         subject = nil
@@ -1055,6 +1059,33 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
                 didSwitchAccountAutomatically: false,
             ),
         )
+    }
+
+    /// `handleAndRoute(_ :)` redirects `.didStart` to `.vaultUnlock` for a locked vault opened from the iCloud
+    /// offline copy (no session) while the server cannot be reached, and to the login once it can.
+    func test_handleAndRoute_didStart_offlineCopySession() async {
+        let active = Account.fixtureAccountLogin()
+        authRepository.activeAccount = active
+        authRepository.isLockedResult = .success(true)
+        stateService.isAuthenticated[active.profile.userId] = false
+        vaultTimeoutService.vaultTimeout = [active.profile.userId: .fifteenMinutes]
+
+        offlineCopyService.canUnlockWithoutServerResult = true
+        var route = await subject.handleAndRoute(.didStart)
+        XCTAssertEqual(
+            route,
+            .vaultUnlock(
+                active,
+                animated: false,
+                attemptAutomaticBiometricUnlock: true,
+                didSwitchAccountAutomatically: false,
+            ),
+        )
+        XCTAssertEqual(offlineCopyService.canUnlockWithoutServerUserIds, [active.profile.userId])
+
+        offlineCopyService.canUnlockWithoutServerResult = false
+        route = await subject.handleAndRoute(.didStart)
+        XCTAssertEqual(route, .landingSoftLoggedOut(email: active.profile.email))
     }
 
     /// `handleAndRoute(_ :)` redirects `.didStart` to `.landing` when the account has a logout

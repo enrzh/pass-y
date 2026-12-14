@@ -13,6 +13,7 @@ class OfflineCopyServiceTests: BitwardenTestCase {
     var appContextHelper: MockAppContextHelper!
     var appSettingsStore: MockAppSettingsStore!
     var cipherService: MockCipherService!
+    var configAPIService: MockConfigAPIService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
     var exportVaultService: MockExportVaultService!
@@ -38,6 +39,7 @@ class OfflineCopyServiceTests: BitwardenTestCase {
         appContextHelper = MockAppContextHelper()
         appSettingsStore = MockAppSettingsStore()
         cipherService = MockCipherService()
+        configAPIService = MockConfigAPIService()
         environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
         verifier = MockOfflineCopyPasswordVerifier()
@@ -60,11 +62,13 @@ class OfflineCopyServiceTests: BitwardenTestCase {
             appContextHelper: appContextHelper,
             appSettingsStore: appSettingsStore,
             cipherService: cipherService,
+            configAPIService: configAPIService,
             environmentService: environmentService,
             errorReporter: errorReporter,
             exportVaultService: exportVaultService,
             folderService: folderService,
             policyService: policyService,
+            reachabilityTimeout: 0.3,
             stateService: stateService,
             store: store,
             timeProvider: timeProvider,
@@ -79,6 +83,7 @@ class OfflineCopyServiceTests: BitwardenTestCase {
         appContextHelper = nil
         appSettingsStore = nil
         cipherService = nil
+        configAPIService = nil
         environmentService = nil
         errorReporter = nil
         verifier = nil
@@ -99,6 +104,33 @@ class OfflineCopyServiceTests: BitwardenTestCase {
     }
 
     // MARK: Tests: switching
+
+    /// `canUnlockWithoutServer(userId:)` is true only for an account opened from the copy (keys on the device, no
+    /// session) while the server does not answer.
+    func test_canUnlockWithoutServer() async {
+        // Signed in: never (the normal unlock applies).
+        stateService.isAuthenticated["1"] = true
+        configAPIService.clientResult = .failure(URLError(.cannotConnectToHost))
+        var result = await subject.canUnlockWithoutServer(userId: "1")
+        XCTAssertFalse(result)
+        XCTAssertEqual(configAPIService.clientRequestCount, 0)
+
+        // Opened from the copy, server down: unlock on the device.
+        stateService.isAuthenticated["1"] = false
+        result = await subject.canUnlockWithoutServer(userId: "1")
+        XCTAssertTrue(result)
+
+        // Opened from the copy, server answers again: back to the login.
+        configAPIService.clientResult = .httpSuccess(testData: .validServerConfig)
+        result = await subject.canUnlockWithoutServer(userId: "1")
+        XCTAssertFalse(result)
+
+        // Logged out (a logout removes the keys): the login, also with the server down. Face ID must not open it.
+        stateService.accountCryptographicStates = [:]
+        configAPIService.clientResult = .failure(URLError(.cannotConnectToHost))
+        result = await subject.canUnlockWithoutServer(userId: "1")
+        XCTAssertFalse(result)
+    }
 
     /// Switching on writes the copy right away to iCloud and the local cache, with only ciphertext and unlock data.
     func test_setEnabled_on_writesCopy() async throws {
