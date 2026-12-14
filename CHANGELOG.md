@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased
+
+- Customize is one screen: preview, card colours (segmented), hide empty cards, and three pages for the long lists: Cards (card or folder row, order), Sections (shown, collapsed when opened via the chevron, order) and Rows (display and badges). Each page has Reorder in the navigation bar. Smaller preview (4 cards, 1 folder row).
+
 ## v1.32.6 (build 19) - TestFlight: reorder sections
 
 - Customize: "Sections" has its own Reorder button like "Show as card"; rows of both lists can only be dragged while their Reorder mode is on (before, a long press could move them at any time).

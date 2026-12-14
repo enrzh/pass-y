@@ -4,13 +4,23 @@ import SwiftUI
 
 // MARK: - CustomizeView
 
-/// The Customize screen ("Anpassen"): the device's layout preferences of the vault home (card colours; every type and
-/// folder as a card or a folder row, the order of the cards; sections: show, order, collapsed when opened), the list
-/// rows (user names, icons, website icons, badges), with a live preview at
-/// the top and "Reset to defaults" at the end. A plain grouped list of system controls; it edits `PassYLayoutStore`
-/// directly (local preferences only, no processor). Reached from Settings and from the long-press menus of the home.
+/// The Customize screen ("Anpassen"): the device's layout preferences of the vault home, kept to one screen. It shows
+/// a small live preview, the card colours and "Hide empty cards", and opens three pages for the longer lists: Cards
+/// (every type and folder as a card or a folder row, and their order), Sections (shown, order, collapsed when opened)
+/// and Rows (user names, icons, website icons, badges). A plain grouped list of system controls; it edits
+/// `PassYLayoutStore` directly (local preferences only, no processor). Reached from Settings and from the long-press
+/// menus of the home.
 ///
 struct CustomizeView: View {
+    // MARK: Types
+
+    /// A page opened from the Customize screen.
+    enum Page: Equatable {
+        case cards
+        case sections
+        case rows
+    }
+
     // MARK: Properties
 
     /// The preferences being edited.
@@ -22,91 +32,165 @@ struct CustomizeView: View {
     /// The folders of the vault (in memory while the screen is shown).
     var folders = PassYCustomizeFolders()
 
-    /// The list being reordered (its Reorder button was tapped), `nil` when none: only that list shows drag handles
-    /// and accepts drags; outside of it rows cannot be moved, not even with a long press.
-    @SwiftUI.State var reordering: ReorderTarget?
-
-    /// A list with its own Reorder / Done button.
-    enum ReorderTarget: Equatable {
-        /// "Show as card": types and folders.
-        case elements
-        /// "Sections" of the home.
-        case sections
-    }
+    /// Opens a page (the coordinator pushes it on the navigation stack).
+    var open: (Page) -> Void = { _ in }
 
     // MARK: View
 
     var body: some View {
         List {
-            previewSection
-            cardColorsSection
-            elementsSection
-            sectionsSection
-            collapsedSection
-            rowsSection
-            resetSection
+            Section {
+                CustomizeHomePreview(layout: layout, folders: folders.elements)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+            }
+            Section {
+                HStack {
+                    Text(Localizations.tileColors)
+                    Spacer()
+                    Picker(Localizations.tileColors, selection: binding(\.home.cardColors)) {
+                        Text(Localizations.tileColorsColorful).tag(PassYLayoutPreferences.CardColors.colorful)
+                        Text(Localizations.tileColorsFilled).tag(PassYLayoutPreferences.CardColors.filled)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityIdentifier("CustomizeCardColorsPicker")
+                }
+                Toggle(Localizations.hideEmptyCards, isOn: binding(\.home.hidesEmptyCards))
+                    .accessibilityIdentifier("CustomizeHideEmptyCardsToggle")
+            }
+            Section {
+                pageRow(Localizations.cards, value: cardsValue, page: .cards, id: "CustomizeCardsButton")
+                pageRow(Localizations.homeSections, value: sectionsValue, page: .sections, id: "CustomizeSectionsButton")
+                pageRow(Localizations.customizeRows, value: nil, page: .rows, id: "CustomizeRowsButton")
+            } footer: {
+                Text(Localizations.customizeDescription)
+            }
+            Section {
+                Button(Localizations.resetToDefaults, role: .destructive) {
+                    withAnimation { layout.reset() }
+                }
+                .disabled(layout.isDefault)
+                .accessibilityIdentifier("CustomizeResetButton")
+            }
         }
         .listStyle(.insetGrouped)
-        .environment(\.editMode, .constant(reordering == nil ? .inactive : .active))
         .navigationTitle(Localizations.customize)
         .navigationBarTitleDisplayMode(.inline)
         .task { await webIcons.load() }
         .task { await folders.load() }
     }
 
-    // MARK: Sections
-
-    /// The live miniature of the home and a sample row with the current choices.
-    private var previewSection: some View {
-        Section {
-            CustomizeHomePreview(layout: layout, folders: folders.elements)
-                .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-        } header: {
-            Text(Localizations.layoutPreview)
-        } footer: {
-            Text(Localizations.customizeDescription)
-        }
+    /// "8 of 14": cards out of all types and folders.
+    private var cardsValue: String {
+        let elements = layout.preferences.orderedElements(folders: folders.ids)
+        let cards = elements.count { layout.preferences.isCard($0) }
+        return Localizations.countOfTotal(cards, elements.count)
     }
 
-    /// The card colours.
-    private var cardColorsSection: some View {
-        Section {
-            Picker(Localizations.tileColors, selection: binding(\.home.cardColors)) {
-                Text(Localizations.tileColorsColorful).tag(PassYLayoutPreferences.CardColors.colorful)
-                Text(Localizations.tileColorsFilled).tag(PassYLayoutPreferences.CardColors.filled)
-            }
-            .accessibilityIdentifier("CustomizeCardColorsPicker")
-            Toggle(Localizations.hideEmptyCards, isOn: binding(\.home.hidesEmptyCards))
-                .accessibilityIdentifier("CustomizeHideEmptyCardsToggle")
-        } header: {
-            Text(Localizations.homeScreen)
-        } footer: {
-            Text(Localizations.tileColorsFooter)
-        }
+    /// The number of shown sections.
+    private var sectionsValue: String {
+        String(layout.preferences.orderedSections.count { layout.preferences.isSectionVisible($0) })
     }
 
-    /// Every type and folder: card or folder row, and the order of the cards.
-    private var elementsSection: some View {
-        Section {
-            ForEach(layout.preferences.orderedElements(folders: folders.ids), id: \.self) { id in
-                Toggle(isOn: cardBinding(id)) {
-                    elementLabel(id)
+    /// A row that opens a page.
+    private func pageRow(_ title: String, value: String?, page: Page, id: String) -> some View {
+        Button {
+            open(page)
+        } label: {
+            HStack {
+                Text(title).foregroundStyle(Color.primary)
+                Spacer()
+                if let value {
+                    Text(value).foregroundStyle(.secondary)
                 }
-                .accessibilityIdentifier("CustomizeTileToggle_\(id)")
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
-            .onMove(perform: reordering == .elements ? { source, destination in
-                layout.preferences.moveElements(folders: folders.ids, fromOffsets: source, toOffset: destination)
-            } : nil)
-        } header: {
-            reorderHeader(Localizations.showAsCards, target: .elements, identifier: "CustomizeReorderButton")
-        } footer: {
-            Text(Localizations.tilesFooter)
         }
+        .accessibilityIdentifier(id)
+    }
+
+    /// A binding to one preference.
+    private func binding<Value>(_ keyPath: WritableKeyPath<PassYLayoutPreferences, Value>) -> Binding<Value> {
+        layout.binding(keyPath)
+    }
+
+    /// The display name of a home section.
+    static func sectionName(_ id: String) -> String {
+        switch id {
+        case PassYLayoutPreferences.typeRowsSectionId: Localizations.types
+        case "Favorites": Localizations.favorites
+        case "Folders": Localizations.myFolders
+        case "NoFolder": Localizations.folderNone
+        case "Collections": Localizations.sharedFolders
+        default: id
+        }
+    }
+}
+
+// MARK: - Reorder button
+
+/// The Reorder / Done button of a Customize page (navigation bar): turns the drag handles on and off. Outside of
+/// reorder mode rows cannot be moved, not even with a long press.
+private struct CustomizeReorderButton: View {
+    @Binding var isReordering: Bool
+
+    var body: some View {
+        Button(isReordering ? Localizations.done : Localizations.reorder) {
+            withAnimation { isReordering.toggle() }
+        }
+        .fontWeight(isReordering ? .semibold : .regular)
+        .accessibilityIdentifier("CustomizeReorderButton")
+    }
+}
+
+// MARK: - CustomizeCardsView
+
+/// Customize › Cards: every type and folder is a card (on) or a folder row (off); Reorder changes the order.
+struct CustomizeCardsView: View {
+    let layout: PassYLayoutStore
+
+    var folders = PassYCustomizeFolders()
+
+    /// Whether the drag handles are on.
+    @SwiftUI.State var isReordering = false
+
+    var body: some View {
+        let elements = layout.preferences.orderedElements(folders: folders.ids)
+        List {
+            Section {
+                ForEach(elements, id: \.self) { id in
+                    Toggle(isOn: Binding(
+                        get: { layout.preferences.isCard(id) },
+                        set: { layout.preferences.setCard(id, $0) },
+                    )) {
+                        label(id)
+                    }
+                    .accessibilityIdentifier("CustomizeTileToggle_\(id)")
+                }
+                .onMove(perform: isReordering ? { source, destination in
+                    layout.preferences.moveElements(folders: folders.ids, fromOffsets: source, toOffset: destination)
+                } : nil)
+            } footer: {
+                Text(Localizations.cardsFooter)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .environment(\.editMode, .constant(isReordering ? .active : .inactive))
+        .navigationTitle(Localizations.cards)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { CustomizeReorderButton(isReordering: $isReordering) }
+        }
+        .task { await folders.load() }
     }
 
     /// The name and icon of a home element.
     @ViewBuilder
-    private func elementLabel(_ id: String) -> some View {
+    private func label(_ id: String) -> some View {
         if let group = VaultListGroup(passYTileIdentifier: id) {
             Label {
                 Text(group.name)
@@ -121,137 +205,124 @@ struct CustomizeView: View {
             }
         }
     }
+}
 
-    /// Show / hide and order of the home sections.
-    private var sectionsSection: some View {
-        Section {
-            ForEach(layout.preferences.orderedSections, id: \.self) { id in
-                Toggle(Self.sectionName(id), isOn: sectionBinding(id))
-                    .accessibilityIdentifier("CustomizeSectionToggle_\(id)")
+// MARK: - CustomizeSectionsView
+
+/// Customize › Sections: one list for shown (switch), collapsed when the vault opens (chevron) and order (Reorder).
+struct CustomizeSectionsView: View {
+    let layout: PassYLayoutStore
+
+    /// Whether the drag handles are on.
+    @SwiftUI.State var isReordering = false
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(layout.preferences.orderedSections, id: \.self) { id in
+                    HStack(spacing: 12) {
+                        collapseButton(id)
+                        Toggle(CustomizeView.sectionName(id), isOn: Binding(
+                            get: { layout.preferences.isSectionVisible(id) },
+                            set: { layout.preferences.setSection(id, visible: $0) },
+                        ))
+                        .accessibilityIdentifier("CustomizeSectionToggle_\(id)")
+                    }
+                }
+                .onMove(perform: isReordering ? { source, destination in
+                    layout.preferences.moveSections(fromOffsets: source, toOffset: destination)
+                } : nil)
+            } footer: {
+                Text(Localizations.homeSectionsFooter)
             }
-            .onMove(perform: reordering == .sections ? { source, destination in
-                layout.preferences.moveSections(fromOffsets: source, toOffset: destination)
-            } : nil)
-        } header: {
-            reorderHeader(Localizations.homeSections, target: .sections, identifier: "CustomizeSectionsReorderButton")
-        } footer: {
-            Text(Localizations.homeSectionsFooter)
+        }
+        .listStyle(.insetGrouped)
+        .environment(\.editMode, .constant(isReordering ? .active : .inactive))
+        .navigationTitle(Localizations.homeSections)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { CustomizeReorderButton(isReordering: $isReordering) }
         }
     }
 
-    /// The sections collapsed whenever the vault opens.
-    private var collapsedSection: some View {
-        Section {
-            ForEach(layout.preferences.orderedSections, id: \.self) { id in
-                Toggle(Self.sectionName(id), isOn: collapsedBinding(id))
-                    .accessibilityIdentifier("CustomizeSectionCollapsed_\(id)")
+    /// The chevron that marks a section as collapsed when the vault opens (pointing right) or open (down).
+    private func collapseButton(_ id: String) -> some View {
+        let collapsed = layout.home.collapsedSections.contains(id)
+        return Button {
+            layout.preferences.setSection(id, collapsed: !collapsed)
+        } label: {
+            Image(systemName: "chevron.right")
+                .rotationEffect(.degrees(collapsed ? 0 : 90))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(collapsed ? Color.accentColor : Color.secondary)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+                .animation(.snappy, value: collapsed)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Localizations.collapsedWhenOpened)
+        .accessibilityValue(collapsed ? Localizations.on : Localizations.off)
+        .accessibilityIdentifier("CustomizeSectionCollapsed_\(id)")
+    }
+}
+
+// MARK: - CustomizeRowsView
+
+/// Customize › Rows: what a list row shows (user name, icon, website icon) and its badges.
+struct CustomizeRowsView: View {
+    let layout: PassYLayoutStore
+
+    /// The existing "Show website icons" setting (reused, not duplicated).
+    let webIcons: PassYWebIconsSetting
+
+    var body: some View {
+        List {
+            Section {
+                Toggle(Localizations.showUserNames, isOn: layout.binding(\.rows.showsSubtitle))
+                    .accessibilityIdentifier("CustomizeShowSubtitleToggle")
+                Toggle(Localizations.showIconTiles, isOn: layout.binding(\.rows.showsIcon))
+                    .accessibilityIdentifier("CustomizeShowIconToggle")
+                Toggle(Localizations.showWebsiteIcons, isOn: Binding(
+                    get: { webIcons.isOn },
+                    set: { webIcons.set($0) },
+                ))
+                .disabled(!layout.rows.showsIcon)
+                .accessibilityIdentifier("CustomizeShowWebIconsToggle")
+            } header: {
+                Text(Localizations.customizeRowsDisplay)
             }
-        } header: {
-            Text(Localizations.collapsedWhenOpened)
-        }
-    }
-
-    /// The look of list rows.
-    private var rowsSection: some View {
-        Section {
-            Toggle(Localizations.showUserNames, isOn: binding(\.rows.showsSubtitle))
-                .accessibilityIdentifier("CustomizeShowSubtitleToggle")
-            Toggle(Localizations.showIconTiles, isOn: binding(\.rows.showsIcon))
-                .accessibilityIdentifier("CustomizeShowIconToggle")
-            Toggle(Localizations.showWebsiteIcons, isOn: Binding(
-                get: { webIcons.isOn },
-                set: { webIcons.set($0) },
-            ))
-            .disabled(!layout.rows.showsIcon)
-            .accessibilityIdentifier("CustomizeShowWebIconsToggle")
-            Toggle(Localizations.showFavoriteStar, isOn: binding(\.rows.showsFavoriteBadge))
-                .accessibilityIdentifier("CustomizeFavoriteBadgeToggle")
-            Toggle(Localizations.showSharedMark, isOn: binding(\.rows.showsSharedBadge))
-                .accessibilityIdentifier("CustomizeSharedBadgeToggle")
-            Toggle(Localizations.showAttachmentMark, isOn: binding(\.rows.showsAttachmentBadge))
-                .accessibilityIdentifier("CustomizeAttachmentBadgeToggle")
-        } header: {
-            Text(Localizations.listsAndRows)
-        } footer: {
-            Text(Localizations.listsAndRowsFooter)
-        }
-    }
-
-    /// Reset to defaults.
-    private var resetSection: some View {
-        Section {
-            Button(Localizations.resetToDefaults, role: .destructive) {
-                reordering = nil
-                withAnimation { layout.reset() }
+            Section {
+                Toggle(Localizations.showFavoriteStar, isOn: layout.binding(\.rows.showsFavoriteBadge))
+                    .accessibilityIdentifier("CustomizeFavoriteBadgeToggle")
+                Toggle(Localizations.showSharedMark, isOn: layout.binding(\.rows.showsSharedBadge))
+                    .accessibilityIdentifier("CustomizeSharedBadgeToggle")
+                Toggle(Localizations.showAttachmentMark, isOn: layout.binding(\.rows.showsAttachmentBadge))
+                    .accessibilityIdentifier("CustomizeAttachmentBadgeToggle")
+            } header: {
+                Text(Localizations.customizeRowsBadges)
             }
-            .disabled(layout.isDefault)
-            .accessibilityIdentifier("CustomizeResetButton")
         }
+        .listStyle(.insetGrouped)
+        .navigationTitle(Localizations.customizeRows)
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await webIcons.load() }
     }
+}
 
-    /// A section title with the Reorder / Done button that turns the drag handles of that list on and off (and off in
-    /// the other list).
-    private func reorderHeader(_ title: String, target: ReorderTarget, identifier: String) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Button(reordering == target ? Localizations.done : Localizations.reorder) {
-                withAnimation { reordering = reordering == target ? nil : target }
-            }
-            .font(.subheadline.weight(.semibold))
-            .textCase(nil)
-            .accessibilityIdentifier(identifier)
-        }
-    }
+// MARK: - PassYLayoutStore + binding
 
-    // MARK: Bindings
-
+extension PassYLayoutStore {
     /// A binding to one preference.
-    private func binding<Value>(_ keyPath: WritableKeyPath<PassYLayoutPreferences, Value>) -> Binding<Value> {
+    @MainActor
+    func binding<Value>(_ keyPath: WritableKeyPath<PassYLayoutPreferences, Value>) -> Binding<Value> {
         Binding(
-            get: { layout.preferences[keyPath: keyPath] },
+            get: { self.preferences[keyPath: keyPath] },
             set: { value in
-                var preferences = layout.preferences
+                var preferences = self.preferences
                 preferences[keyPath: keyPath] = value
-                layout.preferences = preferences
+                self.preferences = preferences
             },
         )
-    }
-
-    /// Whether a home element is a card (off: a folder row).
-    private func cardBinding(_ id: String) -> Binding<Bool> {
-        Binding(
-            get: { layout.preferences.isCard(id) },
-            set: { layout.preferences.setCard(id, $0) },
-        )
-    }
-
-    /// Whether a section is shown on the home.
-    private func sectionBinding(_ id: String) -> Binding<Bool> {
-        Binding(
-            get: { layout.preferences.isSectionVisible(id) },
-            set: { layout.preferences.setSection(id, visible: $0) },
-        )
-    }
-
-    /// Whether a section is collapsed when the vault opens.
-    private func collapsedBinding(_ id: String) -> Binding<Bool> {
-        Binding(
-            get: { layout.home.collapsedSections.contains(id) },
-            set: { layout.preferences.setSection(id, collapsed: $0) },
-        )
-    }
-
-    /// The display name of a home section.
-    static func sectionName(_ id: String) -> String {
-        switch id {
-        case PassYLayoutPreferences.typeRowsSectionId: Localizations.types
-        case "Favorites": Localizations.favorites
-        case "Folders": Localizations.myFolders
-        case "NoFolder": Localizations.folderNone
-        case "Collections": Localizations.sharedFolders
-        default: id
-        }
     }
 }
 

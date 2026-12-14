@@ -16,10 +16,10 @@ struct CustomizeHomePreview: View {
     var folders: [PassYCustomizeFolders.Element] = []
 
     /// At most this many cards are drawn.
-    private static let maxCards = 6
+    private static let maxCards = 4
 
     /// At most this many folder rows are drawn.
-    private static let maxRows = 2
+    private static let maxRows = 1
 
     var body: some View {
         let preferences = layout.preferences
