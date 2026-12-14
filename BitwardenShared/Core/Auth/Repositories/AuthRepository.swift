@@ -1279,6 +1279,9 @@ extension DefaultAuthRepository: AuthRepository {
     private func profileItem(from account: Account) async -> ProfileSwitcherItem {
         let isLocked = await (try? isLocked(userId: account.profile.userId)) ?? true
         let isAuthenticated = await (try? stateService.isAuthenticated(userId: account.profile.userId)) == true
+        // Pass-Y: a vault opened from the iCloud offline copy has no session but is not logged out: it is open on this
+        // device and must lock with the session timeout like any other account.
+        let isOfflineCopySession = await stateService.isOfflineCopySession(userId: account.profile.userId)
         let vaultTimeout = try? await userSessionStateService.getVaultTimeout(userId: account.profile.userId)
         let hasNeverLock = vaultTimeout == .never
         let isManuallyLocked = await (try? stateService.getManuallyLockedAccount(
@@ -1299,7 +1302,7 @@ extension DefaultAuthRepository: AuthRepository {
             canBeLocked: canBeLocked,
             color: color,
             email: account.profile.email,
-            isLoggedOut: !isAuthenticated,
+            isLoggedOut: !isAuthenticated && !isOfflineCopySession,
             isUnlocked: displayAsUnlocked,
             userId: account.profile.userId,
             userInitials: account.initials(),
