@@ -381,8 +381,13 @@ extension AuthRouter {
             case (_, false, _):
                 return .complete
             default:
-                guard try await services.stateService.isAuthenticated(userId: userId) else {
-                    return .landingSoftLoggedOut(email: activeAccount.profile.email)
+                // Pass-Y: a vault opened from the iCloud offline copy has no session. While the server cannot be
+                // reached it is unlocked on this device like any other; once the server answers, the login screen
+                // brings the session back.
+                if try await !services.stateService.isAuthenticated(userId: userId) {
+                    guard await services.offlineCopyService.canUnlockWithoutServer(userId: userId) else {
+                        return .landingSoftLoggedOut(email: activeAccount.profile.email)
+                    }
                 }
 
                 return .vaultUnlock(

@@ -6,6 +6,8 @@ import Foundation
 /// A mock `OfflineCopyService`.
 ///
 class MockOfflineCopyService: OfflineCopyService {
+    var canUnlockWithoutServerResult = false
+    var canUnlockWithoutServerUserIds = [String]()
     var copiesResult = OfflineCopyList()
     var copiesCallCount = 0
     var deleteCopyUserIds = [String]()
@@ -18,6 +20,11 @@ class MockOfflineCopyService: OfflineCopyService {
     var statusByUserId = [String: OfflineCopyStatus]()
     let statusSubject = PassthroughSubject<String, Never>()
     var updateIfNeededCalled = false
+
+    func canUnlockWithoutServer(userId: String) async -> Bool {
+        canUnlockWithoutServerUserIds.append(userId)
+        return canUnlockWithoutServerResult
+    }
 
     func copies() async -> OfflineCopyList {
         copiesCallCount += 1
