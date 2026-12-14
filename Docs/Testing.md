@@ -1354,17 +1354,23 @@ from the directories and counts the expected tests from the sources (no list to 
   that need light and dark loop over both inside one run (`passYModes()`, `TEST_RUNNER_PASSY_MODE` picks one).
 - **live** (`TIER=live`, gating, phone only; not part of core/full): `Live/OfflineCopyLiveTests` against the real
   Vaultwarden. One test: real login, Settings > Vault > iCloud offline copy on, an item added, a pull-to-sync, a second
-  item and the app sent to the background, log out, **the server is stopped**, Face ID enrolled, login with the master
-  password opens the vault from the copy (both items found), Face ID unlock is on and unlocks after a restart of the
-  app. The test cannot stop the server: `Scripts-passy/offline_copy_live_driver.sh` (started and ended by the chain) does
+  item and the app sent to the background (the local copy file follows both), log out, **the server is stopped**,
+  login with the master password opens the vault from the copy (both items found, Face ID unlock switched on by it),
+  then with the server still down: 7a Face ID off + timeout "Immediately" locks on background and shows the unlock screen
+  (not the login), the password opens; 7b Face ID on, the matching face opens it; 7c cold start shows the unlock screen
+  (never the login), Face ID opens, the items are there; 7d the server is started again, a cold start shows the login
+  screen, logging in gives a real session (an added item is sent, a sync raises no alert).
+  The test cannot stop the server: `Scripts-passy/offline_copy_live_driver.sh` (started and ended by the chain) does
   it when the test creates `$PASSY_SCRATCH/out/hold/vw-stop.req` / `vw-start.req` and writes `<name>.done`; it also logs
   the app's `PASSY-` log lines to `$PASSY_SCRATCH/out/app-log.txt`. The local copy file is read by the test through the
   host path of the app container (`Application Support/OfflineCopy/*.passycopy`: item count, `createdDate`, mtime).
   The Simulator has no iCloud account, so the copy is written to the device only (status: signed out); the iCloud
-  folder itself is not covered. Open: locking the restored account and unlocking it with Face ID is not covered (an
-  experiment with session timeout "Immediately" and Face ID off did not lock the vault after the app went to the
-  background and returned, so no Face ID unlock could be shown); a cold start of the restored account shows the login
-  screen (no server session), not the unlock screen (`OfflineCopyTests` in `Manual/` uses `-PassYOfflineCopyDirectory` for that).
+  folder itself is not covered (`OfflineCopyTests` in `Manual/` uses `-PassYOfflineCopyDirectory` for that).
+  Isolation: `Live/` is not in `classes_in` of core/full/shots, the test skips itself unless `PASSY_LIVE=1` (set only by
+  the live step) and `PASSY_HOLD_DIR` (the driver's folder) are set (a skip is not a pass under the strict step rule),
+  and no CI workflow runs `PassYUITests`.
+  The seed scripts need Python `cryptography`: put a venv with it first on `PATH`
+  (`uv venv $PASSY_SCRATCH/venv && uv pip install --python $PASSY_SCRATCH/venv/bin/python cryptography`).
   ```sh
   export PASSY_SCRATCH=/Volumes/Predator/Caches/passy-scratch-b PASSY_DD=/Volumes/Predator/Developer/passy-dd-ui-b VW_PORT=8095 \
     PASSY_PHONE=<udid of an existing simulator> VW_BIN=<vaultwarden 1.37.5 binary>

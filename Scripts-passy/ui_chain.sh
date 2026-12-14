@@ -257,7 +257,7 @@ case "$TIER" in
     rm -f "$O/hold"/*
     bash "$R/Scripts-passy/offline_copy_live_driver.sh" "$PHONE" "$O/hold" >> "$LOG" 2>&1 &
     DRIVER_PID=$!   # explicit PID, ended below
-    step offline-live 1 "$PHONE" 1 $(classes_in Live); gate
+    STEP_ENV="PASSY_LIVE=1" step offline-live 1 "$PHONE" 1 $(classes_in Live); gate
     kill "$DRIVER_PID" 2>/dev/null; wait "$DRIVER_PID" 2>/dev/null ;;
   *) note "unknown TIER=$TIER (core|full|shots|live)"; TIER_OK=0 ;;
 esac

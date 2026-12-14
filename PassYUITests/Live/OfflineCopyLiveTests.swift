@@ -4,8 +4,9 @@ import XCTest
 /// The iCloud offline copy end to end against the throwaway Vaultwarden, with the real login, sync and the copy files:
 /// log in, switch the copy on, create items, see the local copy file (Application Support/OfflineCopy) rewritten after a
 /// sync and after the app went to the background, log out, stop the server, log in with the master password (the vault
-/// opens from the copy and holds the items made before) and check that Face ID unlock is on (set by that offline login;
-/// the lock + Face ID unlock itself is not covered, see `Docs/Testing.md`).
+/// opens from the copy and holds the items made before) and check Face ID unlock is on (set by that offline login), the lock
+/// (unlock screen, master password, Face ID), a cold start with the server down (unlock screen, not the login) and the
+/// cold start with the server up again (login screen, a real session after it).
 ///
 /// Lives in `Live/`, so `ui_chain.sh` runs it only as `TIER=live` (the chain starts `offline_copy_live_driver.sh`
 /// next to it): the test cannot stop the server itself, it asks the driver through marker files in
@@ -16,8 +17,13 @@ final class OfflineCopyLiveTests: PassYUITestCase {
     /// The items made while logged in.
     private let itemAfterSync = "Live Copy Item Sync"
     private let itemAfterBackground = "Live Copy Item Background"
+    private let itemAfterRelogin = "Live Copy Item Relogin"
 
     func test_loginSyncCopyLogoutOfflineLoginFaceId() throws {
+        // Stops the server and needs the driver: only `TIER=live` sets PASSY_LIVE (a plain run of the scheme skips it).
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["PASSY_LIVE"] == "1"
+                              && ProcessInfo.processInfo.environment["PASSY_HOLD_DIR"] != nil,
+                          "needs TIER=live (server driver)")
         let app = launchApp()
         var snapshots: [String] = []
 
@@ -134,36 +140,154 @@ final class OfflineCopyLiveTests: PassYUITestCase {
             }
         }
 
-        // 7. Face ID unlock is switched on by the offline login (the lock + unlock itself is not automated, see below).
-        XCTContext.runActivity(named: "7 Face ID") { _ in
+        let fab = app.buttons["AddItemFloatingActionButton"]
+        let unlockPassword = app.secureTextFields["MasterPasswordEntry"]
+        /// Whether a login / landing screen is on screen (the unlock screen has none of these).
+        func loginScreenShown() -> Bool {
+            app.textFields["LoginEmailAddressEntry"].exists || app.secureTextFields["LoginMasterPasswordEntry"].exists
+                || app.buttons["LogInWithMasterPasswordButton"].exists || app.buttons["Log in"].exists
+        }
+        func leaveAndReturn() {
+            XCUIDevice.shared.press(.home)
+            XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.wait(for: .runningBackgroundSuspended, timeout: 5))
+            sleep(1)
+            app.activate()
+        }
+        /// Settings > Account security: Face ID unlock on or off (switching on answers the system prompt).
+        func switchBiometrics(_ on: Bool) {
+            goTo(app, "Settings")
+            app.buttons["AccountSecuritySettingsButton"].tap()
+            let toggle = app.switches["UnlockWithBiometricsSwitch"]
+            XCTAssertTrue(toggle.waitForExistence(timeout: 10), "Account security offers Face ID unlock\n\(app.debugDescription)")
+            if (toggle.value as? String) != (on ? "1" : "0") {
+                toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+                let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+                XCTAssertTrue(waitUntil(30) {
+                    for alert in [app.alerts.firstMatch, springboard.alerts.firstMatch] where alert.exists {
+                        print("LIVE-COPY biometric switch alert: \(alert.label)")
+                        (["OK", "Allow", "Continue"].map { alert.buttons[$0] }.first { $0.exists } ?? alert.buttons.firstMatch).tap()
+                    }
+                    self.postFaceId(match: true)
+                    return toggle.exists && (toggle.value as? String) == (on ? "1" : "0")
+                }, "Face ID switch is \(on ? "on" : "off")\n\(app.debugDescription)")
+            }
+            attach(app, "live-7-biometrics-\(on ? "on" : "off")")
+            app.navigationBars.buttons.firstMatch.tap()
+            goTo(app, "My vault")
+        }
+        func findItems(_ names: [String]) {
+            for name in names {
+                focusSearch(app)
+                typeSearch(app, name)
+                XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 30), "\(name) is in the vault\n\(app.debugDescription)")
+                XCTAssertTrue(returnToRoot(app))
+            }
+        }
+
+        // 7. Face ID unlock was switched on by the offline login.
+        XCTContext.runActivity(named: "7 Face ID switched on by the offline login") { _ in
             goTo(app, "Settings")
             app.buttons["AccountSecuritySettingsButton"].tap()
             let toggle = app.switches["UnlockWithBiometricsSwitch"]
             XCTAssertTrue(toggle.waitForExistence(timeout: 10), "Account security offers Face ID unlock\n\(app.debugDescription)")
             XCTAssertEqual(toggle.value as? String, "1", "Face ID unlock is on after the offline login")
             attach(app, "live-7-account-security")
-            // Not automated (open, see Docs/Testing.md): locking the restored account and unlocking it by Face ID. With
-            // the session timeout "Immediately" and Face ID off, the vault did not lock after the app went to the
-            // background and returned (the control of that experiment failed), so a Face ID unlock cannot be shown yet.
+            // Session timeout "Immediately": the vault locks whenever the app leaves the foreground.
+            let chooser = app.buttons["VaultTimeoutChooser"]
+            XCTAssertTrue(chooser.waitForExistence(timeout: 10))
+            chooser.tap()
+            let immediately = app.buttons["Immediately"]
+            XCTAssertTrue(immediately.waitForExistence(timeout: 5), "timeout menu offers Immediately")
+            immediately.tap()
+            sleep(1)
             app.navigationBars.buttons.firstMatch.tap()
             goTo(app, "My vault")
-            let fab = app.buttons["AddItemFloatingActionButton"]
-            let password = app.secureTextFields["MasterPasswordEntry"]
-
-            // Observation, not an assertion: what a cold start of the restored account shows (no server session).
-            app.terminate()
-            app.launch()
-            let coldStart = waitUntil(30) {
-                app.secureTextFields["MasterPasswordEntry"].exists || app.textFields["LoginEmailAddressEntry"].exists
-                    || app.secureTextFields["LoginMasterPasswordEntry"].exists || fab.exists
-            }
-            print("LIVE-COPY cold start of the restored account: unlock screen \(app.secureTextFields["MasterPasswordEntry"].exists), login screen \(app.textFields["LoginEmailAddressEntry"].exists || app.secureTextFields["LoginMasterPasswordEntry"].exists), vault \(fab.exists), settled \(coldStart)")
         }
 
-        // 8. Cleanup: Face ID off again, the server up again.
+        // 7a. Face ID off: the offline-copy session locks, shows the unlock screen (not the login) and opens with the password.
+        XCTContext.runActivity(named: "7a lock, unlock screen, password") { _ in
+            switchBiometrics(false)
+            leaveAndReturn()
+            XCTAssertTrue(waitFor(unlockPassword, timeout: 30), "7a: the vault locked and shows the unlock screen\n\(app.debugDescription)")
+            XCTAssertFalse(loginScreenShown(), "7a: not the login screen\n\(app.debugDescription)")
+            attach(app, "live-7a-unlock-screen")
+            unlockPassword.replaceText(TestAccount.password)
+            app.buttons["UnlockVaultButton"].tap()
+            XCTAssertTrue(waitFor(fab, timeout: 60), "7a: the master password unlocks\n\(app.debugDescription)")
+            print("LIVE-COPY 7a PASS: locked after the background, unlock screen shown, master password unlocked")
+        }
+
+        // 7b. Face ID on: the same lock opens by the matching face alone.
+        XCTContext.runActivity(named: "7b Face ID after background") { _ in
+            switchBiometrics(true)
+            leaveAndReturn()
+            sleep(2)
+            let unlocked = waitUntil(60) {
+                self.postFaceId(match: true)
+                return fab.exists && !unlockPassword.exists
+            }
+            attach(app, "live-7b-after-face-id")
+            XCTAssertTrue(unlocked, "7b: Face ID opens the vault without the master password\n\(app.debugDescription)")
+            print("LIVE-COPY 7b PASS: vault open after the background with Face ID, no password typed")
+        }
+
+        // 7c. Cold start with the server still down: the unlock screen (never the login), Face ID opens the copy's items.
+        XCTContext.runActivity(named: "7c cold start, server down") { _ in
+            app.terminate()
+            app.launch()
+            var sawUnlock = false
+            var sawLogin = false
+            _ = waitUntil(8) {
+                sawUnlock = sawUnlock || unlockPassword.exists
+                sawLogin = sawLogin || loginScreenShown()
+                return fab.exists
+            }
+            let unlocked = waitUntil(60) {
+                sawUnlock = sawUnlock || unlockPassword.exists
+                sawLogin = sawLogin || loginScreenShown()
+                self.postFaceId(match: true)
+                return fab.exists
+            }
+            attach(app, "live-7c-cold-start")
+            print("LIVE-COPY 7c cold start: unlock screen seen \(sawUnlock), login screen seen \(sawLogin), vault open \(fab.exists)")
+            XCTAssertFalse(sawLogin, "7c: a locked offline-copy session shows the unlock screen, not the login\n\(app.debugDescription)")
+            XCTAssertTrue(unlocked, "7c: Face ID opens the vault after the restart\n\(app.debugDescription)")
+            XCTAssertFalse(unlockPassword.exists, "7c: no password typed")
+            findItems([itemAfterSync, itemAfterBackground])
+            print("LIVE-COPY 7c PASS: cold start with the server down shows the unlock screen, Face ID opens, both items found")
+        }
+
+        // 7d. Server up again: the cold start asks for the login, which brings back a real session.
+        XCTContext.runActivity(named: "7d server back, login") { _ in
+            XCTAssertTrue(askDriver("vw-start"), "driver started the server again")
+            app.terminate()
+            app.launch()
+            var sawUnlockFirst = false
+            let loginShown = waitUntil(90) {
+                sawUnlockFirst = sawUnlockFirst || unlockPassword.exists
+                return loginScreenShown()
+            }
+            attach(app, "live-7d-login-screen")
+            print("LIVE-COPY 7d cold start with the server up: login screen \(loginShown), unlock screen seen first \(sawUnlockFirst), e-mail field \(app.textFields["LoginEmailAddressEntry"].exists), logging in as \(app.staticTexts["LoggingInAsLabel"].exists ? app.staticTexts["LoggingInAsLabel"].label : "-")")
+            XCTAssertTrue(loginShown, "7d: the login screen is shown once the server answers\n\(app.debugDescription)")
+            ensureUnlockedVault(app)
+            // The vault is still animating in after the login (the search field was reported at a scaled frame): settle.
+            sleep(5)
+            XCTAssertTrue(returnToRoot(app))
+            findItems([itemAfterSync, itemAfterBackground])
+            // A real session: an added item is sent at once (an item not sent shows the "not sent" mark), and a sync works.
+            addLogin(app, name: itemAfterRelogin)
+            dismissItemPage(app)
+            XCTAssertFalse(app.descendants(matching: .any)["NotSentYetLabel"].exists, "7d: the new item was sent to the server")
+            pullToSync(app)
+            sleep(3)
+            XCTAssertFalse(app.alerts.firstMatch.exists, "7d: the sync raised no alert\n\(app.debugDescription)")
+            print("LIVE-COPY 7d PASS: login screen after the server answered, login opened the vault, item added and sent, sync without alert")
+        }
+
+        // 8. Cleanup: Face ID off again.
         app.terminate()
         setFaceIdEnrolled(false)
-        XCTAssertTrue(askDriver("vw-start"), "driver started the server again")
     }
 
     // MARK: Driver
