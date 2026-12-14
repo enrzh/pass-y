@@ -20,6 +20,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     var configService: MockConfigService!
     var client: MockHTTPClient!
     var coordinator: MockCoordinator<AuthRoute, AuthEvent>!
+    var biometricsRepository: MockBiometricsRepository!
     var errorReporter: MockErrorReporter!
     var offlineCopyService: MockOfflineCopyService!
     var subject: LoginProcessor!
@@ -35,6 +36,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         configService = MockConfigService()
         client = MockHTTPClient()
         coordinator = MockCoordinator()
+        biometricsRepository = MockBiometricsRepository()
         errorReporter = MockErrorReporter()
         offlineCopyService = MockOfflineCopyService()
 
@@ -47,6 +49,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                 appSettingsStore: appSettingsStore,
                 authRepository: authRepository,
                 authService: authService,
+                biometricsRepository: biometricsRepository,
                 configService: configService,
                 errorReporter: errorReporter,
                 httpClient: client,
@@ -65,6 +68,7 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         configService = nil
         client = nil
         coordinator = nil
+        biometricsRepository = nil
         errorReporter = nil
         offlineCopyService = nil
         subject = nil
@@ -250,10 +254,33 @@ class LoginProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertEqual(offlineCopyService.restoreAccountCalls.first?.password, "Test")
         XCTAssertEqual(authRepository.unlockVaultPassword, "Test")
+        XCTAssertNil(authRepository.allowBiometricUnlock, "no biometrics on this device: nothing to set up")
         let alert = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(alert.title, Localizations.serverNotReachable)
         try await alert.tapAction(title: Localizations.ok)
         XCTAssertEqual(coordinator.events.last, .didCompleteAuth)
+    }
+
+    /// After opening the offline copy, Face ID unlocks the vault from then on (as after a normal login).
+    @MainActor
+    func test_perform_loginWithMasterPasswordPressed_serverDown_offlineCopy_enablesBiometrics() async throws {
+        subject.state.username = "user@example.com"
+        subject.state.masterPassword = "Test"
+        biometricsRepository.getBiometricAuthenticationTypeReturnValue = .faceID
+        authService.loginWithMasterPasswordResult = .failure(URLError(.cannotConnectToHost))
+        offlineCopyService.restoreAccountResult = .success(OfflineCopySummary(
+            fileName: "vault-1.passycopy",
+            userId: "1",
+            email: "user@example.com",
+            serverURL: nil,
+            createdDate: Date(),
+            itemCount: 1,
+        ))
+
+        await subject.perform(.loginWithMasterPasswordPressed)
+
+        XCTAssertEqual(authRepository.allowBiometricUnlock, true)
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.serverNotReachable)
     }
 
     /// Without a copy the network error is shown.

@@ -125,6 +125,8 @@ final class VaultSettingsProcessor: StateProcessor<VaultSettingsState, VaultSett
     private func streamOfflineCopyStatus() async {
         guard let userId = try? await services.stateService.getActiveAccountId() else { return }
         state.offlineCopyStatus = await services.offlineCopyService.status(userId: userId)
+        // Brings the copy up to date with the stored vault (the status follows below).
+        services.offlineCopyService.scheduleUpdate()
         for await changedUserId in services.offlineCopyService.statusChangesPublisher().values
             where changedUserId == userId {
             state.offlineCopyStatus = await services.offlineCopyService.status(userId: userId)

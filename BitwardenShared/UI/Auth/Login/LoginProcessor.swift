@@ -14,6 +14,7 @@ class LoginProcessor: StateProcessor<LoginState, LoginAction, LoginEffect> {
     typealias Services = HasAppIDService
         & HasAuthRepository
         & HasAuthService
+        & HasBiometricsRepository
         & HasConfigService
         & HasDeviceAPIService
         & HasErrorReporter
@@ -154,6 +155,15 @@ class LoginProcessor: StateProcessor<LoginState, LoginAction, LoginEffect> {
                 return
             }
             try await services.authRepository.unlockVaultWithPassword(password: state.masterPassword)
+            // Face ID / Touch ID unlocks the opened copy from now on, as for a normal login (works offline: the key
+            // stays on this device). Failing to set it up does not block the opened vault.
+            if services.biometricsRepository.getBiometricAuthenticationType() != nil {
+                do {
+                    try await services.authRepository.allowBioMetricUnlock(true)
+                } catch {
+                    services.errorReporter.log(error: error)
+                }
+            }
             coordinator.hideLoadingOverlay()
             coordinator.showAlert(.defaultAlert(
                 title: Localizations.serverNotReachable,

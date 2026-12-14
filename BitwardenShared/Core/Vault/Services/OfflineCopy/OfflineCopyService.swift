@@ -189,6 +189,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
             ineligibility: await ineligibility(userId: userId),
             availability: availability,
             lastCloudWriteDate: settings.lastCloudWriteDate,
+            lastCheckDate: settings.lastCheckDate,
             lastFailure: settings.lastFailure,
         )
     }
@@ -373,6 +374,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         }
         let needsCloudWrite = settings.lastFailure != nil || settings.lastCloudWriteDate == nil
         if !force, fingerprint == settings.lastFingerprint, !needsCloudWrite {
+            updateSettings(userId: userId) { $0.lastCheckDate = timeProvider.presentTime }
             return
         }
 
@@ -396,6 +398,7 @@ actor DefaultOfflineCopyService: OfflineCopyService {
         updateSettings(userId: userId) { settings in
             switch result {
             case let .success(availability):
+                settings.lastCheckDate = now
                 settings.lastLocalWriteDate = now
                 settings.lastFingerprint = fingerprint
                 switch availability {

@@ -594,6 +594,9 @@ extension AppProcessor {
         Task {
             for await _ in services.notificationCenterService.didEnterBackgroundPublisher() {
                 stopEventTimer()
+                // Changes that did not come with a full sync (own edits, push updates) reach the offline copy when the
+                // app goes to the background; nothing is written when the vault is unchanged.
+                services.offlineCopyService.scheduleUpdate()
                 do {
                     let userId = try await self.services.stateService.getActiveAccountId()
                     try await services.vaultTimeoutService.setLastActiveTime(userId: userId)
@@ -759,6 +762,13 @@ extension AppProcessor: NotificationServiceDelegate {
 // MARK: - SyncServiceDelegate
 
 extension AppProcessor: SyncServiceDelegate {
+    func didReplaceVaultData(userId: String) async {
+        // The vault mirrors (encrypted backup, iCloud offline copy) follow the stored vault, not the end of the sync:
+        // a check after the replace that throws used to skip them for good. Delayed and deduplicated.
+        services.encryptedBackupService.scheduleAutomaticBackup()
+        services.offlineCopyService.scheduleUpdate()
+    }
+
     func onFetchSyncSucceeded(userId: String) async {
         // First, since the once-after-login part below returns early. Fire and forget: delayed and off the main path.
         services.encryptedBackupService.scheduleAutomaticBackup()
