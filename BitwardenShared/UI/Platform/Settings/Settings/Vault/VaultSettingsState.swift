@@ -68,7 +68,14 @@ struct VaultSettingsState {
             guard let date = offlineCopyStatus.lastCloudWriteDate else {
                 return Localizations.iCloudOfflineCopyNotSavedYet
             }
-            return Localizations.iCloudOfflineCopyLastSavedX(date.formatted(date: .abbreviated, time: .shortened))
+            let saved = Localizations.iCloudOfflineCopyLastSavedX(date.formatted(date: .abbreviated, time: .shortened))
+            // Unchanged vault: nothing is written, so also say when it was last compared.
+            guard let checked = offlineCopyStatus.lastCheckDate, checked > date.addingTimeInterval(60) else {
+                return saved
+            }
+            return saved + " " + Localizations.iCloudOfflineCopyCheckedX(
+                checked.formatted(date: .abbreviated, time: .shortened),
+            )
         }
     }
 

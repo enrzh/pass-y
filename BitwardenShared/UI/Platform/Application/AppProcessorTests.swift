@@ -24,6 +24,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     var configService: MockConfigService!
     var coordinator: MockCoordinator<AppRoute, AppEvent>!
     var encryptedBackupService: MockEncryptedBackupService!
+    var offlineCopyService: MockOfflineCopyService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
     var fido2UserInterfaceHelper: MockFido2UserInterfaceHelper!
@@ -66,6 +67,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appModule.authRouter = router
         appModule.appCoordinator = coordinator
         encryptedBackupService = MockEncryptedBackupService()
+        offlineCopyService = MockOfflineCopyService()
         environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
         fido2UserInterfaceHelper = MockFido2UserInterfaceHelper()
@@ -104,6 +106,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 generatorRepository: generatorRepository,
                 migrationService: migrationService,
                 notificationService: notificationService,
+                offlineCopyService: offlineCopyService,
                 pendingAppIntentActionMediator: pendingAppIntentActionMediator,
                 policyService: policyService,
                 notificationCenterService: notificationCenterService,
@@ -139,6 +142,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         configService = nil
         coordinator = nil
         encryptedBackupService = nil
+        offlineCopyService = nil
         environmentService = nil
         errorReporter = nil
         fido2UserInterfaceHelper = nil
@@ -1308,6 +1312,15 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     // MARK: SyncServiceDelegate
 
     /// `onFetchSyncSucceeded(userId:)` clear the unlock user pins when it has performed sync after login
+    /// A replaced vault schedules the offline copy and the encrypted backup (independent of the rest of the sync).
+    @MainActor
+    func test_didReplaceVaultData_schedulesMirrors() async {
+        await subject.didReplaceVaultData(userId: "1")
+
+        XCTAssertEqual(offlineCopyService.scheduleUpdateCount, 1)
+        XCTAssertEqual(encryptedBackupService.scheduleAutomaticBackupCount, 1)
+    }
+
     /// for the first time and `.removeUnlockWithPin` policy is enabled.
     func test_onFetchSyncSucceeded_clearPins() async throws {
         await stateService.addAccount(.fixture())

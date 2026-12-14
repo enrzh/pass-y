@@ -132,6 +132,9 @@ struct OfflineCopySettings: Codable, Equatable {
     /// The fingerprint (SHA-256 of the copy without its date) of the last written copy, to skip writes without changes.
     var lastFingerprint: String?
 
+    /// The time the copy was last compared with the stored vault (written or found unchanged).
+    var lastCheckDate: Date?
+
     /// The error of the last attempt, `nil` when it succeeded.
     var lastFailure: OfflineCopyFailure?
 }
@@ -185,6 +188,9 @@ struct OfflineCopyStatus: Equatable {
 
     /// The time of the last successful write to iCloud.
     var lastCloudWriteDate: Date?
+
+    /// The time the copy was last compared with the stored vault.
+    var lastCheckDate: Date?
 
     /// The error of the last attempt.
     var lastFailure: OfflineCopyFailure?

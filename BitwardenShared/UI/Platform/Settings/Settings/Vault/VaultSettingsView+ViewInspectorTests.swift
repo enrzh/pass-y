@@ -136,6 +136,25 @@ class VaultSettingsViewTests: BitwardenTestCase {
         XCTAssertNoThrow(try subject.inspect().find(text: processor.state.offlineCopyFooter))
     }
 
+    /// Unchanged vault: the footer also says when the copy was last compared (nothing written since).
+    @MainActor
+    func test_offlineCopy_on_lastSaved_checkedLater() throws {
+        let date = Date(timeIntervalSince1970: 1_795_780_800)
+        let checked = date.addingTimeInterval(86400)
+        processor.state.offlineCopyStatus = OfflineCopyStatus(
+            isEnabled: true,
+            lastCloudWriteDate: date,
+            lastCheckDate: checked,
+        )
+        XCTAssertTrue(processor.state.offlineCopyFooter.contains(
+            Localizations.iCloudOfflineCopyCheckedX(checked.formatted(date: .abbreviated, time: .shortened)),
+        ))
+        processor.state.offlineCopyStatus.lastCheckDate = date
+        XCTAssertFalse(processor.state.offlineCopyFooter.contains(
+            Localizations.iCloudOfflineCopyCheckedX(date.formatted(date: .abbreviated, time: .shortened)),
+        ), "checked with the write: no second date")
+    }
+
     /// iCloud signed out: the footer says the copy is on this device only.
     @MainActor
     func test_offlineCopy_signedOut() {

@@ -202,6 +202,9 @@ class OfflineCopyServiceTests: BitwardenTestCase {
 
         await subject.updateIfNeeded()
         XCTAssertEqual(store.cloudWriteCount, 1, "no change, no write")
+        let checked = await subject.status(userId: "1")
+        XCTAssertEqual(checked.lastCloudWriteDate, now, "saved date stays")
+        XCTAssertEqual(checked.lastCheckDate, now.addingTimeInterval(60), "but the check is recorded")
 
         exportVaultService.fetchAllCiphersToExportResult = .success([.fixture(id: "c3")])
         await subject.updateIfNeeded()

@@ -353,6 +353,21 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         )
     }
 
+    /// The vault mirrors are told as soon as the vault is replaced: a check after it that throws (here the timeout
+    /// policy) ends the sync before `onFetchSyncSucceeded`, but no longer keeps the offline copy and backup stale.
+    func test_fetchSync_checkAfterReplaceThrows_stillReportsReplacedVault() async throws {
+        client.result = .httpSuccess(testData: .syncWithCiphers)
+        stateService.activeAccount = .fixture()
+        policyService.fetchTimeoutPolicyValuesResult = .failure(BitwardenTestError.example)
+
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            try await subject.fetchSync(forceSync: false)
+        }
+
+        XCTAssertEqual(syncServiceDelegate.didReplaceVaultDataUserId, "1")
+        XCTAssertNil(syncServiceDelegate.onFetchSyncSucceededCalledWithuserId)
+    }
+
     /// `fetchSync()` performs the sync API request.
     func test_fetchSync() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
@@ -364,6 +379,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(client.requests[0].method, .get)
         XCTAssertEqual(client.requests[0].url.absoluteString, "https://example.com/api/sync")
         XCTAssertEqual(syncServiceDelegate.onFetchSyncSucceededCalledWithuserId, "1")
+        XCTAssertEqual(syncServiceDelegate.didReplaceVaultDataUserId, "1")
 
         try XCTAssertEqual(
             XCTUnwrap(stateService.lastSyncTimeByUserId["1"]),
@@ -1544,6 +1560,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 }
 
 class MockSyncServiceDelegate: SyncServiceDelegate {
+    var didReplaceVaultDataUserId: String?
     var migrateVaultToMyItemsCalled = false
     var migrateVaultToMyItemsOrganizationId: String?
     var onFetchSyncSucceededCalledWithuserId: String?
@@ -1559,6 +1576,10 @@ class MockSyncServiceDelegate: SyncServiceDelegate {
 
     func didSendPendingChanges(_ result: PendingCipherChangesResult) {
         sentPendingChangesResult = result
+    }
+
+    func didReplaceVaultData(userId: String) async {
+        didReplaceVaultDataUserId = userId
     }
 
     func migrateVaultToMyItems(organizationId: String) {

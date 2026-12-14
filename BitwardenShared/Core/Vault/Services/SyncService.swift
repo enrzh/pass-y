@@ -117,6 +117,13 @@ protocol SyncServiceDelegate: AnyObject {
     ///
     func onFetchSyncSucceeded(userId: String) async
 
+    /// Called as soon as a sync replaced the stored vault (items, folders, collections, Sends), before the checks
+    /// that follow (policies, migrations) can still fail: whatever mirrors the vault must not depend on them.
+    ///
+    /// - Parameter userId: The user ID of the account that was synced.
+    ///
+    func didReplaceVaultData(userId: String) async
+
     /// The user needs to remove their master password so they can be migrated to use Key Connector.
     ///
     /// - Parameters:
@@ -145,6 +152,10 @@ protocol SyncServiceDelegate: AnyObject {
     /// - Parameter orgIdentifier: The organization Identifier the user belongs to.
     ///
     func setMasterPassword(orgIdentifier: String) async
+}
+
+extension SyncServiceDelegate {
+    func didReplaceVaultData(userId: String) async {}
 }
 
 // MARK: - DefaultSyncService
@@ -508,6 +519,7 @@ extension DefaultSyncService {
         try await folderService.replaceFolders(response.folders, userId: userId)
         try await sendService.replaceSends(response.sends, userId: userId)
         cipherListViewCache?.invalidate()
+        await delegate?.didReplaceVaultData(userId: userId)
         try await settingsService.replaceEquivalentDomains(response.domains, userId: userId)
         try await policyService.replacePolicies(response.effectivePolicies, userId: userId)
         try await stateService.setLastSyncTime(timeProvider.presentTime, userId: userId)
