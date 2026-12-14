@@ -16,16 +16,31 @@ class CustomizeViewTests: BitwardenTestCase {
     var appSettingsStore: MockAppSettingsStore!
     var layout: PassYLayoutStore!
     var storedWebIcons: [Bool] = []
+    var opened: [CustomizeView.Page] = []
     var subject: CustomizeView!
 
-    /// The screen with one list in reorder mode (as after tapping its Reorder button).
+    /// Customize › Cards (optionally in reorder mode).
     @MainActor
-    func reorderingSubject(_ target: CustomizeView.ReorderTarget?) -> CustomizeView {
-        CustomizeView(
+    func cards(reordering: Bool = false) -> CustomizeCardsView {
+        CustomizeCardsView(
             layout: layout,
-            webIcons: PassYWebIconsSetting(isOn: true, read: { true }, write: { _ in }),
             folders: PassYCustomizeFolders(elements: [.init(id: "folder:f1", name: "Work")]),
-            reordering: target,
+            isReordering: reordering,
+        )
+    }
+
+    /// Customize › Sections (optionally in reorder mode).
+    @MainActor
+    func sections(reordering: Bool = false) -> CustomizeSectionsView {
+        CustomizeSectionsView(layout: layout, isReordering: reordering)
+    }
+
+    /// Customize › Rows.
+    @MainActor
+    func rows() -> CustomizeRowsView {
+        CustomizeRowsView(
+            layout: layout,
+            webIcons: PassYWebIconsSetting(isOn: true, read: { true }, write: { [weak self] in self?.storedWebIcons.append($0) }),
         )
     }
 
@@ -41,7 +56,9 @@ class CustomizeViewTests: BitwardenTestCase {
             layout: layout,
             webIcons: PassYWebIconsSetting(isOn: true, read: { true }, write: { [weak self] in self?.storedWebIcons.append($0) }),
             folders: PassYCustomizeFolders(elements: [.init(id: "folder:f1", name: "Work")]),
+            open: { [weak self] in self?.opened.append($0) },
         )
+        opened = []
     }
 
     override func tearDown() {
@@ -53,10 +70,29 @@ class CustomizeViewTests: BitwardenTestCase {
 
     // MARK: Tests
 
+    /// The main screen opens the three pages and shows their summaries.
+    @MainActor
+    func test_pageRows_open() throws {
+        for (id, page) in [("CustomizeCardsButton", CustomizeView.Page.cards),
+                           ("CustomizeSectionsButton", .sections), ("CustomizeRowsButton", .rows)] {
+            try subject.inspect().find(viewWithAccessibilityIdentifier: id).button().tap()
+            XCTAssertEqual(opened.last, page, id)
+        }
+        let total = PassYLayoutPreferences.knownTiles.count + 1
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.countOfTotal(total - 1, total)))
+        layout.preferences.setCard("sshKey", false)
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.countOfTotal(total - 2, total)))
+        for removed in ["CustomizeTileToggle_login", "CustomizeSectionToggle_Favorites", "CustomizeShowSubtitleToggle",
+                        "CustomizeReorderButton"] {
+            XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: removed), removed)
+        }
+    }
+
     /// Every type and folder has a card switch: off turns a type into a folder row, on turns a folder into a card
     /// (and persists it).
     @MainActor
     func test_cardToggles_switchTypesAndFolders() throws {
+        let subject = cards()
         for id in PassYLayoutPreferences.knownTiles + ["folder:f1"] {
             XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_\(id)"))
         }
@@ -71,13 +107,13 @@ class CustomizeViewTests: BitwardenTestCase {
         XCTAssertEqual(layout.home.folderCards, ["folder:f1"])
     }
 
-    /// Dragging an element (onMove) stores the new order, folders included.
+    /// In reorder mode dragging an element (onMove) stores the new order, folders included.
     @MainActor
-    func test_elements_onMove_reorders() throws {
-        let subject = reorderingSubject(.elements)
-        let elements = try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_totp")
+    func test_cards_onMove_reorders() throws {
+        let subject = cards(reordering: true)
+        try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_totp")
             .find(ViewType.ForEach.self, relation: .parent)
-        try elements.callOnMove(IndexSet(integer: 0), 2)
+            .callOnMove(IndexSet(integer: 0), 2)
         XCTAssertEqual(Array(layout.preferences.orderedTiles.prefix(2)), ["login", "totp"])
         let last = PassYLayoutPreferences.knownTiles.count
         try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_totp")
@@ -86,45 +122,29 @@ class CustomizeViewTests: BitwardenTestCase {
         XCTAssertEqual(layout.preferences.orderedElements(folders: ["folder:f1"]).first, "folder:f1")
     }
 
-    /// Outside of reorder mode no list can be moved (no drag handles, no long-press drag), and reordering one list
-    /// leaves the other one fixed.
+    /// Outside of reorder mode no list can be moved (no drag handles, no long-press drag).
     @MainActor
-    func test_onMove_onlyInReorderModeOfThatList() throws {
-        func move(_ subject: CustomizeView, _ identifier: String) throws {
-            try subject.inspect().find(viewWithAccessibilityIdentifier: identifier)
-                .find(ViewType.ForEach.self, relation: .parent)
-                .callOnMove(IndexSet(integer: 0), 2)
-        }
-        for target: CustomizeView.ReorderTarget? in [nil, .sections] {
-            XCTAssertThrowsError(try move(reorderingSubject(target), "CustomizeTileToggle_totp"), "\(String(describing: target))")
-        }
-        for target: CustomizeView.ReorderTarget? in [nil, .elements] {
-            XCTAssertThrowsError(try move(reorderingSubject(target), "CustomizeSectionToggle_NoFolder"), "\(String(describing: target))")
-        }
+    func test_onMove_onlyInReorderMode() throws {
+        XCTAssertThrowsError(try cards().inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_totp")
+            .find(ViewType.ForEach.self, relation: .parent).callOnMove(IndexSet(integer: 0), 2))
+        XCTAssertThrowsError(try sections().inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_NoFolder")
+            .find(ViewType.ForEach.self, relation: .parent).callOnMove(IndexSet(integer: 3), 0))
         XCTAssertEqual(layout.preferences, .default, "nothing moved")
     }
 
-    /// Each list has its own Reorder button.
-    @MainActor
-    func test_reorderButtons() throws {
-        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeReorderButton").button())
-        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionsReorderButton").button())
-        let done = try reorderingSubject(.sections).inspect()
-            .find(viewWithAccessibilityIdentifier: "CustomizeSectionsReorderButton").button().labelView().text().string()
-        XCTAssertEqual(done, Localizations.done)
-    }
-
-    /// Sections: show/hide, collapsed when opened, order.
+    /// Sections: show/hide with the switch, collapsed when opened with the chevron, order in reorder mode.
     @MainActor
     func test_sections_toggleCollapseAndMove() throws {
-        let subject = reorderingSubject(.sections)
+        let subject = sections(reordering: true)
         try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_Favorites").toggle().tap()
         XCTAssertEqual(layout.home.hiddenSections, ["Favorites"])
-        try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionCollapsed_Folders").toggle().tap()
+        try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionCollapsed_Folders").button().tap()
         XCTAssertEqual(layout.home.collapsedSections, ["Folders"])
-        let sections = try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_NoFolder")
+        try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionCollapsed_Folders").button().tap()
+        XCTAssertEqual(layout.home.collapsedSections, [])
+        try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_NoFolder")
             .find(ViewType.ForEach.self, relation: .parent)
-        try sections.callOnMove(IndexSet(integer: 3), 0)
+            .callOnMove(IndexSet(integer: 3), 0)
         XCTAssertEqual(layout.preferences.orderedSections.first, "NoFolder")
     }
 
@@ -140,9 +160,10 @@ class CustomizeViewTests: BitwardenTestCase {
         }
     }
 
-    /// The row and code switches.
+    /// The row switches.
     @MainActor
-    func test_rowAndCodeToggles() throws {
+    func test_rowToggles() throws {
+        let subject = rows()
         let expectations: [(String, (PassYLayoutStore) -> Bool)] = [
             ("CustomizeShowSubtitleToggle", { $0.rows.showsSubtitle }),
             ("CustomizeShowIconToggle", { $0.rows.showsIcon }),
@@ -160,7 +181,7 @@ class CustomizeViewTests: BitwardenTestCase {
     /// The website icons switch writes the existing setting (no second preference).
     @MainActor
     func test_webIconsToggle_writesExistingSetting() throws {
-        try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeShowWebIconsToggle").toggle().tap()
+        try rows().inspect().find(viewWithAccessibilityIdentifier: "CustomizeShowWebIconsToggle").toggle().tap()
         waitFor { self.storedWebIcons == [false] }
         XCTAssertEqual(layout.preferences, .default, "not part of the layout preferences")
     }

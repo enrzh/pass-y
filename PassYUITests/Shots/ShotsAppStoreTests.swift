@@ -34,11 +34,22 @@ final class ShotsAppStoreTests: PassYUITestCase {
         let customize = app.buttons["CustomizeSettingsButton"]
         XCTAssertTrue(customize.waitForExistence(timeout: 10))
         customize.tap()
+        let cards = app.buttons["CustomizeCardsButton"]
+        XCTAssertTrue(cards.waitForExistence(timeout: 10), "Customize › Cards")
+        cards.tap()
         for id in ["secureNote", "driversLicense", "passport", "sshKey", "archive", "trash"] {
             set(app, "CustomizeTileToggle_\(id)", on: false)
         }
-        set(app, "CustomizeSectionCollapsed_PassYTypes", on: true)
-        set(app, "CustomizeSectionCollapsed_Favorites", on: true)
+        back(app)
+        let sections = app.buttons["CustomizeSectionsButton"]
+        XCTAssertTrue(sections.waitForExistence(timeout: 10), "Customize › Sections")
+        sections.tap()
+        for id in ["PassYTypes", "Favorites"] {
+            // The chevron marks a section as collapsed when the vault opens (value On / Off).
+            let chevron = app.buttons["CustomizeSectionCollapsed_\(id)"].firstMatch
+            XCTAssertTrue(chevron.waitForExistence(timeout: 10), id)
+            if chevron.value as? String == "Off" { chevron.tap() }
+        }
         sleep(2)
         app.terminate()
     }
@@ -271,7 +282,6 @@ final class ShotsAppStoreTests: PassYUITestCase {
         customize.tap()
         let picker = app.descendants(matching: .any)["CustomizeCardColorsPicker"].firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 10), "card colours")
-        picker.tap()
         let option = app.buttons[label].firstMatch
         XCTAssertTrue(option.waitForExistence(timeout: 10), "option \(label)\n\(app.debugDescription)")
         option.tap()

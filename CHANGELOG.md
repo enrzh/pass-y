@@ -8,6 +8,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 
 - iCloud offline copy: updated as soon as a sync stored the vault, no longer only at the very end of the sync (a later check that failed, e.g. a policy or migration check, skipped the copy for good; the copy of one device stayed at 9 Dec although the vault changed). Also updated when the app goes to the background and when Settings › Vault opens. The status line now also says when the copy was last checked ("Aktuell, geprüft: …") if nothing changed since the last write.
 - After opening the offline copy at login (server not reachable), Face ID / Touch ID unlocks the vault from then on, as after a normal login.
+- Customize is one screen: preview, card colours (segmented), hide empty cards, and three pages for the long lists: Cards (card or folder row, order), Sections (shown, collapsed when opened via the chevron, order) and Rows (display and badges). Each page has Reorder in the navigation bar. Smaller preview (4 cards, 1 folder row).
 
 ## v1.32.6 (build 19) - TestFlight: reorder sections
 

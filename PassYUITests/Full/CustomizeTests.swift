@@ -87,6 +87,7 @@ final class CustomizeTests: PassYUITestCase {
         customize.tap()
         XCTAssertTrue(waitFor(control(app, "CustomizeCardColorsPicker"), timeout: 10), "Customize screen opens")
         attach(app, "customize-screen")
+        app.buttons["CustomizeCardsButton"].tap()
         let tileSwitch = control(app, "CustomizeTileToggle_\(switchedTile)")
         scrollTo(tileSwitch, in: app, clearOfBar: false)
         XCTAssertEqual(tileSwitch.value as? String, "0", "SSH key: folder row")
