@@ -307,14 +307,29 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
     ///
     /// Shows the Customize screen (on-device layout preferences of the home, rows and codes).
     private func showCustomize() {
-        let view = CustomizeView(
-            layout: .shared,
-            webIcons: PassYWebIconsSetting(stateService: services.stateService),
-            folders: PassYCustomizeFolders(vaultRepository: services.vaultRepository),
-        )
+        let webIcons = PassYWebIconsSetting(stateService: services.stateService)
+        let folders = PassYCustomizeFolders(vaultRepository: services.vaultRepository)
+        let view = CustomizeView(layout: .shared, webIcons: webIcons, folders: folders) { [weak self] page in
+            switch page {
+            case .cards:
+                self?.pushCustomizePage(CustomizeCardsView(layout: .shared, folders: folders), title: Localizations.cards)
+            case .sections:
+                self?.pushCustomizePage(CustomizeSectionsView(layout: .shared), title: Localizations.homeSections)
+            case .rows:
+                self?.pushCustomizePage(
+                    CustomizeRowsView(layout: .shared, webIcons: webIcons),
+                    title: Localizations.customizeRows,
+                )
+            }
+        }
+        pushCustomizePage(view, title: Localizations.customize)
+    }
+
+    /// Pushes a page of the Customize screen.
+    private func pushCustomizePage(_ view: some View, title: String) {
         let viewController = UIHostingController(rootView: view)
         viewController.navigationItem.largeTitleDisplayMode = .never
-        stackNavigator?.push(viewController, navigationTitle: Localizations.customize)
+        stackNavigator?.push(viewController, navigationTitle: title)
     }
 
     private func showAppearance() {

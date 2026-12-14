@@ -1098,19 +1098,16 @@
 /* Footer of the Customize preview. */
 "CustomizeDescription" = "Änderungen werden auf diesem Gerät gespeichert. Um sie auch in iCloud zu sichern, aktiviere in den Einstellungen „Layout in iCloud sichern“.";
 /* Customize: section title for the vault home. */
-"HomeScreen" = "Startseite";
 /* Customize: footer of the card / folder row switches. */
-"TilesFooter" = "Ein: Karte oben auf der Startseite. Aus: Ordnerzeile in der Liste darunter. Es verschwindet nichts. „Anordnen“ ändert die Reihenfolge der Karten.";
 /* Customize: button that turns on drag reordering. */
 "Reorder" = "Anordnen";
 /* Customize: the list sections of the home screen (Favorites, folders ...). */
 "HomeSections" = "Bereiche";
 /* Customize: footer of the sections list. */
-"HomeSectionsFooter" = "„Anordnen“ ändert die Reihenfolge der Bereiche. Eingeklappte Bereiche sind beim Öffnen des Tresors geschlossen.";
+"HomeSectionsFooter" = "Pfeil antippen: Der Bereich ist beim Öffnen des Tresors eingeklappt.";
 /* Customize: section title for the sections collapsed when the vault opens. */
 "CollapsedWhenOpened" = "Beim Öffnen eingeklappt";
 /* Customize: section title for list rows. */
-"ListsAndRows" = "Listen & Zeilen";
 /* Customize: toggle for the row subtitle. */
 "ShowUserNames" = "Benutzernamen anzeigen";
 /* Customize: toggle for the leading row icon tile. */
@@ -1122,16 +1119,14 @@
 /* Customize: toggle for the attachments badge. */
 "ShowAttachmentMark" = "Anhang-Markierung";
 /* Customize: picker for the colours of the home cards. */
-"TileColors" = "Kachelfarben";
+"TileColors" = "Kartenfarben";
 /* Customize: tile colours. */
 "TileColorsColorful" = "Bunt";
 /* Customize: footer of the rows section. */
-"ListsAndRowsFooter" = "Die Textgröße folgt der Systemeinstellung (Einstellungen › Anzeige & Helligkeit › Textgröße).";
 /* Customize: toggle that shows codes as 123 456. */
 /* Customize: menu entry of the home cards and rows that opens the Customize screen. */
 "CustomizeEllipsis" = "Anpassen…";
 /* Customize: section title of the home elements switched between card and folder row. */
-"ShowAsCards" = "Als Karte anzeigen";
 /* Home long-press menu: show a folder row as a card. */
 "ShowAsCard" = "Als Karte anzeigen";
 /* Home long-press menu: show a card as a folder row. */
@@ -1147,13 +1142,11 @@
 /* Customize: card colours, the whole card in the type colour. */
 "TileColorsFilled" = "Vollfarbig";
 /* Customize: footer of the card colours. */
-"TileColorsFooter" = "Bunt: weiße Karten mit farbigem Symbol. Vollfarbig: die ganze Karte in ihrer Farbe. Leere Karten: Typen ohne Einträge werden weggelassen.";
 "HideEmptyCards" = "Leere Karten ausblenden";
 /* Customize: footer of the digit grouping toggle. */
 /* Customize: button that restores the default layout. */
 "ResetToDefaults" = "Auf Standard zurücksetzen";
 /* Customize: title of the live preview. */
-"LayoutPreview" = "Vorschau";
 /* Home section with the rows of the sections hidden from the home screen. */
 "PassYMore" = "Mehr";
 /* VoiceOver: one second left of a verification code. */
@@ -1331,3 +1324,8 @@
 "LoginRequestPush" = "Bei Anmeldeanfragen benachrichtigen";
 "LoginRequestPushFooter" = "Funktioniert nur, wenn dein Server den Push-Relay von Pass-Y nutzt.";
 "LoginRequestPushNotAllowed" = "Erlaube Pass-Y zuerst in den iOS-Einstellungen Mitteilungen.";
+"CountOfTotal" = "%1$@ von %2$@";
+"CustomizeRows" = "Zeilen";
+"CustomizeRowsDisplay" = "Anzeige";
+"CustomizeRowsBadges" = "Markierungen";
+"CardsFooter" = "Aus: Ordnerzeile in der Liste statt Karte. Es verschwindet nichts.";
