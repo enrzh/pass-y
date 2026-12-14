@@ -4,13 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased
+## v1.32.6 (build 23) - simpler Customize, reliable iCloud copy, offline vault locks
 
 - Vault opened from the iCloud offline copy (server not reachable): it now locks with the session timeout. Before, such an account counted as logged out (no server session) and the timeout check skipped it, so the vault stayed open until the app was closed (found by the new live test against Vaultwarden; present since the offline login exists).
 - The same vault is unlocked on the device (Face ID / Touch ID, PIN or master password) after a lock and after an app restart, as long as the server does not answer (2 s). Once the server answers, the login screen appears and a normal login brings the session back. A logged-out account is not affected: a logout removes the keys, so only the login opens it.
-
-## v1.32.6 (build 22) - simpler Customize, reliable iCloud copy
-
 - iCloud offline copy: updated as soon as a sync stored the vault, no longer only at the very end of the sync (a later check that failed, e.g. a policy or migration check, skipped the copy for good; the copy of one device stayed at 9 Dec although the vault changed). Also updated when the app goes to the background and when Settings › Vault opens. The status line now also says when the copy was last checked ("Aktuell, geprüft: …") if nothing changed since the last write.
 - After opening the offline copy at login (server not reachable), Face ID / Touch ID unlocks the vault from then on, as after a normal login.
 - Customize is one screen: preview, card colours (segmented), hide empty cards, and three pages for the long lists: Cards (card or folder row, order), Sections (shown, collapsed when opened via the chevron, order) and Rows (display and badges). Each page has Reorder in the navigation bar. Smaller preview (4 cards, 1 folder row).
