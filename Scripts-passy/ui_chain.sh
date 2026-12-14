@@ -58,7 +58,10 @@ boot() { # boot <udid>: boots the own simulator; the first time also applies the
   fi
   xcrun simctl ui "$u" appearance light 2>/dev/null   # baseline; dark tests force dark through a launch argument
   local f; f=$(foreign_apps "$u")
-  [ -z "$f" ] || { note "DISCARD: foreign apps on $u: $f"; return 1; }
+  if [ -n "$f" ]; then
+    [ "${PASSY_ALLOW_FOREIGN_APPS:-0}" = 1 ] && { note "foreign apps on $u tolerated (PASSY_ALLOW_FOREIGN_APPS=1): $(echo $f | tr '\n' ' ')"; return 0; }
+    note "DISCARD: foreign apps on $u: $f"; return 1
+  fi
 }
 
 VW_PID=""

@@ -24,7 +24,9 @@ final class SettingsTests: PassYUITestCase {
         goTo(app, "Settings")
         let row = app.buttons["SettingsAccountRow"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "account row exists")
-        XCTAssertTrue(app.staticTexts["passy-test@example.test"].exists, "account row shows the e-mail")
+        // The row is one Button (a Menu): its texts are merged into the button label, no static text of their own.
+        XCTAssertTrue(row.label.contains("passy-test@example.test")
+            || app.staticTexts["passy-test@example.test"].exists, "account row shows the e-mail\n\(row.debugDescription)")
         row.tap(); sleep(2)
         attach(app, "13-account-menu")
         XCTAssertTrue(app.buttons["Lock now"].waitForExistence(timeout: 5), "menu offers Lock now")

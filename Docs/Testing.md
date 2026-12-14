@@ -1373,6 +1373,8 @@ based until no foreign `xcodebuild` runs (at most 45 min, `PASSY_FOREIGN_WAIT`).
 keychain reset + removal of the app group containers (they survive `simctl uninstall`; a leftover account made the app
 start on the unlock screen), so no step erases or reboots a simulator.
 
+`PASSY_ALLOW_FOREIGN_APPS=1` runs on a simulator that has other apps installed (default: such a run is discarded); the summary then notes the tolerated apps.
+
 **Strict PASS per step** (unchanged): `** TEST SUCCEEDED **` (for `test-without-building`: `** TEST EXECUTE SUCCEEDED **`),
 no `Test Case ... failed`, no `Failing tests:` entry, no `TEST FAILED` marker, no runner restart, at least the number of
 test methods of the step's classes passed. `PASSY_RETRIES=1` allows one retry of the failed tests; a step green only

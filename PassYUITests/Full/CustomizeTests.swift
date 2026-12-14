@@ -15,7 +15,10 @@ final class CustomizeTests: PassYUITestCase {
         var app = launchApp()
         ensureUnlockedVault(app)
         addTeardownBlock { [unowned self] in resetLayout(app) }
-        XCTAssertTrue(waitFor(app.buttons["CategoryTile_\(switchedTile)"], timeout: 10), "SSH key card at the defaults")
+        // The vault has no SSH key and "Hide empty cards" is on by default (#18): switch it off in Customize first, so
+        // the empty SSH key card exists.
+        showEmptyCards(app)
+        XCTAssertTrue(waitFor(app.buttons["CategoryTile_\(switchedTile)"], timeout: 10), "SSH key card with empty cards shown")
         XCTAssertFalse(app.buttons["SectionExpandButton_PassYTypes"].exists, "no Types rows at the defaults")
         XCTAssertFalse(app.buttons["SectionExpandButton_PassYMore"].exists, "no More section at the defaults")
 
@@ -140,6 +143,23 @@ final class CustomizeTests: PassYUITestCase {
     }
 
     // MARK: Helpers
+
+    /// Settings › Customize › "Hide empty cards" off, then back to the vault home.
+    private func showEmptyCards(_ app: XCUIApplication) {
+        goTo(app, "Settings")
+        let row = app.buttons["CustomizeSettingsButton"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Customize row in Settings")
+        row.tap()
+        let hide = control(app, "CustomizeHideEmptyCardsToggle")
+        XCTAssertTrue(waitFor(hide, timeout: 10), "Hide empty cards switch")
+        XCTAssertEqual(hide.value as? String, "1", "Hide empty cards is on by default")
+        // The switch sits at the trailing edge of the row; the middle of the row is its label.
+        hide.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let off = NSPredicate(format: "value == '0'")
+        wait(for: [expectation(for: off, evaluatedWith: hide)], timeout: 5)
+        XCTAssertEqual(hide.value as? String, "0", "Hide empty cards switched off\n\(hide.debugDescription)")
+        goTo(app, "My vault")
+    }
 
     /// A Customize control by identifier, whatever element type the system gives the toggle row.
     private func control(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
