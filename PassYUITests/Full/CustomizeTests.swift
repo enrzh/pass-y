@@ -142,6 +142,98 @@ final class CustomizeTests: PassYUITestCase {
         goTo(app, "My vault")
     }
 
+
+    /// The Customize main screen and its three pages (Cards, Sections, Rows), light and dark: the Reorder button is a
+    /// navigation-bar button on Cards and Sections only, drag handles and dragging exist only in reorder mode, the
+    /// collapse chevron on Sections toggles (value On/Off), the back button returns to the main screen. Screenshots of
+    /// every screen are attached (`customize-main`, `customize-cards`, ...).
+    func test_pagesReorderModeCollapseChevronAndBack() {
+        var current: XCUIApplication?
+        addTeardownBlock { [unowned self] in
+            setPassYAppearance(.light)
+            if let app = current { resetLayout(app) }
+        }
+        for mode in passYModes() {
+            setPassYAppearance(mode == "dark" ? .dark : .light)
+            let app = launchApp()
+            current = app
+            ensureUnlockedVault(app)
+            goTo(app, "Settings")
+            let row = app.buttons["CustomizeSettingsButton"]
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "Customize row (\(mode))")
+            row.tap()
+            XCTAssertTrue(waitFor(control(app, "CustomizeCardColorsPicker"), timeout: 10), "main screen (\(mode))")
+            for id in ["CustomizeHideEmptyCardsToggle", "CustomizeCardsButton", "CustomizeSectionsButton",
+                       "CustomizeRowsButton"] {
+                XCTAssertTrue(control(app, id).exists, "\(id) on the main screen (\(mode))")
+            }
+            shot(app, mode, 1, "customize-main")
+            let reset = app.buttons["CustomizeResetButton"]
+            scrollTo(reset, in: app)
+            XCTAssertTrue(reset.exists, "CustomizeResetButton below the page rows (\(mode))")
+            app.swipeDown()
+
+            // Cards: Reorder in the navigation bar, handles and dragging only in reorder mode.
+            app.buttons["CustomizeCardsButton"].tap()
+            let reorder = app.navigationBars.buttons["CustomizeReorderButton"]
+            XCTAssertTrue(reorder.waitForExistence(timeout: 10), "Reorder button in the navigation bar of Cards (\(mode))")
+            XCTAssertTrue(control(app, "CustomizeTileToggle_login").waitForExistence(timeout: 5))
+            XCTAssertEqual(handles(app).count, 0, "no drag handles outside reorder mode (Cards, \(mode))")
+            shot(app, mode, 2, "customize-cards")
+            let login = control(app, "CustomizeTileToggle_login")
+            let codes = control(app, "CustomizeTileToggle_totp")
+            let loginY = login.frame.minY
+            if codes.exists, codes.frame.minY < login.frame.minY || codes.frame.minY > login.frame.minY {
+                // A long press drag outside reorder mode must not move the row.
+                login.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+                    .press(forDuration: 0.8, thenDragTo: codes.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 1.6)))
+                sleep(1)
+                XCTAssertEqual(control(app, "CustomizeTileToggle_login").frame.minY, loginY, accuracy: 1,
+                               "dragging outside reorder mode does not move a row (\(mode))")
+            }
+            reorder.tap()
+            XCTAssertTrue(waitUntil(5) { !handles(app).isEmpty }, "drag handles in reorder mode (Cards, \(mode))")
+            XCTAssertEqual(reorder.label, "Done", "the button reads Done in reorder mode (\(mode))")
+            shot(app, mode, 3, "customize-cards-reorder")
+            reorder.tap()
+            XCTAssertTrue(waitUntil(5) { handles(app).isEmpty }, "handles gone after Done (Cards, \(mode))")
+            backToCustomize(app)
+            XCTAssertTrue(waitFor(control(app, "CustomizeCardColorsPicker"), timeout: 10), "back from Cards (\(mode))")
+
+            // Sections: Reorder button, collapse chevron (button, value On/Off), handles only in reorder mode.
+            app.buttons["CustomizeSectionsButton"].tap()
+            XCTAssertTrue(reorder.waitForExistence(timeout: 10), "Reorder button in the navigation bar of Sections (\(mode))")
+            XCTAssertEqual(handles(app).count, 0, "no drag handles outside reorder mode (Sections, \(mode))")
+            let chevron = app.buttons["CustomizeSectionCollapsed_Favorites"].firstMatch
+            XCTAssertTrue(chevron.waitForExistence(timeout: 5), "collapse chevron of Favorites is a button (\(mode))")
+            XCTAssertTrue(control(app, "CustomizeSectionToggle_Favorites").exists, "section switch of Favorites")
+            let before = chevron.value as? String
+            XCTAssertTrue(before == "On" || before == "Off", "chevron value is On or Off, was \(before ?? "nil")")
+            shot(app, mode, 4, "customize-sections")
+            chevron.tap()
+            XCTAssertTrue(waitUntil(5) { (chevron.value as? String) != before }, "chevron toggles (\(mode))")
+            shot(app, mode, 5, "customize-sections-collapsed-toggled")
+            chevron.tap()
+            XCTAssertTrue(waitUntil(5) { (chevron.value as? String) == before }, "chevron toggles back (\(mode))")
+            reorder.tap()
+            XCTAssertTrue(waitUntil(5) { !handles(app).isEmpty }, "drag handles in reorder mode (Sections, \(mode))")
+            shot(app, mode, 6, "customize-sections-reorder")
+            reorder.tap()
+            XCTAssertTrue(waitUntil(5) { handles(app).isEmpty }, "handles gone after Done (Sections, \(mode))")
+            backToCustomize(app)
+            XCTAssertTrue(waitFor(control(app, "CustomizeCardColorsPicker"), timeout: 10), "back from Sections (\(mode))")
+
+            // Rows: no Reorder button.
+            app.buttons["CustomizeRowsButton"].tap()
+            XCTAssertTrue(waitFor(control(app, "CustomizeShowSubtitleToggle"), timeout: 10), "Rows page opens (\(mode))")
+            XCTAssertFalse(reorder.exists, "no Reorder button on Rows (\(mode))")
+            shot(app, mode, 7, "customize-rows")
+            backToCustomize(app)
+            XCTAssertTrue(waitFor(control(app, "CustomizeCardColorsPicker"), timeout: 10), "back from Rows (\(mode))")
+            goTo(app, "My vault")
+        }
+    }
+
     // MARK: Helpers
 
     /// Settings › Customize › "Hide empty cards" off, then back to the vault home.
@@ -159,6 +251,19 @@ final class CustomizeTests: PassYUITestCase {
         wait(for: [expectation(for: off, evaluatedWith: hide)], timeout: 5)
         XCTAssertEqual(hide.value as? String, "0", "Hide empty cards switched off\n\(hide.debugDescription)")
         goTo(app, "My vault")
+    }
+
+    /// The drag handles of the open Customize page (the trailing Reorder controls, not the navigation-bar button).
+    private func handles(_ app: XCUIApplication) -> [XCUIElement] {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'")).allElementsBoundByIndex
+            .filter { !$0.identifier.hasSuffix("ReorderButton") }
+    }
+
+    /// The back button of a Customize page (the leading navigation-bar button).
+    private func backToCustomize(_ app: XCUIApplication) {
+        let named = app.navigationBars.buttons["Customize"]
+        if named.exists { named.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        sleep(1)
     }
 
     /// A Customize control by identifier, whatever element type the system gives the toggle row.
