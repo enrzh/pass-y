@@ -206,7 +206,7 @@ final class CustomizeTests: PassYUITestCase {
     private func reorderHandle(in app: XCUIApplication, near element: XCUIElement) -> XCUIElement {
         let handles = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
             .allElementsBoundByIndex
-            .filter { $0.identifier != "CustomizeReorderButton" }
+            .filter { !$0.identifier.hasSuffix("ReorderButton") }
         let midY = element.frame.midY
         return handles.min { abs($0.frame.midY - midY) < abs($1.frame.midY - midY) } ?? handles.first
             ?? app.buttons["no-handle"]

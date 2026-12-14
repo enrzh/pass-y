@@ -6,7 +6,7 @@ import SwiftUI
 
 /// The Customize screen ("Anpassen"): the device's layout preferences of the vault home (card colours; every type and
 /// folder as a card or a folder row, the order of the cards; sections: show, order, collapsed when opened), the list
-/// rows (user names, icons, website icons, badges) and the verification codes (digit grouping), with a live preview at
+/// rows (user names, icons, website icons, badges), with a live preview at
 /// the top and "Reset to defaults" at the end. A plain grouped list of system controls; it edits `PassYLayoutStore`
 /// directly (local preferences only, no processor). Reached from Settings and from the long-press menus of the home.
 ///
@@ -22,8 +22,17 @@ struct CustomizeView: View {
     /// The folders of the vault (in memory while the screen is shown).
     var folders = PassYCustomizeFolders()
 
-    /// Reordering of elements and sections (drag handles).
-    @SwiftUI.State private var editMode: EditMode = .inactive
+    /// The list being reordered (its Reorder button was tapped), `nil` when none: only that list shows drag handles
+    /// and accepts drags; outside of it rows cannot be moved, not even with a long press.
+    @SwiftUI.State var reordering: ReorderTarget?
+
+    /// A list with its own Reorder / Done button.
+    enum ReorderTarget: Equatable {
+        /// "Show as card": types and folders.
+        case elements
+        /// "Sections" of the home.
+        case sections
+    }
 
     // MARK: View
 
@@ -35,11 +44,10 @@ struct CustomizeView: View {
             sectionsSection
             collapsedSection
             rowsSection
-            codesSection
             resetSection
         }
         .listStyle(.insetGrouped)
-        .environment(\.editMode, $editMode)
+        .environment(\.editMode, .constant(reordering == nil ? .inactive : .active))
         .navigationTitle(Localizations.customize)
         .navigationBarTitleDisplayMode(.inline)
         .task { await webIcons.load() }
@@ -86,11 +94,11 @@ struct CustomizeView: View {
                 }
                 .accessibilityIdentifier("CustomizeTileToggle_\(id)")
             }
-            .onMove { source, destination in
+            .onMove(perform: reordering == .elements ? { source, destination in
                 layout.preferences.moveElements(folders: folders.ids, fromOffsets: source, toOffset: destination)
-            }
+            } : nil)
         } header: {
-            reorderHeader(Localizations.showAsCards)
+            reorderHeader(Localizations.showAsCards, target: .elements, identifier: "CustomizeReorderButton")
         } footer: {
             Text(Localizations.tilesFooter)
         }
@@ -121,11 +129,11 @@ struct CustomizeView: View {
                 Toggle(Self.sectionName(id), isOn: sectionBinding(id))
                     .accessibilityIdentifier("CustomizeSectionToggle_\(id)")
             }
-            .onMove { source, destination in
+            .onMove(perform: reordering == .sections ? { source, destination in
                 layout.preferences.moveSections(fromOffsets: source, toOffset: destination)
-            }
+            } : nil)
         } header: {
-            Text(Localizations.homeSections)
+            reorderHeader(Localizations.homeSections, target: .sections, identifier: "CustomizeSectionsReorderButton")
         } footer: {
             Text(Localizations.homeSectionsFooter)
         }
@@ -169,23 +177,11 @@ struct CustomizeView: View {
         }
     }
 
-    /// The verification codes.
-    private var codesSection: some View {
-        Section {
-            Toggle(Localizations.groupDigits, isOn: binding(\.codes.groupsDigits))
-                .accessibilityIdentifier("CustomizeGroupDigitsToggle")
-        } header: {
-            Text(Localizations.verificationCodes)
-        } footer: {
-            Text(Localizations.groupDigitsFooter)
-        }
-    }
-
     /// Reset to defaults.
     private var resetSection: some View {
         Section {
             Button(Localizations.resetToDefaults, role: .destructive) {
-                editMode = .inactive
+                reordering = nil
                 withAnimation { layout.reset() }
             }
             .disabled(layout.isDefault)
@@ -193,17 +189,18 @@ struct CustomizeView: View {
         }
     }
 
-    /// A section title with the Reorder / Done button that turns the drag handles on and off.
-    private func reorderHeader(_ title: String) -> some View {
+    /// A section title with the Reorder / Done button that turns the drag handles of that list on and off (and off in
+    /// the other list).
+    private func reorderHeader(_ title: String, target: ReorderTarget, identifier: String) -> some View {
         HStack {
             Text(title)
             Spacer()
-            Button(editMode.isEditing ? Localizations.done : Localizations.reorder) {
-                withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+            Button(reordering == target ? Localizations.done : Localizations.reorder) {
+                withAnimation { reordering = reordering == target ? nil : target }
             }
             .font(.subheadline.weight(.semibold))
             .textCase(nil)
-            .accessibilityIdentifier("CustomizeReorderButton")
+            .accessibilityIdentifier(identifier)
         }
     }
 
