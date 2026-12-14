@@ -4,7 +4,7 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased
+## v1.32.6 (build 19) - TestFlight: reorder sections
 
 - Customize: "Sections" has its own Reorder button like "Show as card"; rows of both lists can only be dragged while their Reorder mode is on (before, a long press could move them at any time).
 - Customize: the "Group digits" switch is gone; verification codes are always grouped ("123 456"), also where it was turned off.
