@@ -814,6 +814,22 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertFalse(stateService.accountsLoggedOut.contains(beeAccount.profile.userId))
     }
 
+    /// `checkSessionTimeouts()` invokes `handleActiveUser` for a vault opened from the iCloud offline copy (keys on the
+    /// device, no session): it is open and has to lock with the session timeout.
+    func test_checkSessionTimeout_timedOut_offlineCopySession_activeAccount_handleActiveUser() async {
+        stateService.accounts = [beeAccount]
+        stateService.activeAccount = beeAccount
+        stateService.timeoutAction = [beeAccount.profile.userId: .lock]
+        vaultTimeoutService.shouldSessionTimeout[beeAccount.profile.userId] = true
+        stateService.isAuthenticated[beeAccount.profile.userId] = false
+        stateService.accountCryptographicStates[beeAccount.profile.userId] = .fixtureV2()
+
+        var handleActiveUserCalled = false
+        await subject.checkSessionTimeouts { _ in handleActiveUserCalled = true }
+
+        XCTAssertTrue(handleActiveUserCalled)
+    }
+
     /// `checkSessionTimeout()` doesn't log out an inactive account that is unlocked.
     func test_checkSessionTimeout_noUnlockMethod_accountUnlocked() async {
         stateService.accounts = [anneAccount, beeAccount]
