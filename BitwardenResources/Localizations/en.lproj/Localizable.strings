@@ -1107,7 +1107,7 @@
 /* Customize: the list sections of the home screen (Favorites, folders ...). */
 "HomeSections" = "Sections";
 /* Customize: footer of the sections list. */
-"HomeSectionsFooter" = "Drag to change the order. Collapsed sections start closed whenever the vault opens.";
+"HomeSectionsFooter" = "Reorder changes the order of the sections. Collapsed sections start closed whenever the vault opens.";
 /* Customize: section title for the sections collapsed when the vault opens. */
 "CollapsedWhenOpened" = "Collapsed when opened";
 /* Customize: section title for list rows. */
@@ -1129,7 +1129,6 @@
 /* Customize: footer of the rows section. */
 "ListsAndRowsFooter" = "Text size follows the system text size (Settings › Display & Brightness › Text Size).";
 /* Customize: toggle that shows codes as 123 456. */
-"GroupDigits" = "Group digits";
 /* Customize: menu entry of the home cards and rows that opens the Customize screen. */
 "CustomizeEllipsis" = "Customize…";
 /* Customize: section title of the home elements switched between card and folder row. */
@@ -1152,7 +1151,6 @@
 "TileColorsFooter" = "Colorful: white cards with a colored symbol. Filled: the whole card in its color. Empty cards: types without items are left out.";
 "HideEmptyCards" = "Hide empty cards";
 /* Customize: footer of the digit grouping toggle. */
-"GroupDigitsFooter" = "On: 123 456. Off: 123456.";
 /* Customize: button that restores the default layout. */
 "ResetToDefaults" = "Reset to defaults";
 /* Customize: title of the live preview. */

@@ -206,7 +206,7 @@ private struct PassYLayoutEnvironmentModifier: ViewModifier {
                 attachments: rows.showsAttachmentBadge,
             ))
             .environment(\.passYCodeOptions, PassYCodeOptions(
-                groupsDigits: codes.groupsDigits,
+                groupsDigits: true, // Always grouped; no switch in Customize any more (a stored `false` is ignored).
                 showsRing: codes.showsCountdownRing,
                 showsSeconds: codes.showsCountdownSeconds,
             ))
