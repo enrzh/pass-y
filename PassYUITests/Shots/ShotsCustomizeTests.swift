@@ -23,7 +23,8 @@ final class ShotsCustomizeTests: PassYUITestCase {
                     app.buttons["CustomizeSettingsButton"].tap()
                     XCTAssertTrue(app.descendants(matching: .any)["CustomizeCardColorsPicker"].waitForExistence(timeout: 10))
                     shot(app, mode, 79, "customize")
-                    app.swipeUp(velocity: .slow)
+                    app.buttons["CustomizeRowsButton"].tap()
+                    XCTAssertTrue(app.switches["CustomizeShowSubtitleToggle"].waitForExistence(timeout: 10))
                     shot(app, mode, 78, "customize-rows")
                     // Last: the long-press menu of a card (the app is terminated with the menu open).
                     goTo(app, "My vault")
