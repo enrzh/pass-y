@@ -7,6 +7,8 @@
 #          the app is launched and logged in once and stays running between tests. Gating, no retry.
 #   full   core + PassYUITests/Full (phone) + Full/iPad (own iPad simulator) + Full/Perf (2000 item account). Gating.
 #   shots  PassYUITests/Shots: screenshot export only (into $O/shots/<step>), never gating.
+#   live   PassYUITests/Live (OfflineCopyLiveTests): login, iCloud offline copy, server stopped, offline login, Face ID.
+#          Phone only (no iPad is looked up or created), the driver offline_copy_live_driver.sh stops/starts the Vaultwarden.
 #
 # Strict PASS per step (unchanged): `** TEST SUCCEEDED **` (`** TEST EXECUTE SUCCEEDED **` for test-without-building),
 # no "Test Case ... failed", no "Failing tests:" entry, no TEST FAILED marker, no runner restart, and at least the
@@ -58,10 +60,8 @@ boot() { # boot <udid>: boots the own simulator; the first time also applies the
   fi
   xcrun simctl ui "$u" appearance light 2>/dev/null   # baseline; dark tests force dark through a launch argument
   local f; f=$(foreign_apps "$u")
-  if [ -n "$f" ]; then
-    [ "${PASSY_ALLOW_FOREIGN_APPS:-0}" = 1 ] && { note "foreign apps on $u tolerated (PASSY_ALLOW_FOREIGN_APPS=1): $(echo $f | tr '\n' ' ')"; return 0; }
-    note "DISCARD: foreign apps on $u: $f"; return 1
-  fi
+  # PASSY_ALLOW_FOREIGN_APPS=1: an existing shared simulator that holds other projects' apps (they stay untouched).
+  [ -z "$f" ] || { [ "${PASSY_ALLOW_FOREIGN_APPS:-0}" = 1 ] && { note "foreign apps on $u left in place: $(echo $f)"; return 0; }; note "DISCARD: foreign apps on $u: $f"; return 1; }
 }
 
 VW_PID=""
@@ -81,7 +81,7 @@ seed() { # idempotent (markers; the data directory is in the scratch directory)
   cd "$R"
   [ -f "$O/.seedmain" ] || { python3 Scripts-passy/vaultwarden/seed_account.py $url >> "$LOG" 2>&1 && \
     python3 Scripts-passy/vaultwarden/seed_ciphers.py 25 $url >> "$LOG" 2>&1 && touch "$O/.seedmain"; }
-  if [ "$TIER" != core ]; then
+  if [ "$TIER" != core ] && [ "$TIER" != live ]; then
     [ -f "$O/.seed2fa" ] || { PASSY_EMAIL=passy-2fa@example.test python3 Scripts-passy/vaultwarden/seed_account.py $url >> "$LOG" 2>&1; \
       PASSY_EMAIL=passy-2fa@example.test python3 Scripts-passy/vaultwarden/enable_2fa.py $url >> "$LOG" 2>&1 && touch "$O/.seed2fa"; }
   fi
@@ -216,7 +216,9 @@ echo $$ > "$O/chain.pid"
 T0=$(date +%s)
 note "chain start TIER=$TIER tracker $PASSY_TRACKER (pid $$, port $PORT, scratch $S, dd $PASSY_DD, retries $RETRIES)"
 PHONE=${PASSY_PHONE:-$(sim_id "$PASSY_SIM_PREFIX-Phone" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)}
-IPAD=${PASSY_IPAD:-$(sim_id "$PASSY_SIM_PREFIX-iPad" com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4)}
+if [ "$TIER" = live ]; then IPAD=""; else   # live: phone only, no iPad simulator is looked up (or created)
+  IPAD=${PASSY_IPAD:-$(sim_id "$PASSY_SIM_PREFIX-iPad" com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4)}
+fi
 note "simulators: phone $PHONE, iPad $IPAD"
 if [ "${PASSY_SKIP_BUILD:-0}" = 1 ] && [ -n "$(passy_xctestrun)" ]; then note "build: skipped (PASSY_SKIP_BUILD=1, $(basename "$(passy_xctestrun)"))"
 else build || { note "TIER $TIER: FAIL (build)"; rm -f "$O/chain.pid"; exit 1; }; fi
@@ -251,11 +253,18 @@ case "$TIER" in
       SHOT_PID=$!   # explicit PID: job numbers (%1) are not reliable here (a "kill %1" once ended Vaultwarden)
       step shots-ipad 1 "$IPAD" 0 $(classes_in Shots/iPad); gate
       kill "$SHOT_PID" 2>/dev/null; wait "$SHOT_PID" 2>/dev/null; } ;;
-  *) note "unknown TIER=$TIER (core|full|shots)"; TIER_OK=0 ;;
+  live)
+    rm -f "$O/hold"/*
+    bash "$R/Scripts-passy/offline_copy_live_driver.sh" "$PHONE" "$O/hold" >> "$LOG" 2>&1 &
+    DRIVER_PID=$!   # explicit PID, ended below
+    STEP_ENV="PASSY_LIVE=1" step offline-live 1 "$PHONE" 1 $(classes_in Live); gate
+    kill "$DRIVER_PID" 2>/dev/null; wait "$DRIVER_PID" 2>/dev/null ;;
+  *) note "unknown TIER=$TIER (core|full|shots|live)"; TIER_OK=0 ;;
 esac
 
-xcrun simctl shutdown "$PHONE" 2>/dev/null; xcrun simctl shutdown "$IPAD" 2>/dev/null
+xcrun simctl shutdown "$PHONE" 2>/dev/null; [ -n "$IPAD" ] && xcrun simctl shutdown "$IPAD" 2>/dev/null
 [ -n "$VW_PID" ] && { kill "$VW_PID" 2>/dev/null; wait "$VW_PID" 2>/dev/null; }   # only the Vaultwarden this chain started
+[ "$TIER" = live ] && [ -f "$O/vw.pid" ] && kill "$(cat "$O/vw.pid")" 2>/dev/null   # live: the driver may have restarted it
 T2=$(date +%s)
 if [ $TIER_OK = 1 ]; then V=PASS; else V=FAIL; fi
 note "TIER $TIER: $V (wall $((T2 - T0)) s: build+seed $((T1 - T0)) s, waiting for foreign xcodebuild $WAIT_TOTAL s, own work without that wait $((T2 - T0 - WAIT_TOTAL)) s)"

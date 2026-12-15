@@ -11,6 +11,7 @@ final class AuthRouter: NSObject, Router {
         & HasClientService
         & HasConfigService
         & HasErrorReporter
+        & HasOfflineCopyService
         & HasRehydrationHelper
         & HasStateService
         & HasVaultTimeoutService
