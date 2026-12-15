@@ -1330,6 +1330,7 @@ UI tests run against a throwaway local Vaultwarden (`Scripts-passy/vaultwarden/`
 | `Full/` | `AccessibilityTests`, `AppearanceTests`, `AuthScreensTests`, `AuthTwoFactorTests`, `CopyToastTests`, `CustomizeTests`, `FoldersTests`, `GeneratorTests`, `ItemDetailTests`, `ItemListActionsTests`, `NavigationTests`, `PendingRequestsTests`, `SendTests`, `SettingsTests`, `VerificationCodesTests` (47) | full |
 | `Full/iPad/` | `IPadLandingTests` (1, fresh install, sorts first), `IPadTests` (2), own iPad simulator | full |
 | `Full/Perf/` | `PerfTests`, `PerfCompareTests`, `PerfUnlockAndBackTests` (12, own 2000 item account `passy-perf@example.test`; the last enrolls simulator Face ID and sorts last on purpose) | full |
+| `Live/` | `OfflineCopyLiveTests` (1): login, iCloud offline copy, server stopped, offline login, Face ID; needs the driver, own tier | live |
 | `Shots/`, `Shots/iPad/` | `Shots*Tests` (17): screenshot export only | shots (never gating) |
 | `Diagnostics/` | `DesignShotsTests` (list page screenshots, `STEP_ENV="PASSY_DESIGN_TAG=<set>"`), `FormShotsTests` (item view/edit, add forms, Send, folders, generator, password history; light, dark, AX-XXXL; same tag), `DiagnosticsTests`, `KeystrokeProbeTests`, `ListPushTests` | none, run by name |
 | `Support/` | `PassYUITestCase` (base class, shared helpers), `PassYUITestSupport.swift` (session, typing, login) | |
@@ -1351,6 +1352,31 @@ from the directories and counts the expected tests from the sources (no list to 
   idle-stall loop, pending requests, folders, send, settings, navigation, list actions), `Full/iPad/` on an own iPad
   simulator, `Full/Perf/` against the 2000 item perf account (the perf items never slow down the other tests). Tests
   that need light and dark loop over both inside one run (`passYModes()`, `TEST_RUNNER_PASSY_MODE` picks one).
+- **live** (`TIER=live`, gating, phone only; not part of core/full): `Live/OfflineCopyLiveTests` against the real
+  Vaultwarden. One test: real login, Settings > Vault > iCloud offline copy on, an item added, a pull-to-sync, a second
+  item and the app sent to the background (the local copy file follows both), log out, **the server is stopped**,
+  login with the master password opens the vault from the copy (both items found, Face ID unlock switched on by it),
+  then with the server still down: 7a Face ID off + timeout "Immediately" locks on background and shows the unlock screen
+  (not the login), the password opens; 7b Face ID on, the matching face opens it; 7c cold start shows the unlock screen
+  (never the login), Face ID opens, the items are there; 7d the server is started again, a cold start shows the login
+  screen, logging in gives a real session (an added item is sent, a sync raises no alert).
+  The test cannot stop the server: `Scripts-passy/offline_copy_live_driver.sh` (started and ended by the chain) does
+  it when the test creates `$PASSY_SCRATCH/out/hold/vw-stop.req` / `vw-start.req` and writes `<name>.done`; it also logs
+  the app's `PASSY-` log lines to `$PASSY_SCRATCH/out/app-log.txt`. The local copy file is read by the test through the
+  host path of the app container (`Application Support/OfflineCopy/*.passycopy`: item count, `createdDate`, mtime).
+  The Simulator has no iCloud account, so the copy is written to the device only (status: signed out); the iCloud
+  folder itself is not covered (`OfflineCopyTests` in `Manual/` uses `-PassYOfflineCopyDirectory` for that).
+  Isolation: `Live/` is not in `classes_in` of core/full/shots, the test skips itself unless `PASSY_LIVE=1` (set only by
+  the live step) and `PASSY_HOLD_DIR` (the driver's folder) are set (a skip is not a pass under the strict step rule),
+  and no CI workflow runs `PassYUITests`.
+  The seed scripts need Python `cryptography`: put a venv with it first on `PATH`
+  (`uv venv $PASSY_SCRATCH/venv && uv pip install --python $PASSY_SCRATCH/venv/bin/python cryptography`).
+  ```sh
+  export PASSY_SCRATCH=/Volumes/Predator/Caches/passy-scratch-b PASSY_DD=/Volumes/Predator/Developer/passy-dd-ui-b VW_PORT=8095 \
+    PASSY_PHONE=<udid of an existing simulator> VW_BIN=<vaultwarden 1.37.5 binary>
+  TIER=live PASSY_SKIP_BUILD=1 nohup Scripts-passy/ui_chain.sh > /dev/null 2>&1 &    # without PASSY_SKIP_BUILD it builds first
+  cat $PASSY_SCRATCH/out/summary.txt     # "offline-live: PASS (1 of >= 1 tests ...)" and "TIER live: PASS"
+  ```
 - **shots** (`TIER=shots`, never gating): `Shots/` exports screenshots to `$PASSY_SCRATCH/out/shots/<step>/`
   (`ShotsOnboardingTests` in its own fresh step, then the rest; iPad landscape with the `ipad_landscape_shots.sh` driver).
 
