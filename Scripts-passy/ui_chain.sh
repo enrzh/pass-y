@@ -184,16 +184,17 @@ step() {
     failing=$(sed -n '/^Failing tests:/,/^\*\* TEST/p' "$log" | grep '()' | sed -E 's/^[[:space:]]*//; s/\(\)$//; s#\.#/#' | sort -u)
     [ -n "$failing" ] && failed=$(echo "$failed $(for t in $failing; do echo "PassYUITests.$t"; done)" | tr ' ' '\n' | grep . | sort -u)
     retypes=$(grep -c 'PASSY-RETYPE [0-9]' "$log"); alerts=$(grep -c 'LOGIN-ALERT ' "$log"); launches=$(grep -c 'PASSY-LAUNCH [0-9]' "$log")
+    local backgrounded; backgrounded=$(grep -c 'PASSY-BACKGROUNDED [0-9]' "$log")
     # Zero-hits rule: any XCUITest idle stall fails the step (it means the app did not become idle within 60 s).
     local hits; hits=$(grep -c 'App animations complete notification not received' "$log")
-    local info="$passed of >= $min tests; $((t1 - t0)) s; app launches $launches; retypes $retypes; login alerts $alerts; idle-stall hits $hits; load start $start_load end $end_load"
+    local info="$passed of >= $min tests; $((t1 - t0)) s; app launches $launches; retypes $retypes; login alerts $alerts; backgrounded $backgrounded; idle-stall hits $hits; load start $start_load end $end_load"
     if [ "$succeeded" -ge 1 ] && [ -z "$failed" ] && [ "$marker" = 0 ] && [ "$crashed" = 0 ] && [ "$hits" = 0 ] && [ "$passed" -ge "$min" ]; then
       if [ "$attempt" = 0 ]; then STEP_RESULT=PASS; else STEP_RESULT=FLAKY; fi
       note "$n: $STEP_RESULT ($info; TEST SUCCEEDED)"; break
     fi
     STEP_RESULT=FAIL
     note "$n: FAIL ($info; succeeded-marker $succeeded; failed-marker $marker; runner restarts $crashed; failed: $(echo $failed | tr '\n' ' '); foreign: $(foreign_apps "$u" | tr '\n' ' '))"
-    grep -E "error: -\[|XCTAssert|Failed to|PASSY-RETYPE|LOGIN-ALERT" "$log" | head -20 >> "$LOG"
+    grep -E "error: -\[|XCTAssert|Failed to|PASSY-RETYPE|LOGIN-ALERT|PASSY-BACKGROUNDED" "$log" | head -20 >> "$LOG"
     # a retry repeats only the failed tests (or the whole step if no test result exists)
     if [ -n "$failed" ]; then
       tests=(); for t in $failed; do tests+=(-only-testing:"$(echo "PassYUITests/$t" | sed 's#PassYUITests/PassYUITests\.#PassYUITests/#')"); done

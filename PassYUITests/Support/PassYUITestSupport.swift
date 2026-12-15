@@ -374,8 +374,23 @@ extension XCTestCase {
                 fab.exists || app.alerts.firstMatch.exists || app.textFields["VerificationCodeEntry"].exists
             }
         }
+        var notForeground = 0
         while Date() < deadline {
             if fab.exists { return }
+            // Another app in front on this simulator (e.g. another project's UI tests on a shared simulator): Pass-Y
+            // is in the background behind its privacy cover and nothing can be found. Fail fast and say so.
+            if app.state != .runningForeground {
+                notForeground += 1
+                print("PASSY-BACKGROUNDED \(notForeground) state=\(app.state.rawValue) load=\(passYLoad())")
+                if notForeground >= 3 {
+                    XCTFail("Pass-Y is not in the foreground (state \(app.state.rawValue)): another app is in front on this "
+                        + "simulator, e.g. UI tests of another project", file: file, line: line)
+                    return
+                }
+                sleep(2)
+                continue
+            }
+            notForeground = 0
             let alert = app.alerts.firstMatch
             if alert.exists {
                 dismissedAlerts += 1
