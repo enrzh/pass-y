@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Built by scripts/home.py: change the texts there. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutzerklärung — Pass-Y</title>
+  <meta name="description" content="Datenschutzerklärung für Pass-Y: kein Konto bei uns, kein Tracking.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Datenschutzerklärung — Pass-Y">
+  <meta property="og:description" content="Datenschutzerklärung für Pass-Y: kein Konto bei uns, kein Tracking.">
+  <meta property="og:image" content="https://enrzh.github.io/pass-y/images/icon.png">
+  <link rel="canonical" href="https://enrzh.github.io/pass-y/privacy.html">
+  <link rel="alternate" hreflang="en" href="en/privacy.html">
+  <link rel="icon" href="images/icon.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt</a>
+  <header class="top"><div class="wrap bar"><a class="brand" href="./"><img src="images/icon.png" width="32" height="32" alt="">Pass-Y</a><nav aria-label="Navigation"><a href="./">Startseite</a><a href="en/privacy.html" hreflang="en">English</a></nav></div></header>
+  <main id="main" class="wrap doc">
+    <h1>Datenschutzerklärung</h1>
+    <p class="meta">Für die App <b>Pass-Y</b> (im App Store „Pass-Y Vaultwarden“) und diese Seite · Stand 28. November 2026</p>
+    <p>Pass-Y ist ein Passwortmanager für iPhone, iPad und Apple Watch, der sich mit einem Server deiner Wahl verbindet. Anbieter der App ist aiity (<a href="https://aiity.de/impressum/">Impressum</a>), Kontakt: support@aiity.de.</p>
+    <p><b>Was der Entwickler erhebt:</b> Nichts. Es gibt keine Konten beim Entwickler, keine Analyse, keine Werbung, kein Tracking und keine Absturzberichte. Der Entwickler erhält keine Daten aus der App.</p>
+    <p><b>Tresor und Server:</b> Konto- und Tresordaten gehen an den Server, dessen Adresse du eingibst (zum Beispiel dein eigener Vaultwarden-Server), und liegen dort sowie für die Offline-Nutzung auf deinem Gerät. Tresorinhalte werden vor dem Hochladen auf deinem Gerät verschlüsselt. Verantwortlich für die Daten auf dem Server ist, wer ihn betreibt. Website-Symbole fragt die App bei deinem Server an; dieser kann dafür einen externen Dienst nutzen. Wählst du bitwarden.com oder bitwarden.eu, gehen deine Daten nach deren Datenschutzbestimmungen an Bitwarden, Inc., samt Gerätekennung (und Push-Token, wenn du Mitteilungen erlaubst); Website-Symbole kommen dann vom Symboldienst von Bitwarden (abschaltbar).</p>
+    <p><b>Optionale Verbindungen,</b> nur wenn du die Funktion nutzt:</p>
+    <ul><li><b>Prüfung auf Datenlecks</b> (Have I Been Pwned): beim Prüfen eines Passworts und bei der Registrierung, wenn die Option aktiv ist. Gesendet werden nur die ersten fünf Zeichen des SHA-1-Hashes, nie das Passwort.</li><li><b>E-Mail-Alias-Dienste</b> (etwa addy.io oder SimpleLogin): nur mit deinem eigenen API-Schlüssel im Benutzernamen-Generator.</li><li><b>Anmeldedienste</b> (etwa Duo oder Single Sign-on), wenn dein Konto sie verwendet.</li><li><b>iCloud:</b> Bei aktivem „Layout in iCloud sichern" werden die Anpassen-Einstellungen (Reihenfolge der Karten, Bereiche, Farben, Ordner-Kennungen, ob Website-Symbole angezeigt werden) in deiner eigenen iCloud gespeichert. Dieser Schalter speichert dort keine Passwörter, Tresoreinträge oder Kontodaten. Jederzeit abschaltbar.</li><li><b>iCloud-Offline-Kopie:</b> siehe unten.</li></ul>
+    <p><b>Verschlüsselte Sicherung:</b> Standardmäßig aus. Schaltest du sie ein, schreibt Pass-Y eine Kopie deines Tresors nur in den Ordner, den du wählst (auf dem Gerät, in iCloud Drive oder bei einem anderen Dateien-Anbieter). Die Datei ist mit deinem Sicherungspasswort verschlüsselt; niemand sonst erhält sie. Das Passwort bleibt im Schlüsselbund dieses Geräts.</p>
+    <p><b>iCloud-Offline-Kopie:</b> Standardmäßig aus. Schaltest du Einstellungen &gt; Tresor &gt; iCloud-Offline-Kopie ein, legt Pass-Y deinen Tresor in der verschlüsselten Form, die auch dein Server hat, im eigenen iCloud-Container der App in deiner iCloud (in Dateien nicht sichtbar) und auf diesem Gerät ab, damit eine Anmeldung deinen Tresor öffnen kann, wenn der Server nicht erreichbar ist. Die Kopie enthält die verschlüsselten Einträge und Ordner, deine verschlüsselten Kontoschlüssel, die Einstellungen der Schlüsselableitung, deine E-Mail-Adresse, die Serveradresse und den Zeitpunkt. Sie öffnet sich nur mit deinem Master-Passwort; sie enthält keinen zusätzlichen Schlüssel, kein Anmelde-Token und keinen Klartext. Anhänge, Sends, Papierkorb und Einträge von Organisationen sind nicht enthalten. Beim Abmelden bleibt sie erhalten; Ausschalten und das Löschen des Kontos löschen sie. Wer deine iCloud-Daten lesen kann und dein Master-Passwort kennt oder errät, kann sie öffnen; wähle daher ein starkes Master-Passwort.</p>
+    <p><b>Änderungen ohne Server:</b> Einträge, die du ohne erreichbaren Server anlegst oder änderst, bleiben verschlüsselt auf dem Gerät, bis sie an deinen Server gesendet sind, auch wenn du dich zwischenzeitlich abmeldest; das Löschen des Kontos entfernt sie.</p>
+    <p><b>Auf dem Gerät:</b> Kamera, NFC, Face ID und Touch ID dienen nur zum Scannen, für Sicherheitsschlüssel und zum Entsperren. Diese Daten verlassen das Gerät nicht. Diagnoseprotokolle bleiben auf dem Gerät, außer du teilst sie selbst.</p>
+    <p><b>Support:</b> Schreibst du an support@aiity.de, werden deine Adresse und Nachricht zur Beantwortung verwendet.</p>
+    <p><b>Deine Kontrolle:</b> Abmelden entfernt die Kontodaten vom Gerät (die iCloud-Offline-Kopie und noch nicht gesendete Änderungen bleiben, siehe oben). Das Konto auf dem Server löschst du unter Einstellungen &gt; Kontosicherheit &gt; Konto löschen. Eine iCloud-Offline-Kopie bleibt nach dem Löschen der App in deiner iCloud, bis du sie löschst (Schalter ausschalten oder in den iOS-Einstellungen unter deinem Namen &gt; iCloud &gt; Speicher verwalten). Für Rechte nach der DSGVO zu Daten, die du an den Entwickler gesendet hast, schreibe an support@aiity.de.</p>
+    <h2>Mitteilungen zu Anmeldeanfragen</h2>
+    <p>Standardmäßig aus. Schaltest du sie ein, sendet Pass-Y Apples Push-Token dieses Geräts an den Server deines Kontos. Nutzt der Server den Push-Relay von Pass-Y, speichert dieser das Token mit deiner Benutzer- und Gerätekennung und schickt Apple je Anmeldeanfrage eine Mitteilung mit festem Text, Benutzerkennung und Anfragekennung. Tresordaten werden nicht gesendet. Beim Ausschalten wird das Token auf deinem Server und im Relay entfernt.</p>
+    <h2>Diese Website</h2><p>Diese Seiten setzen keine Cookies, messen nichts und laden nichts von Dritten. Zum Ausliefern verarbeitet der jeweilige Server (aiity.de oder GitHub Pages) technisch notwendige Verbindungsdaten wie deine IP-Adresse. Passwörter aus dem Generator auf der Startseite entstehen in deinem Browser und werden nicht übertragen.</p>
+  </main>
+  <footer class="foot"><div class="wrap"><p>Pass-Y · Teil von <a href="https://aiity.de/de/">aiity</a></p><nav aria-label="Fußzeile"><a href="https://apps.apple.com/app/id6839952908">App Store</a><a href="https://github.com/enrzh/pass-y">GitHub</a><a href="https://github.com/enrzh/pass-y/blob/main/CHANGELOG.md">Änderungen</a><a href="privacy.html">Datenschutz</a><a href="https://aiity.de/impressum">Impressum</a><a href="mailto:support@aiity.de?subject=Pass-Y">Kontakt</a></nav><p class="note">Pass-Y ist nicht mit Bitwarden, Inc. oder dem Vaultwarden-Projekt verbunden. „Bitwarden“ ist eine Marke von Bitwarden, Inc.</p></div></footer>
+</body>
+</html>

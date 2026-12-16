@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Built by scripts/home.py: change the texts there. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Pass-Y</title>
+  <meta name="description" content="Privacy policy for Pass-Y: no account with us, no tracking.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Privacy Policy — Pass-Y">
+  <meta property="og:description" content="Privacy policy for Pass-Y: no account with us, no tracking.">
+  <meta property="og:image" content="https://enrzh.github.io/pass-y/images/icon.png">
+  <link rel="canonical" href="https://enrzh.github.io/pass-y/en/privacy.html">
+  <link rel="alternate" hreflang="de" href="../privacy.html">
+  <link rel="icon" href="../images/icon.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="wrap bar"><a class="brand" href="./"><img src="../images/icon.png" width="32" height="32" alt="">Pass-Y</a><nav aria-label="Navigation"><a href="./">Home</a><a href="../privacy.html" hreflang="de">Deutsch</a></nav></div></header>
+  <main id="main" class="wrap doc">
+    <h1>Privacy Policy</h1>
+    <p class="meta">For the app <b>Pass-Y</b> (“Pass-Y Vaultwarden” on the App Store) and this website · Effective 28 November 2026</p>
+    <p>Pass-Y is a password manager app for iPhone, iPad and Apple Watch. It connects to a server that you choose. The provider of the app is aiity (<a href="https://aiity.de/impressum/">legal notice</a>), contact: support@aiity.de.</p>
+    <h2>What the developer collects</h2>
+    <p>Nothing. Pass-Y has no developer-run account system, no analytics, no advertising, no tracking and no crash reporting. The developer receives no data from the app.</p>
+    <h2>Your vault and your server</h2>
+    <p>Your account data and vault are sent to the server whose address you enter (for example your own Vaultwarden server) and are stored there and, for offline use, on your device. Vault contents are encrypted on your device before they are uploaded. Whoever runs the server is responsible for the data held there. If your server shows website icons, the app asks your server for them, and your server may ask an external icon service. If you choose bitwarden.com or bitwarden.eu, your data goes to Bitwarden, Inc. under their privacy policy, including a device identifier (and the push token if you allow notifications), and website icons are requested from Bitwarden's icon service (you can switch website icons off).</p>
+    <h2>Optional connections to other services</h2>
+    <p>These happen only when you use the feature:</p>
+    <ul><li><b>Password breach check</b> (Have I Been Pwned, <code>api.pwnedpasswords.com</code>): when you check a password, and during account registration if the option is on. Only the first five characters of the password's SHA-1 hash are sent, never the password.</li><li><b>Email alias services</b> (for example addy.io or SimpleLogin): only if you set up the username generator with your own API key for such a service. The key and the alias request go to that service.</li><li><b>Sign-in providers</b> (for example Duo or your single sign-on provider): when your account uses them.</li><li><b>iCloud</b>: if you switch on "Sync layout with iCloud", the Customize settings of the app (card order, sections, colours, folder identifiers, whether website icons are shown) are stored in your own iCloud account. This switch stores no passwords, vault items or account data there. You can switch it off at any time.</li><li><b>iCloud offline copy</b>: see below.</li></ul>
+    <p>Each of these services has its own privacy policy.</p>
+    <h2>Encrypted backup</h2>
+    <p>Off by default. If you switch on Settings &gt; Vault &gt; Encrypted backup, Pass-Y writes a copy of your vault only to the folder you pick (on your device, in iCloud Drive or another Files provider you choose). The file is encrypted with the backup password you set; nothing else receives it. The backup password stays in this device's keychain.</p>
+    <h2>iCloud offline copy</h2>
+    <p>Off by default. If you switch on Settings &gt; Vault &gt; iCloud offline copy, Pass-Y stores your vault in the encrypted form your server already holds in the app's own iCloud container of your iCloud account (not visible in Files) and on this device, so a login can open your vault when the server cannot be reached. The copy contains the encrypted items and folders, your encrypted account keys, the key derivation settings, your e-mail address, the server address and the time of the copy. It opens only with your master password; there is no extra key and no sign-in token in it, and no plain text. Attachments, Sends, the trash and organization items are not included. Logging out keeps the copy; switching it off and deleting your account delete it. Anyone who can read your iCloud data and knows or guesses your master password can open it, so use a strong master password.</p>
+    <h2>Changes made while the server is unreachable</h2>
+    <p>Items you add or edit while your server cannot be reached are kept encrypted on this device until they are sent to your server, also if you log out meanwhile; deleting your account removes them.</p>
+    <h2>On your device</h2>
+    <p>Camera, NFC, Face ID and Touch ID are used only for scanning codes and cards, security keys and unlocking. This data does not leave your device. Diagnostic logs stay on the device unless you share them yourself.</p>
+    <h2>Support</h2>
+    <p>If you write to support@aiity.de, your email address and message are used to answer you.</p>
+    <h2>Notifications about login requests</h2>
+    <p>Off by default. If you switch it on, Pass-Y sends Apple's push token for this device to the server of your account. If that server uses the Pass-Y push relay, the relay stores the token with your user and device ids and, for each login request, sends Apple a notification with a fixed text, the user id and the request id. No vault data is sent. Switching it off removes the token from your server and the relay.</p>
+    <h2>Your control</h2>
+    <p>Remove an account in the app (log out) to delete its data from the device (the iCloud offline copy and changes not yet sent stay, see above). Delete your account on the server in Settings &gt; Account security &gt; Delete account. Deleting the app removes its local data; an iCloud offline copy stays in your iCloud until you delete it (turn the switch off, or in the iOS Settings under your name &gt; iCloud &gt; Manage storage). For rights under the GDPR concerning data you sent to the developer, write to support@aiity.de.</p>
+    <h2>Changes</h2>
+    <p>Changes to this policy are published in this file; its history is public in the repository.</p>
+    <h2>This website</h2><p>These pages set no cookies, measure nothing and load nothing from third parties. To deliver them, the server in question (aiity.de or GitHub Pages) processes technically necessary connection data such as your IP address. Passwords from the generator on the home page are made in your browser and are not transmitted.</p>
+  </main>
+  <footer class="foot"><div class="wrap"><p>Pass-Y · Part of <a href="https://aiity.de/">aiity</a></p><nav aria-label="Footer"><a href="https://apps.apple.com/app/id6839952908">App Store</a><a href="https://github.com/enrzh/pass-y">GitHub</a><a href="https://github.com/enrzh/pass-y/blob/main/CHANGELOG.md">Changelog</a><a href="privacy.html">Privacy</a><a href="https://aiity.de/impressum">Legal notice</a><a href="mailto:support@aiity.de?subject=Pass-Y">Contact</a></nav><p class="note">Pass-Y is not affiliated with Bitwarden, Inc. or the Vaultwarden project. “Bitwarden” is a trademark of Bitwarden, Inc.</p></div></footer>
+</body>
+</html>
