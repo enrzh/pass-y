@@ -30,6 +30,7 @@ HOME = ("Tresor mit Karten, Ordnern und Suche", "The vault with cards, folders a
 DARK = ("Der Tresor im dunklen Modus", "The vault in dark mode")
 CODES = ("Liste der Verifizierungscodes mit Restzeit", "List of verification codes with the time left")
 LOGIN = ("Ein Login mit Passwort, Verifizierungscode und Website", "A login with password, verification code and website")
+CUSTOMIZE = ("Die Seite „Anpassen“ mit Vorschau, Kartenfarben und Listen", "The Customize page with its preview, card colors and lists")
 COLORS = ("Der Tresor mit farbigen Karten", "The vault with colored cards")
 
 # Tiles: drawing, id of the section it opens (index), headline, text.
@@ -46,7 +47,7 @@ TILES = [
 SECTIONS = [
     ("tresor", "vault", ("Tresor", "Vault"), ("Alles an seinem Platz", "Everything in its place"),
      ("Der Tresor sieht aus, wie du es vom iPhone kennst, und du bestimmst, was oben steht.", "The vault looks the way you know from iPhone, and you decide what comes first."),
-     [("home", HOME), ("colors", COLORS)], [
+     [("colors", COLORS), ("customize", CUSTOMIZE)], [
         (("Mehr als Logins", "More than logins"), ("Karten, Identitäten, sichere Notizen und SSH-Schlüssel, dazu Anhänge.", "Cards, identities, secure notes and SSH keys, plus attachments.")),
         (("Finden", "Find"), ("Suche, Ordner und Favoriten. Was du löschst, liegt erst im Papierkorb.", "Search, folders and favorites. What you delete goes to the trash first.")),
         (("„Anpassen“", "Customize"), ("Wähle, was als Karte erscheint, in welcher Reihenfolge und in welchen Farben. Leere Karten blenden sich aus.", "Choose what shows as a card, in which order and in which colors. Empty cards stay hidden.")),
@@ -154,7 +155,13 @@ def page(lang, title, description, body, nav, other, home=False, twin=""):
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
-  <meta property="og:image" content="https://enrzh.github.io/pass-y/images/icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{here}">
+  <meta property="og:image" content="https://enrzh.github.io/pass-y/images/{lang}/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{t(META["title"])}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{here}">
   <link rel="alternate" hreflang="{"en" if n == 0 else "de"}" href="{other}">
   <link rel="icon" href="{base}images/icon.png">
