@@ -63,6 +63,10 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
     /// Skipped: URIs with match `.never`, regular expressions and non-web schemes (`androidapp://`, `iosapp://`),
     /// which iOS cannot match against a website or an app's associated domain. A bare host such as `example.com`
     /// gets `https://`, so iOS can read its domain.
+    ///
+    /// Addresses matched by domain or host (also the default) are registered as a domain with the host only, so the
+    /// scheme, port and path of the saved address do not matter (as upstream, PM-47259). Exact and "starts with" keep
+    /// the whole address, and so do IP addresses and names without a dot (`localhost`, `nas`): they are no domains.
     private func serviceIdentifiers(of cipher: CipherView) -> [ASCredentialServiceIdentifier] {
         var seen = Set<String>()
         return (cipher.login?.uris ?? []).compactMap { loginUri -> ASCredentialServiceIdentifier? in
@@ -86,8 +90,26 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
             } else {
                 identifier = "https://" + raw
             }
+            if let host = Self.domainToRegister(address: identifier, match: loginUri.match) {
+                guard seen.insert(host).inserted else { return nil }
+                return ASCredentialServiceIdentifier(identifier: host, type: .domain)
+            }
             guard seen.insert(identifier).inserted else { return nil }
             return ASCredentialServiceIdentifier(identifier: identifier, type: .URL)
+        }
+    }
+
+    /// The lowercased host of a web address that is matched by domain or host, `nil` for the other match types,
+    /// IP addresses, names without a dot and an address without a readable host.
+    private static func domainToRegister(address: String, match: BitwardenSdk.UriMatchType?) -> String? {
+        switch match {
+        case .domain, .host, nil:
+            guard let host = URL(string: address)?.host?.lowercased(), !host.contains(":") else { return nil }
+            let labels = host.split(separator: ".")
+            guard labels.count > 1, labels.last?.contains(where: \.isLetter) == true else { return nil }
+            return host
+        case .exact, .never, .regularExpression, .startsWith:
+            return nil
         }
     }
 
