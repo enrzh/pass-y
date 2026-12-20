@@ -4,6 +4,11 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## v1.32.8 (build 25) - AutoFill suggestions for the whole website
+
+- AutoFill: logins with the default, domain or host match are registered with iOS as a domain (`github.com`) instead of the full address. iOS suggests them above the keyboard on every page of that site, whatever the path, port or scheme (upstream PM-47259). Tested on an iPhone Air: a login for `https://github.com/enterprise/plans` is suggested on `github.com/login`.
+- Exact, starts-with and regular-expression matches, IP addresses and dotless names (`localhost`) still register the full address.
+
 ## v1.32.7 (build 24) - offline copy: the vault locks and Face ID unlocks it
 
 - Vault opened from the iCloud offline copy (server not reachable): it now locks with the session timeout. Before, such an account counted as logged out (no server session) and the timeout check skipped it, so the vault stayed open until the app was closed.
