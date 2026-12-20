@@ -10,8 +10,8 @@ import Testing
 
 /// Property tests for the keyboard (QuickType) suggestions: one identity per web address of a login.
 ///
-/// Guards ca38033e2 "Keyboard suggestions for every web address": every web URI gets an identity, bare hosts get
-/// `https://`, app links, regular expressions and "never" URIs are skipped, no duplicates, order of the URIs kept.
+/// Guards ca38033e2 "Keyboard suggestions for every web address": every web URI gets an identity (the host for domain
+/// and host matches, otherwise the whole address), bare hosts get `https://`, app links, regular expressions and "never" URIs are skipped, no duplicates, order of the URIs kept.
 struct CredentialIdentityFactoryPropertyTests {
     // MARK: Types
 
@@ -26,7 +26,8 @@ struct CredentialIdentityFactoryPropertyTests {
         var uri: String?
         var match: BitwardenSdk.UriMatchType?
 
-        /// The identifier the factory has to create (`nil`: none). Bare hosts get `https://`, spaces around are trimmed.
+        /// The identifier the factory has to create (`nil`: none): the lowercased host for domain, host and default
+        /// matches, otherwise the trimmed address with `https://` for bare hosts.
         var expectedIdentifier: String?
 
         /// Whether the factory has to create an identity for it.
@@ -78,11 +79,13 @@ struct CredentialIdentityFactoryPropertyTests {
         case .whitespace: uri = "   "
         }
         // Spaces around a web address are trimmed.
-        let expected: String? = switch kind {
+        let address: String? = switch kind {
         case .https, .http, .upperCaseScheme: uri
         case .bare, .bareWithPath, .bareWithEmbeddedScheme: uri.map { "https://" + $0 }
         default: nil
         }
+        let isDomain = match == nil || match == .domain || match == .host
+        let expected = address.map { isDomain ? host : $0 }
         let padded = (rng.bool(chance: 0.2) && kind != .empty && kind != .whitespace) ? uri.map { " \($0) " } : uri
         return GeneratedUri(kind: kind, uri: padded, match: match, expectedIdentifier: expected)
     }
@@ -101,8 +104,7 @@ struct CredentialIdentityFactoryPropertyTests {
 
     // MARK: Tests
 
-    /// Guards ca38033e2: the password identities are exactly the suggested URIs, in order, trimmed, `https://` for bare
-    /// hosts, without duplicates.
+    /// Guards ca38033e2: the password identities are exactly the suggested URIs, in order, without duplicates.
     @Test
     @available(iOS 18.0, *)
     func passwordIdentitiesCoverEveryWebUriInOrder() async {
@@ -156,14 +158,14 @@ struct CredentialIdentityFactoryPropertyTests {
         )
     }
 
-    /// Guards ca38033e2: nothing is created for a login without user name, and every identifier is a URL iOS can read
-    /// a host from.
+    /// Guards ca38033e2: nothing is created for a login without user name, and every identifier is a host or a URL
+    /// iOS can read a host from.
     @Test
     @available(iOS 18.0, *)
     func identifiersAreReadableWebAddresses() async {
         let factory = DefaultCredentialIdentityFactory()
         await forAll(
-            "ca38033e2: identifiers are http(s) URLs with a host",
+            "ca38033e2: identifiers are hosts or http(s) URLs with a host",
             cases: 1000,
             generate: { rng in (rng.array(length: 0 ... 8, Self.generateUri), rng.optional { $0.pick(["", "bob"]) }) },
             shrink: { input in Shrink.array(input.0).map { ($0, input.1) } },
@@ -176,6 +178,9 @@ struct CredentialIdentityFactoryPropertyTests {
                 if username?.isEmpty != false { return identities.isEmpty }
                 return identities.allSatisfy { identity in
                     let identifier = identity.serviceIdentifier.identifier
+                    if identity.serviceIdentifier.type == .domain {
+                        return URL(string: "https://" + identifier)?.host == identifier
+                    }
                     guard identity.serviceIdentifier.type == .URL, let url = URL(string: identifier) else { return false }
                     return ["http", "https"].contains(url.scheme?.lowercased() ?? "") && url.host?.isEmpty == false
                 }

@@ -52,17 +52,17 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let passwordIdentity = try XCTUnwrap(identities[1] as? ASPasswordCredentialIdentity)
 
         XCTAssertEqual(oneTimeCodeIdentity.label, expectedName)
-        XCTAssertEqual(oneTimeCodeIdentity.serviceIdentifier.identifier, expectedUri)
+        XCTAssertEqual(oneTimeCodeIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(
             oneTimeCodeIdentity.serviceIdentifier.type,
-            ASCredentialServiceIdentifier.IdentifierType.URL,
+            ASCredentialServiceIdentifier.IdentifierType.domain,
         )
         XCTAssertEqual(oneTimeCodeIdentity.recordIdentifier, cipher.id)
 
-        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, expectedUri)
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(
             passwordIdentity.serviceIdentifier.type,
-            ASCredentialServiceIdentifier.IdentifierType.URL,
+            ASCredentialServiceIdentifier.IdentifierType.domain,
         )
         XCTAssertEqual(passwordIdentity.user, expectedUsername)
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
@@ -99,17 +99,17 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let passwordIdentity = try XCTUnwrap(identities[1] as? ASPasswordCredentialIdentity)
 
         XCTAssertEqual(oneTimeCodeIdentity.label, expectedName)
-        XCTAssertEqual(oneTimeCodeIdentity.serviceIdentifier.identifier, expectedUri)
+        XCTAssertEqual(oneTimeCodeIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(
             oneTimeCodeIdentity.serviceIdentifier.type,
-            ASCredentialServiceIdentifier.IdentifierType.URL,
+            ASCredentialServiceIdentifier.IdentifierType.domain,
         )
         XCTAssertEqual(oneTimeCodeIdentity.recordIdentifier, cipher.id)
 
-        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, expectedUri)
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(
             passwordIdentity.serviceIdentifier.type,
-            ASCredentialServiceIdentifier.IdentifierType.URL,
+            ASCredentialServiceIdentifier.IdentifierType.domain,
         )
         XCTAssertEqual(passwordIdentity.user, expectedUsername)
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
@@ -138,10 +138,10 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let oneTimeCodeIdentity = try XCTUnwrap(identities[0] as? ASOneTimeCodeCredentialIdentity)
 
         XCTAssertEqual(oneTimeCodeIdentity.label, expectedName)
-        XCTAssertEqual(oneTimeCodeIdentity.serviceIdentifier.identifier, expectedUri)
+        XCTAssertEqual(oneTimeCodeIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(
             oneTimeCodeIdentity.serviceIdentifier.type,
-            ASCredentialServiceIdentifier.IdentifierType.URL,
+            ASCredentialServiceIdentifier.IdentifierType.domain,
         )
         XCTAssertEqual(oneTimeCodeIdentity.recordIdentifier, cipher.id)
     }
@@ -168,10 +168,10 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(identities.count, 1)
         let passwordIdentity = try XCTUnwrap(identities[0] as? ASPasswordCredentialIdentity)
 
-        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, expectedUri)
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(
             passwordIdentity.serviceIdentifier.type,
-            ASCredentialServiceIdentifier.IdentifierType.URL,
+            ASCredentialServiceIdentifier.IdentifierType.domain,
         )
         XCTAssertEqual(passwordIdentity.user, expectedUsername)
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
@@ -357,8 +357,8 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let passwordIdentity = try XCTUnwrap(
             subject.tryCreatePasswordCredentialIdentity(from: cipher),
         )
-        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, expectedUri)
-        XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
         XCTAssertEqual(passwordIdentity.user, expectedUsername)
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
     }
@@ -466,6 +466,7 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                     .fixture(uri: "https://login.example.com/signin", match: .host),
                     .fixture(uri: "^https://.*\\.example\\.net$", match: .regularExpression),
                     .fixture(uri: "http://intranet.local", match: .startsWith),
+                    .fixture(uri: "example.net/login", match: .exact),
                     .fixture(uri: "iosapp://de.example", match: .exact),
                 ],
                 username: "user",
@@ -476,15 +477,42 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
 
         let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
 
-        let expected = ["https://login.example.com/signin", "https://example.org", "http://intranet.local"]
+        let expected = ["login.example.com", "example.org", "http://intranet.local", "https://example.net/login"]
         let codes = identities.compactMap { $0 as? ASOneTimeCodeCredentialIdentity }
         let passwords = identities.compactMap { $0 as? ASPasswordCredentialIdentity }
-        XCTAssertEqual(identities.count, 6)
+        XCTAssertEqual(identities.count, 8)
         XCTAssertEqual(codes.map(\.serviceIdentifier.identifier), expected)
         XCTAssertEqual(passwords.map(\.serviceIdentifier.identifier), expected)
         XCTAssertEqual(Set(passwords.map(\.user)), ["user"])
         XCTAssertEqual(Set(passwords.map(\.recordIdentifier)), [cipher.id])
-        XCTAssertTrue(passwords.allSatisfy { $0.serviceIdentifier.type == .URL })
+        XCTAssertEqual(passwords.map(\.serviceIdentifier.type), [.domain, .domain, .URL, .URL])
+    }
+
+    /// Addresses matched by domain or host are registered with the lowercased host only: scheme, port and path are
+    /// dropped, and addresses that differ only in them become one identity. IP addresses and names without a dot are
+    /// no domains and keep the whole address.
+    func test_createCredentialIdentities_domainWithoutSchemePortAndPath() async throws {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "http://Vault.Example.com:8443/#/login", match: nil),
+                    .fixture(uri: "https://vault.example.com", match: .domain),
+                    .fixture(uri: "192.168.1.20:5000/web", match: .host),
+                    .fixture(uri: "localhost:8080", match: nil),
+                    .fixture(uri: "http://[fd00::1]:8080/", match: nil),
+                ],
+                username: "user",
+            ),
+        )
+
+        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: false)
+
+        XCTAssertEqual(
+            identities.map(\.serviceIdentifier.identifier),
+            ["vault.example.com", "https://192.168.1.20:5000/web", "https://localhost:8080", "http://[fd00::1]:8080/"],
+        )
+        XCTAssertEqual(identities.map(\.serviceIdentifier.type), [.domain, .URL, .URL, .URL])
     }
 
     /// `createCredentialIdentities(from:)` creates nothing when the login only has app links.
@@ -518,6 +546,6 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
 
         let identity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
 
-        XCTAssertEqual(identity.serviceIdentifier.identifier, "https://example.com")
+        XCTAssertEqual(identity.serviceIdentifier.identifier, "example.com")
     }
 } // swiftlint:disable:this file_length
