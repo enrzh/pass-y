@@ -1,5 +1,11 @@
 <p align="center"><img src="Branding/passy-logo-512.png" width="128" alt="Pass-Y logo"></p>
 
+<p align="center">
+  <a href="https://apps.apple.com/app/id6839952908">
+    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" height="48" alt="Download Pass-Y on the App Store">
+  </a>
+</p>
+
 # Pass-Y
 
 Pass-Y is an open-source, native password manager for iPhone and iPad. It is a pure client for
