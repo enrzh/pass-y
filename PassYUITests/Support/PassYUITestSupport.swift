@@ -462,6 +462,12 @@ extension XCTestCase {
                 unlockPw.replaceText(TestAccount.password, file: file, line: line)
                 app.buttons["UnlockVaultButton"].tap()
                 settle()
+            } else if !fab.exists, unlockPw.exists, unlockPw.isHittable {
+                // At the largest text sizes the Unlock button is below the fold (a form builds its rows lazily): the
+                // keyboard's Go key unlocks too.
+                unlockPw.replaceText(TestAccount.password, file: file, line: line)
+                unlockPw.typeText("\n")
+                settle()
             }
             usleep(500_000)
         }
