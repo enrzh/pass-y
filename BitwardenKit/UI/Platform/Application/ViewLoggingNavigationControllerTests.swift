@@ -36,6 +36,19 @@ class ViewLoggingNavigationControllerTests: BitwardenTestCase {
         XCTAssertIdentical(subject.presentationController?.delegate, subject)
     }
 
+    /// `maximumContentWidth` insets the pages equally on a wider window and not at all on a narrower one.
+    @MainActor
+    func test_maximumContentWidth() {
+        subject.maximumContentWidth = 1032
+        for (width, inset) in [(1376, 172), (1210, 89), (1032, 0), (402, 0)] as [(CGFloat, CGFloat)] {
+            subject.view.frame = CGRect(x: 0, y: 0, width: width, height: 1000)
+            subject.view.setNeedsLayout()
+            subject.view.layoutIfNeeded()
+            XCTAssertEqual(subject.additionalSafeAreaInsets.left, inset, "width \(width)")
+            XCTAssertEqual(subject.additionalSafeAreaInsets.right, inset, "width \(width)")
+        }
+    }
+
     /// `dismiss(animated:completion:)` logs the dismissed view.
     @MainActor
     func test_dismiss() {

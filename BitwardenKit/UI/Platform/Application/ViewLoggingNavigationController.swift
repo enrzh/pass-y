@@ -22,6 +22,13 @@ public class ViewLoggingNavigationController: UINavigationController,
     /// UIKit publishes no KVO for pushes, so the shell uses this instead of polling the stack.
     public var stackChanged: (() -> Void)?
 
+    /// The widest the pages get, `nil` for no limit. On a wider window (iPad landscape) the left and right safe area
+    /// grows equally, as beside an iPhone's camera in landscape: bar buttons, large title and content move in
+    /// together and stay aligned, the page background still reaches the edges.
+    public var maximumContentWidth: CGFloat? {
+        didSet { viewIfLoaded?.setNeedsLayout() }
+    }
+
     // MARK: Initialization
 
     /// Initialize a `ViewLoggingNavigationController`.
@@ -44,6 +51,16 @@ public class ViewLoggingNavigationController: UINavigationController,
         super.viewDidLoad()
         delegate = self
         presentationController?.delegate = self
+    }
+
+    override public func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard let maximumContentWidth else { return }
+        let inset = max(0, ((view.bounds.width - maximumContentWidth) / 2).rounded(.down))
+        if additionalSafeAreaInsets.left != inset || additionalSafeAreaInsets.right != inset {
+            additionalSafeAreaInsets.left = inset
+            additionalSafeAreaInsets.right = inset
+        }
     }
 
     // MARK: UINavigationController
