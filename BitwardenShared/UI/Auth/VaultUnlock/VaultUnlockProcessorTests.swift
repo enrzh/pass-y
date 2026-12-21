@@ -462,6 +462,8 @@ class VaultUnlockProcessorTests: BitwardenTestCase { // swiftlint:disable:this t
         subject.state.shouldFocusPasswordOrPinField = false
         await subject.perform(.unlockVault)
 
+        XCTAssertFalse(subject.state.shouldFocusPasswordOrPinField, "no focus request while the alert is up")
+        coordinator.alertOnDismissed?()
         XCTAssertTrue(subject.state.shouldFocusPasswordOrPinField)
 
         let alert = try XCTUnwrap(coordinator.alertShown.last)
@@ -502,7 +504,9 @@ class VaultUnlockProcessorTests: BitwardenTestCase { // swiftlint:disable:this t
         let alert = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(alert.title, Localizations.anErrorHasOccurred)
         XCTAssertEqual(alert.message, Localizations.invalidMasterPassword)
-        // A failed attempt focuses the field again (as before the unlock).
+        // A failed attempt focuses the field again (as before the unlock), once the alert is gone.
+        XCTAssertFalse(subject.state.shouldFocusPasswordOrPinField, "no focus request while the alert is up")
+        coordinator.alertOnDismissed?()
         XCTAssertTrue(subject.state.shouldFocusPasswordOrPinField)
     }
 
