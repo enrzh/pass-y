@@ -78,8 +78,10 @@ rules are **not checkable** here.
 
 Only cipher ids are stored, per user in the app settings of the device (`passYRecentlyUsedCipherIds_<userId>`), never in
 the layout preferences that iCloud mirrors; they are removed on every logout and account deletion
-(`StateServiceTests.test_logoutAccount_recentlyUsed`). That the AutoFill extension never records (it opens items through
-the same coordinator, guarded by `isInAppExtension`) is **not checkable** in the unit tests.
+(`StateServiceTests.test_logoutAccount_recentlyUsed`). Opening an item records it, an app extension (AutoFill opens
+items through the same coordinator) never does (`VaultCoordinatorTests.test_navigateTo_viewItem_recordsRecentlyUsed`,
+`..._inExtension_doesNotRecordRecentlyUsed`); the real extension process is **not checked** (unit tests use a mock
+`isInAppExtension`).
 
 ### Offline copy (`cafc2097b`, `a901c2ac0`)
 

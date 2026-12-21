@@ -14,7 +14,7 @@ import XCTest
 
 /// Customize: the screen itself (also at an accessibility text size) and the vault home in four configurations
 /// (defaults, filled cards with a folder card, types as folder rows with a folder card and hidden sections, "Recently
-/// used" with a collapsed section). Light and dark, rendered in a key window.
+/// used" with collapsed sections, also at an accessibility text size). Light and dark, rendered in a key window.
 class CustomizeScreenSnapshotTests: BitwardenTestCase {
     // MARK: Helpers
 
@@ -148,6 +148,15 @@ class CustomizeScreenSnapshotTests: BitwardenTestCase {
     @MainActor
     func test_snapshot_home_recentlyUsedAndCollapsed() {
         snap(home(.default, recentlyUsed: true, collapsedSectionIds: ["Favorites", "Folders"]))
+    }
+
+    /// The same home at the largest accessibility text size: the chevron tile grows with the header text.
+    @MainActor
+    func test_snapshot_home_recentlyUsedAndCollapsed_largeText() {
+        assertSnapshot(
+            of: home(.default, recentlyUsed: true, collapsedSectionIds: ["Favorites", "Folders"]),
+            as: .tallPortraitAX5(heightMultiple: 2.5, drawHierarchyInKeyWindow: true),
+        )
     }
 
     /// The home with the default preferences (today's look).

@@ -35,6 +35,9 @@ struct PassYSectionHeader: View {
     /// Toggles the section (collapsible sections only).
     var toggle: (() -> Void)?
 
+    /// The side of the round chevron tile (grows with the header text).
+    @ScaledMetric(relativeTo: .subheadline) private var chevronTileSide: CGFloat = 24
+
     /// Whether the header is drawn as the only row of a collapsed card (primary title colour, row insets of the list
     /// cell) instead of above the card.
     var isCardRow = false
@@ -108,11 +111,11 @@ struct PassYSectionHeader: View {
                     .foregroundStyle(isCardRow ? Color.secondary : Color(.label).opacity(0.75))
             }
             Image(systemName: "chevron.down")
-                .font(.caption.weight(.bold))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(isExpanded ? 0 : -90))
                 .animation(.snappy, value: isExpanded)
-                .frame(width: Self.chevronTileSide, height: Self.chevronTileSide)
+                .frame(width: chevronTileSide, height: chevronTileSide)
                 .background(Color(.tertiarySystemFill), in: Circle())
         }
         .textCase(nil)
@@ -122,9 +125,6 @@ struct PassYSectionHeader: View {
         .frame(maxWidth: .infinity, minHeight: isCardRow ? PassYDesign.Row.minHeight : Self.minimumHeight)
         .contentShape(Rectangle())
     }
-
-    /// The side of the round chevron tile.
-    private static let chevronTileSide: CGFloat = 24
 
     /// The minimum height of a collapsible header above its card (the minimum touch target).
     private static let minimumHeight: CGFloat = 44
