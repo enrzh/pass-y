@@ -4,6 +4,15 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - small redesign
+
+- Home: new section "Recently used" with the last items opened in the app (up to 5). Only item ids are kept, per account on the device; they are not sent to the server, not part of the iCloud layout and removed on logout. Hide, collapse or move it in Customize › Sections.
+- Home: section headers show a chevron in a round field; a collapsed section is a white card row, so it reads as a control.
+- Customize: the preview is about a third of the screen (one row of cards, one folder row, one item row).
+- Item view and Send view: every row shows its label small above the value, the value is the prominent part. Long user names and addresses fit.
+- Item view: "Check password for data breaches" has its own card below the credentials and is in the password row's long-press menu.
+- Item view: compact header, icon beside name and folder (before: centered under a large icon).
+
 ## v1.32.8 (build 25) - AutoFill suggestions for the whole website
 
 - AutoFill: logins with the default, domain or host match are registered with iOS as a domain (`github.com`) instead of the full address. iOS suggests them above the keyboard on every page of that site, whatever the path, port or scheme (upstream PM-47259). Tested on an iPhone Air: a login for `https://github.com/enterprise/plans` is suggested on `github.com/login`.
