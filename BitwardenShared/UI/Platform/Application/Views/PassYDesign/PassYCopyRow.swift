@@ -270,7 +270,12 @@ struct PassYValueText: View {
     var body: some View {
         Group {
             if isMasked {
+                // One line, never truncated: the mask has 8 dots and only shrinks on a very narrow row. A wrappable
+                // mask was reported by the accessibility audit as "may be clipped at larger Dynamic Type sizes" (it
+                // measures the spoken label, "Password is not visible, tap to show.", against the 84 pt mask).
                 Text(Self.mask)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .accessibilityLabel(Localizations.passwordIsNotVisibleTapToShow)
             } else if tintsCharacters {
                 Text(Self.tinted(value))
