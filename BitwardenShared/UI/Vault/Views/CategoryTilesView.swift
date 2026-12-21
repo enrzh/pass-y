@@ -140,6 +140,9 @@ struct CategoryTile: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
+    /// Dynamic Type scale of the symbol tile (as in `PassYIconTile`).
+    @ScaledMetric(relativeTo: .body) private var symbolScale: CGFloat = 1
+
     private var isFilled: Bool { colors == .filled }
 
     var body: some View {
@@ -164,10 +167,13 @@ struct CategoryTile: View {
     /// A rounded-square symbol tile: a soft tint of the category color (the shape of the item icons in the lists), or
     /// a white symbol on a light veil of the filled card.
     private var symbol: some View {
-        Image(systemName: group.tileSymbol)
+        let side = PassYDesign.IconSize.scaled(36, by: symbolScale)
+        return Image(systemName: group.tileSymbol)
             .font(.body.weight(.semibold))
+            // The tile grows up to 1.6 times (about AX1); a symbol that grew further spilled over its edge.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(isFilled ? Color.white : group.tileSymbolColor(for: colorScheme))
-            .frame(width: 36, height: 36)
+            .frame(width: side, height: side)
             .background(
                 isFilled ? Color.white.opacity(0.2) : group.tileColor.opacity(colorScheme == .dark ? 0.24 : 0.14),
                 in: RoundedRectangle(cornerRadius: 10, style: .continuous),

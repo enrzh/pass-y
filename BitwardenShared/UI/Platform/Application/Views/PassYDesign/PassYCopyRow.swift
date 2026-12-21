@@ -283,6 +283,7 @@ struct PassYValueText: View {
                     .speechSpellsOutCharacters(spellsOut)
             } else {
                 Text(value)
+                    .passYNoHyphenation(of: value)
                     .speechSpellsOutCharacters(spellsOut)
             }
         }
@@ -305,6 +306,27 @@ struct PassYValueText: View {
             result.append(part)
         }
         return result
+    }
+}
+
+// MARK: - Text without hyphenation
+
+extension View {
+    /// Wraps user names, addresses and URLs without adding a hyphen: the system hyphenates like prose, so at large
+    /// text sizes "octo@example.test" read "octo@exam-ple.test" and the hyphen looked like a part of the value.
+    ///
+    /// The text is typeset as "no linguistic content" (`zxx`), the string itself stays as it is. ASCII values only:
+    /// the language also picks the glyph variants of Chinese and Japanese text.
+    ///
+    /// - Parameters:
+    ///   - value: The text shown.
+    ///   - isEnabled: Whether the text is a value and not prose.
+    ///
+    func passYNoHyphenation(of value: String, isEnabled: Bool = true) -> some View {
+        typesettingLanguage(
+            .explicit(Locale.Language(identifier: "zxx")),
+            isEnabled: isEnabled && value.utf8.allSatisfy { $0 < 128 },
+        )
     }
 }
 
