@@ -43,10 +43,27 @@ struct PassYIconButton: View {
                 .font(.body)
                 .foregroundStyle(role == .destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(.tint))
                 .frame(minWidth: 28, minHeight: 28)
-                .contentShape(Rectangle())
+                .passYCompactHitArea()
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(title)
+    }
+}
+
+// MARK: - Hit area
+
+/// The touch area of a symbol button: 6 pt wider on each side and 8 pt higher than the symbol's frame.
+private struct PassYCompactHitShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(rect.insetBy(dx: -6, dy: -8))
+    }
+}
+
+extension View {
+    /// Enlarges the touch area of a 28 pt symbol inside a row to 40 by 44 pt without moving anything: the symbols of a
+    /// row are 12 pt apart, so their areas meet but do not overlap.
+    func passYCompactHitArea() -> some View {
+        contentShape(PassYCompactHitShape())
     }
 }
 

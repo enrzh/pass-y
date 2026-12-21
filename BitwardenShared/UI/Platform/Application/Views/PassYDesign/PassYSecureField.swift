@@ -214,7 +214,7 @@ struct PassYRevealButton: View {
                 // Explicit colour: a borderless button would tint `.secondary`.
                 .foregroundStyle(Color.secondary)
                 .frame(minWidth: 28, minHeight: 28)
-                .contentShape(Rectangle())
+                .passYCompactHitArea()
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(label)
