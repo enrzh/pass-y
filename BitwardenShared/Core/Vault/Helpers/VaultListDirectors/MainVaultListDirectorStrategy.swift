@@ -18,23 +18,38 @@ struct MainVaultListDirectorStrategy: VaultListDirectorStrategy {
     let folderService: FolderService
     /// The helper used to prepare data for the vault list builder.
     let vaultListDataPreparator: VaultListDataPreparator
+    /// The service that holds the "Recently used" cipher ids (Pass-Y); `nil`: no such section.
+    var stateService: StateService?
 
     func build(
         filter: VaultListFilter,
     ) async throws -> AsyncThrowingPublisher<AnyPublisher<VaultListData, Error>> {
-        try await Publishers.CombineLatest3(
+        try await Publishers.CombineLatest4(
             cipherService.ciphersPublisher(),
             collectionService.collectionsPublisher(),
             folderService.foldersPublisher(),
+            recentlyUsedCipherIdsPublisher(filter: filter),
         )
-        .asyncTryMap { ciphers, collections, folders in
-            try await build(from: ciphers, collections: collections, folders: folders, filter: filter)
+        .asyncTryMap { ciphers, collections, folders, recentlyUsedCipherIds in
+            var filter = filter
+            filter.recentlyUsedCipherIds = recentlyUsedCipherIds
+            return try await build(from: ciphers, collections: collections, folders: folders, filter: filter)
         }
         .eraseToAnyPublisher()
         .values
     }
 
     // MARK: Private methods
+
+    /// The "Recently used" ids of the active account when the filter asks for the section (the list is built again
+    /// when the user opened an item), a single empty list otherwise.
+    private func recentlyUsedCipherIdsPublisher(filter: VaultListFilter) async -> AnyPublisher<[String], Error> {
+        guard filter.options.contains(.addRecentlyUsedSection),
+              let publisher = try? await stateService?.recentlyUsedCipherIdsPublisher() else {
+            return Just([]).setFailureType(to: Error.self).eraseToAnyPublisher()
+        }
+        return publisher.setFailureType(to: Error.self).eraseToAnyPublisher()
+    }
 
     /// Builds the vault list sections.
     /// - Parameters:
@@ -64,6 +79,10 @@ struct MainVaultListDirectorStrategy: VaultListDirectorStrategy {
 
         if filter.options.contains(.addTOTPGroup) {
             builder = builder.addTOTPSection()
+        }
+
+        if filter.options.contains(.addRecentlyUsedSection) {
+            builder = builder.addRecentlyUsedSection(ids: filter.recentlyUsedCipherIds)
         }
 
         builder = try await builder

@@ -37,6 +37,10 @@ extension MockVaultListPreparedDataBuilder {
             helper.recordCall("addNoFolderItem")
             return self
         }
+        addRecentlyUsedItemClosure = { _, _ -> VaultListPreparedDataBuilder in
+            helper.recordCall("addRecentlyUsedItem")
+            return self
+        }
         addSearchResultItemClosure = { _, _, _ -> VaultListPreparedDataBuilder in
             helper.recordCall("addSearchResultItem")
             return self
@@ -87,6 +91,7 @@ extension MockVaultListPreparedDataBuilder {
         addFolderItemReturnValue = self
         addItemReturnValue = self
         addNoFolderItemReturnValue = self
+        addRecentlyUsedItemReturnValue = self
         incrementCipherTypeCountReturnValue = self
         incrementCipherDeletedCountReturnValue = self
         incrementCollectionCountReturnValue = self

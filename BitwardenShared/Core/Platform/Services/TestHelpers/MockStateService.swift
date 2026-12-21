@@ -90,6 +90,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var lastSyncMonotonicTimeByUserId = [String: TimeInterval?]()
     var lastSyncTimeByUserId = [String: Date]()
     var lastSyncTimeSubject = CurrentValueSubject<Date?, Never>(nil)
+    var recentlyUsedCipherIdsByUserId = [String: [String]]()
+    var recentlyUsedCipherIdsSubject = CurrentValueSubject<[String], Never>([])
     var lastUserShouldConnectToWatch = false
     var manuallyLockedAccounts = [String: Bool]()
     var masterPasswordHashes = [String: String]()
@@ -547,6 +549,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         pinUnlockRequiresPasswordAfterRestartValue
     }
 
+    func recordRecentlyUsedCipher(id: String, userId: String?) async throws {
+        let userId = try unwrapUserId(userId)
+        recentlyUsedCipherIdsByUserId[userId] = PassYRecentlyUsed.recording(
+            id,
+            in: recentlyUsedCipherIdsByUserId[userId] ?? [],
+        )
+    }
+
     func setAccessTokenExpirationDate(_ expirationDate: Date?, userId: String) async {
         accessTokenExpirationDateByUserId[userId] = expirationDate
     }
@@ -940,6 +950,10 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func pendingAppIntentActionsPublisher() async -> AnyPublisher<[PendingAppIntentAction]?, Never> {
         pendingAppIntentActionsSubject.eraseToAnyPublisher()
+    }
+
+    func recentlyUsedCipherIdsPublisher() async throws -> AnyPublisher<[String], Never> {
+        recentlyUsedCipherIdsSubject.eraseToAnyPublisher()
     }
 
     func settingsBadgePublisher() async throws -> AnyPublisher<SettingsBadgeState, Never> {

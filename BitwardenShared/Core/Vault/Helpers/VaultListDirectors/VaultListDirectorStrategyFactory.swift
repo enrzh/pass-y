@@ -37,6 +37,8 @@ struct DefaultVaultListDirectorStrategyFactory: VaultListDirectorStrategyFactory
     let vaultListBuilderFactory: VaultListSectionsBuilderFactory
     /// The helper used to prepare data for the vault list builder.
     let vaultListDataPreparator: VaultListDataPreparator
+    /// The service that holds the "Recently used" cipher ids of the vault home (Pass-Y).
+    var stateService: StateService?
 
     func make(filter: VaultListFilter) -> VaultListDirectorStrategy {
         switch filter.mode {
@@ -76,6 +78,7 @@ struct DefaultVaultListDirectorStrategyFactory: VaultListDirectorStrategyFactory
                 collectionService: collectionService,
                 folderService: folderService,
                 vaultListDataPreparator: vaultListDataPreparator,
+                stateService: stateService,
             )
         }
     }

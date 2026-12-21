@@ -43,11 +43,17 @@ sample with `TEST_RUNNER_PASSY_PROPERTY_SEED=<hex>`.
 | L7 | The section split is lossless; hidden = exactly the hidden set | property-tested (1000) | `partitionSectionsLosesNothing` |
 | L8 | Whatever the stored order holds, every known tile and section comes back exactly once | property-tested (500) | `knownTilesAndSectionsAlwaysComplete` |
 | L9 | `passYMove` is SwiftUI's `move(fromOffsets:toOffset:)` | property-tested against SwiftUI as oracle (1000) | `passYMoveMatchesSwiftUI` |
-| L10 | Moving elements keeps every stored identifier (also those of deleted folders) without repeats; the visible order is the SwiftUI move of the visible order | property-tested (1000) | `moveElementsKeepsEveryIdentifier` |
+| L10 | Moving elements or sections keeps every stored identifier (also those of deleted folders and sections of a newer app version) without repeats; the visible order is the SwiftUI move of the visible order | property-tested (1000); **gap found in review, fixed** (home redesign): `moveSections` was not covered and rewrote the order with the known sections only and dropped the identifiers of a newer version | `moveElementsKeepsEveryIdentifier` |
 | L11 | Card moves (to front, earlier, later, to end): the result is the expected neighbour move, `canMove` is false exactly when nothing changes, identifiers not shown stay stored | **exhaustive** for 0 to 6 cards x every card x 4 moves x 2 stored-order states (224 checks) | `cardMovesExhaustiveForUpToSixCards` |
 | L12 | `setCard`/`setSection` are exact inverses and change nothing else | property-tested (1000) | `switchesAreExactInverses` |
 | L13 | Every type tile has a home element identifier Customize knows (`knownTiles`), none looks like a folder element | **exhaustive** over the 11 type tiles | `homeElementIdentifiersAreKnown` |
 | L14 | "Hide empty cards" drops exactly the type tiles with count 0, never a folder card, never a tile with items | property-tested (500) | `emptyTypeCardFilterDropsOnlyEmptyTiles` |
+| L15 | A layout stored or synced by 1.32.8 (version 2, its five sections in any order, repeats, unknown ids, hidden and collapsed sets) decodes and shows the section added later ("Recently used") exactly once, first, shown and expanded, the old sections in their stored relative order; an app that knows only the 1.32.8 sections ignores the new id in an order written by this version | property-tested (500) | `newSectionAppearsExactlyOnceInOldLayouts` |
+
+A section added later is added to `knownSections` only, without a version bump: a higher `version` makes 1.32.8 treat a
+synced layout as "newer" (C1) and never apply it. Known limit (not checkable here, by design): a 1.32.8 device that
+reorders sections writes an order without the new id; this version then shows the new section at its natural place
+(first) again, still exactly once.
 
 ### iCloud layout sync (`0f2113e65`, `294fa812d`)
 
@@ -61,6 +67,19 @@ sample with `TEST_RUNNER_PASSY_PROPERTY_SEED=<hex>`.
 The model of iCloud in C3 is the app's own fake (one server value, a replica per device, a device only pushes what it
 changed, a replica with an unsent change is not overwritten). The real `NSUbiquitousKeyValueStore` timing and its merge
 rules are **not checkable** here.
+
+### Recently used (home redesign)
+
+| # | Invariant | Status | Test |
+|---|---|---|---|
+| R1 | Opening an item puts its id first; the stored list has no repeats, no empty ids, at most 8 ids, the others keep their order (the oldest drop out) | property-tested (1000) | `PassYRecentlyUsedPropertyTests.recordingPutsTheItemFirstAndKeepsTheRest` |
+| R2 | Any sequence of opens gives the last 8 distinct ids, newest first; opening the newest item again changes nothing | property-tested (500) | `repeatedRecordingStaysBounded` |
+| R3 | The section shows only items the vault list passes (existing, not in the trash, not archived), in the stored order, each once, at most 5 | property-tested (1000) | `shownItemsExistInStoredOrderAtMostFive` |
+
+Only cipher ids are stored, per user in the app settings of the device (`passYRecentlyUsedCipherIds_<userId>`), never in
+the layout preferences that iCloud mirrors; they are removed on every logout and account deletion
+(`StateServiceTests.test_logoutAccount_recentlyUsed`). That the AutoFill extension never records (it opens items through
+the same coordinator, guarded by `isInAppExtension`) is **not checkable** in the unit tests.
 
 ### Offline copy (`cafc2097b`, `a901c2ac0`)
 

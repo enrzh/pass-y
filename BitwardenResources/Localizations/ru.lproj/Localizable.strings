@@ -1080,3 +1080,4 @@
 "TextToShareRequired" = "Текст для обмена (обязательно)";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Создать логин";
+"RecentlyUsed" = "Недавно использованные";

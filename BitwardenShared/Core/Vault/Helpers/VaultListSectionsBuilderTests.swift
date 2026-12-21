@@ -325,6 +325,38 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
         }
     }
 
+    /// `addRecentlyUsedSection(ids:)` adds the "Recently used" section: the candidates in the order of the ids
+    /// (newest first), at most five, ids without a candidate (deleted, in the trash) skipped.
+    func test_addRecentlyUsedSection() {
+        setUpSubject(
+            withData: VaultListPreparedData(
+                recentlyUsedItems: (1 ... 7).map { .fixture(cipherListView: .fixture(id: "\($0)", name: "Item\($0)")) },
+            ),
+        )
+
+        let vaultListData = subject.addRecentlyUsedSection(ids: ["6", "gone", "2", "7", "1", "3", "4", "5"]).build()
+
+        assertInlineSnapshot(of: vaultListData.sections.dump(), as: .lines) {
+            """
+            Section[PassYRecent]: Recently used
+              - Cipher: Item6
+              - Cipher: Item2
+              - Cipher: Item7
+              - Cipher: Item1
+              - Cipher: Item3
+            """
+        }
+    }
+
+    /// `addRecentlyUsedSection(ids:)` adds no section when none of the ids has an item.
+    func test_addRecentlyUsedSection_empty() {
+        setUpSubject(withData: VaultListPreparedData(recentlyUsedItems: []))
+
+        let vaultListData = subject.addRecentlyUsedSection(ids: ["1", "2"]).build()
+
+        XCTAssertTrue(vaultListData.sections.isEmpty)
+    }
+
     /// `addGroupSection()` adds the group section with the group items ordered by name.
     func test_addGroupSection() {
         setUpSubject(

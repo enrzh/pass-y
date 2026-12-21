@@ -918,7 +918,7 @@ extension VaultListProcessor {
                     state.loadingState = .data(sections)
                 }
                 for try await vaultList in try await services.vaultRepository.vaultListPublisher(
-                    filter: VaultListFilter(filterType: filterType, options: [.addTOTPGroup, .addHiddenItemsGroup]),
+                    filter: VaultListFilter(filterType: filterType, options: [.addTOTPGroup, .addHiddenItemsGroup, .addRecentlyUsedSection]),
                 ) {
                     guard let self, !Task.isCancelled else { return }
                     await receiveVaultList(vaultList)

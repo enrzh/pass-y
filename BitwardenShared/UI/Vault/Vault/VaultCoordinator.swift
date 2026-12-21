@@ -520,6 +520,21 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         }
     }
 
+    /// Pass-Y "Recently used": remembers that the user opened the item in the app. Every way of opening an item in
+    /// the app (vault home, search, group and folder pages, "View" of the more-options menu, an item just saved) ends
+    /// in `showViewItem`; the AutoFill and other extensions are left out. A failure is logged, the item still opens.
+    ///
+    /// - Parameter cipherId: The id of the item that was opened.
+    ///
+    private func recordRecentlyUsed(cipherId: String) async {
+        guard appExtensionDelegate?.isInAppExtension != true else { return }
+        do {
+            try await services.stateService.recordRecentlyUsedCipher(id: cipherId)
+        } catch {
+            services.errorReporter.log(error: error)
+        }
+    }
+
     /// Shows the view vault item screen.
     ///
     /// - Parameters:
@@ -548,6 +563,7 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
                 // The vault was locked (or the account logged out or switched) during the preload: don't open it.
                 guard isStillUnlocked else { return }
                 self.showVaultItem(route: .viewItem(id: cipherId, toastTitle: toastTitle), delegate: delegate)
+                await self.recordRecentlyUsed(cipherId: cipherId)
             }
         }
 
