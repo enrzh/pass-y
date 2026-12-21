@@ -13,7 +13,10 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 - Item view: "Check password for data breaches" has its own card below the credentials and is in the password row's long-press menu.
 - Item view: compact header, icon beside name and folder (before: centered under a large icon).
 - Edit login: "Check password for data breaches" has its own card below the verification code too (as in the item view).
-- iPad and other wide windows: the home and the list pages use the full width with the system margins (like Settings), so the large title lines up with the content; the cards share the width instead of leaving empty columns. Item view, add and edit open as page-sized sheets (before: a short form sheet that showed about three fields).
+- iPad and other wide windows: the home and the list pages use the full width with the system margins (like Settings), so the large title lines up with the content; from 1032 pt on (iPad landscape) the page stays that wide and is centred, title, buttons and content together, so a name and its count are not a whole screen apart; the cards share the width instead of leaving empty columns. Item view, add and edit open as page-sized sheets (before: a short form sheet that showed about three fields).
+- Large text: user names, addresses and URLs wrap without an added hyphen ("octo@exam-ple.test" looked like a part of the address); the symbols of the home cards stay inside their tiles.
+- The eye and the other symbol buttons in rows have a larger touch area (40 by 44 pt, before 28 by 28).
+- Unlock: after a wrong password the field reliably gets the focus and the keyboard back when the alert closes.
 - Item view: the hidden password's mask stays on one line (an accessibility audit reported it as possibly clipped at large text sizes).
 
 ## v1.32.8 (build 25) - AutoFill suggestions for the whole website
