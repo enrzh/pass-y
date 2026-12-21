@@ -488,6 +488,7 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         coordinator.start()
         coordinator.navigate(to: route, context: delegate)
 
+        navigationController.passYPrefersPageSizedSheet()
         stackNavigator?.present(navigationController)
     }
 

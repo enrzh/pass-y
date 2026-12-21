@@ -167,6 +167,7 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         let coordinator = module.makeVaultItemCoordinator(stackNavigator: navigationController)
         coordinator.navigate(to: route, context: context)
         coordinator.start()
+        navigationController.passYPrefersPageSizedSheet()
         stackNavigator?.present(navigationController)
     }
 
@@ -501,4 +502,16 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
 
 extension VaultItemCoordinator: HasErrorAlertServices {
     var errorAlertServices: ErrorAlertServices { services }
+}
+
+// MARK: - UIViewController + item sheet size
+
+extension UIViewController {
+    /// Presents the item sheets (view, add, edit) as page sheets at page size: on an iPad the default sheet was a short
+    /// form sheet that showed about three fields of the edit form. On an iPhone a page sheet is what `.automatic`
+    /// gives anyway.
+    func passYPrefersPageSizedSheet() {
+        modalPresentationStyle = .pageSheet
+        sheetPresentationController?.prefersPageSizing = true
+    }
 }

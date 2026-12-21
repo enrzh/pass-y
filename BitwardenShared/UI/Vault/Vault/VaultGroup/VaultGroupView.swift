@@ -169,7 +169,6 @@ struct VaultGroupView: View {
                 searchContent
             }
         }
-            .readableContentWidth(760)
             // The verification codes page has one shared countdown ring (rows with its period show none).
             .environment(\.passYSharedCountdownPeriod, sharedCodePeriod)
             // One countdown clock for all code rows of the page (verification codes and their search results).

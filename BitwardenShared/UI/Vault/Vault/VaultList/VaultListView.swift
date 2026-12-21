@@ -204,7 +204,6 @@ private struct SearchableVaultListView: View {
                     emptyVault
                 } else {
                     vaultContents(with: sections)
-                        .readableContentWidth(760)
                         .passYLayoutEnvironment(layoutStore)
                 }
             } errorView: { errorMessage in
