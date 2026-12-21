@@ -35,8 +35,6 @@ struct AddEditLoginItemView: View {
 
             passwordField
 
-            checkPasswordRow
-
             fidoField
         }
 
@@ -57,22 +55,32 @@ struct AddEditLoginItemView: View {
             }
         }
 
+        checkPasswordSection
+
         uriSection
     }
 
     // MARK: Private views
 
-    /// "Check for data breaches" below the password.
-    @ViewBuilder private var checkPasswordRow: some View {
+    /// "Check for data breaches" as a quiet action row in its own card below the credentials and the verification
+    /// code, as in the item view, so it does not sit between the fields.
+    @ViewBuilder private var checkPasswordSection: some View {
         if store.state.canViewPassword {
-            PassYInlineButtonRow(
-                Localizations.checkPasswordForDataBreaches,
-                systemImage: "checkmark.shield",
-                style: .plain,
-                identifier: "CheckPasswordButton",
-            ) {
-                await store.perform(.checkPasswordPressed)
+            Section {
+                checkPasswordRow
             }
+        }
+    }
+
+    /// The breach check row.
+    private var checkPasswordRow: some View {
+        PassYInlineButtonRow(
+            Localizations.checkPasswordForDataBreaches,
+            systemImage: "checkmark.shield",
+            style: .plain,
+            identifier: "CheckPasswordButton",
+        ) {
+            await store.perform(.checkPasswordPressed)
         }
     }
 
