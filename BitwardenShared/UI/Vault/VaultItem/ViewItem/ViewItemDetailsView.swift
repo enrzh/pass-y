@@ -5,7 +5,7 @@ import SwiftUI
 
 // MARK: - ViewItemDetailsView
 
-/// The sections of the item view (Apple Passwords): a centred header (large tile, name, where the item belongs), the
+/// The sections of the item view (Apple Passwords): a compact header (tile left of name and where the item belongs), the
 /// type's fields, websites, notes, custom fields, attachments and the dates with the password history link. Every value
 /// row copies on tap, secrets have an eye button; no section titles, no copy icons.
 struct ViewItemDetailsView: View {
@@ -14,6 +14,7 @@ struct ViewItemDetailsView: View {
     /// Whether the second item in the collections list is focused. This is used alongside the Show more/less button.
     @AccessibilityFocusState private var isSecondCollectionFocused: Bool
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
 
     // MARK: Properties
@@ -72,7 +73,7 @@ struct ViewItemDetailsView: View {
 
     /// Where the item belongs: organization, collections, folder, archived (small lines under the name).
     @ViewBuilder private var itemHeaderAdditionalDetails: some View {
-        VStack(spacing: PassYDesign.Spacing.xSmall) {
+        VStack(alignment: .leading, spacing: PassYDesign.Spacing.xxSmall) {
             if store.state.shouldDisplayNoFolder {
                 belongingView(systemImage: "folder", name: Localizations.folderNone)
                     .accessibilityLabel(store.state.noFolderAccessibilityLabel)
@@ -95,7 +96,7 @@ struct ViewItemDetailsView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The organization, the collections and the folder of the item.
@@ -130,37 +131,53 @@ struct ViewItemDetailsView: View {
         }
     }
 
-    /// The large tile and the name, centred (Apple Passwords).
-    private var itemHeaderMainDetails: some View {
-        VStack(spacing: PassYDesign.Spacing.medium) {
-            ViewItemHeaderTile(
-                state: store.state,
-                iconBaseURL: store.state.iconBaseURL,
-                showWebIcons: store.state.showWebIcons,
-            )
-            .accessibilityHidden(true)
-
-            Text(store.state.name)
-                .font(.title2.weight(.bold))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(store.state.name)
-                .accessibilityLabel(Localizations.itemNameX(store.state.name))
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .center)
-        }
-        .accessibilityElement(children: .contain)
+    /// Whether the header stacks the tile above the text (accessibility text sizes leave no room beside the tile).
+    private var stacksHeader: Bool {
+        dynamicTypeSize.isAccessibilitySize
     }
 
-    /// The header: tile, name and where the item belongs, on the page colour (no card).
+    /// The name of the item.
+    private var itemHeaderName: some View {
+        Text(store.state.name)
+            .font(.title3.weight(.bold))
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier(store.state.name)
+            .accessibilityLabel(Localizations.itemNameX(store.state.name))
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The tile of the item.
+    private var itemHeaderTile: some View {
+        ViewItemHeaderTile(
+            state: store.state,
+            iconBaseURL: store.state.iconBaseURL,
+            showWebIcons: store.state.showWebIcons,
+        )
+        .accessibilityHidden(true)
+    }
+
+    /// The header: the tile left of the name and where the item belongs, on the page colour (no card). At
+    /// accessibility text sizes the tile stands above the text.
     private var itemHeaderSection: some View {
         Section {
-            VStack(spacing: PassYDesign.Spacing.small) {
-                itemHeaderMainDetails
-                itemHeaderAdditionalDetails
+            Group {
+                if stacksHeader {
+                    VStack(alignment: .leading, spacing: PassYDesign.Spacing.small) {
+                        itemHeaderTile
+                        itemHeaderText
+                    }
+                } else {
+                    HStack(spacing: PassYDesign.Spacing.medium) {
+                        itemHeaderTile
+                        itemHeaderText
+                    }
+                }
             }
-            .padding(.vertical, PassYDesign.Spacing.small)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, PassYDesign.Spacing.xSmall)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
         }
@@ -169,6 +186,15 @@ struct ViewItemDetailsView: View {
                 isSecondCollectionFocused = true
             }
         }
+    }
+
+    /// The name and where the item belongs, left-aligned.
+    private var itemHeaderText: some View {
+        VStack(alignment: .leading, spacing: PassYDesign.Spacing.xxSmall) {
+            itemHeaderName
+            itemHeaderAdditionalDetails
+        }
+        .accessibilityElement(children: .contain)
     }
 
     /// The fields of the item's type.
@@ -242,7 +268,7 @@ struct ViewItemDetailsView: View {
         if !store.state.notes.isEmpty {
             let notes = store.state.notes
             Section {
-                PassYCopyRow(Localizations.notes, value: notes, identifier: "CipherNotesLabel", layout: .stacked) {
+                PassYCopyRow(Localizations.notes, value: notes, identifier: "CipherNotesLabel") {
                     store.send(.copyPressed(value: notes, field: .notes))
                 }
             }
@@ -350,7 +376,7 @@ struct ViewItemDetailsView: View {
             Image(systemName: systemImage)
                 .accessibilityHidden(true)
             Text(name)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(.subheadline)
@@ -408,9 +434,12 @@ struct ViewItemDetailsView: View {
 
 // MARK: - ViewItemHeaderTile
 
-/// The large tile of the item view: the website icon or the tinted letter for logins, the category symbol otherwise
+/// The tile of the item view: the website icon or the tinted letter for logins, the category symbol otherwise
 /// (the same symbols and colours as the list rows).
 private struct ViewItemHeaderTile: View {
+    /// The side of the tile: 48 pt, compact beside the name (the detail pages' 56 pt tile stood above it).
+    static let size: CGFloat = 48
+
     /// The item.
     let state: ViewVaultItemState
 
@@ -430,7 +459,7 @@ private struct ViewItemHeaderTile: View {
                         // A dark logo on transparency gets a white tile (see `VaultItemIconTile`).
                         PassYIconTile(
                             style: image.passYIsDarkOnTransparency ? .light : .plain,
-                            size: PassYDesign.IconSize.large,
+                            size: ViewItemHeaderTile.size,
                         ) {
                             Image(uiImage: image)
                                 .resizable()
@@ -438,14 +467,14 @@ private struct ViewItemHeaderTile: View {
                                 .padding(PassYDesign.Spacing.medium - 2)
                         }
                     },
-                    placeholder: { PassYIconTile(letter: state.name, size: PassYDesign.IconSize.large) },
+                    placeholder: { PassYIconTile(letter: state.name, size: ViewItemHeaderTile.size) },
                 )
             } else {
-                PassYIconTile(letter: state.name, size: PassYDesign.IconSize.large)
+                PassYIconTile(letter: state.name, size: ViewItemHeaderTile.size)
             }
         } else {
             let group = VaultListGroup(tileFor: state.type)
-            PassYIconTile(systemImage: group.tileSymbol, tint: group.tileColor, size: PassYDesign.IconSize.large)
+            PassYIconTile(systemImage: group.tileSymbol, tint: group.tileColor, size: ViewItemHeaderTile.size)
         }
     }
 }

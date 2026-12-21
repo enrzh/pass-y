@@ -102,7 +102,7 @@ struct ViewSendItemView: View {
                     }
 
                     if let notes = store.state.sendView.notes, !notes.isEmpty {
-                        PassYCopyRow(Localizations.privateNote, value: notes, identifier: "ViewSendNotes", layout: .stacked) {
+                        PassYCopyRow(Localizations.privateNote, value: notes, identifier: "ViewSendNotes") {
                             store.send(.copyNotes)
                         }
                     }
@@ -139,7 +139,7 @@ struct ViewSendItemView: View {
     @ViewBuilder private var sendLink: some View {
         Section {
             if let displayShareURL = store.state.displayShareURL {
-                PassYCopyRow(Localizations.sendLink, value: displayShareURL, identifier: "ViewSendShareLinkText", layout: .stacked) {
+                PassYCopyRow(Localizations.sendLink, value: displayShareURL, identifier: "ViewSendShareLinkText") {
                     store.send(.copyShareURL)
                 }
             }
@@ -179,7 +179,6 @@ struct ViewSendItemView: View {
                         Localizations.text,
                         value: text,
                         identifier: "ViewSendContentText",
-                        layout: .stacked,
                         copy: nil,
                     )
                 }
