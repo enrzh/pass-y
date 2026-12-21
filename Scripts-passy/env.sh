@@ -52,7 +52,11 @@ passy_run_xcodebuild() {
 # A truly fresh app on simulator <udid>: uninstall, reset the keychain and remove the app group containers (they survive
 # an uninstall on the simulator, and a leftover account made the app start on the unlock screen). No erase, no reboot.
 passy_fresh_app() {
-  local u=$1 dev="$HOME/Library/Developer/CoreSimulator/Devices/$1/data/Containers/Shared/AppGroup" groups g
+  # The real path: simctl prints it resolved, and Devices can be a symlink (external disk). Compared with the unresolved
+  # path nothing matched and the account of the last run survived. A shut down simulator has no answer: boot it first.
+  local u=$1 dev groups g
+  xcrun simctl bootstatus "$u" -b >/dev/null 2>&1
+  dev="$(cd -P "$HOME/Library/Developer/CoreSimulator/Devices" && pwd)/$u/data/Containers/Shared/AppGroup"
   groups=$(xcrun simctl get_app_container "$u" "$PASSY_BUNDLE_ID" groups 2>/dev/null | awk '{print $2}')
   xcrun simctl terminate "$u" "$PASSY_BUNDLE_ID" >/dev/null 2>&1
   xcrun simctl uninstall "$u" "$PASSY_BUNDLE_ID" >/dev/null 2>&1

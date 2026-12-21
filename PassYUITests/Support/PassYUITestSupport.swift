@@ -749,7 +749,8 @@ func setPassYAppearance(_ appearance: XCUIDevice.Appearance) {
 }
 
 /// Fails when a screenshot does not render in the expected appearance: the page background at the left edge (outside every
-/// card and control) is dark (luminance below 0.35) or light (above 0.6). Skipped when no appearance is expected.
+/// card and control) is dark (luminance below 0.35) or light (above 0.5; the edit sheet over the item sheet on an iPad dims the page twice, to 0.55). Skipped when no
+/// appearance is expected.
 /// Background luminance (0 black, 1 white) at the left edge of a screenshot, `nil` when it cannot be read.
 func backgroundLuminance(_ screenshot: XCUIScreenshot) -> Double? {
     guard let cg = screenshot.image.cgImage else { return nil }
@@ -780,7 +781,7 @@ extension XCTestCase {
 func assertRenderedAppearance(_ screenshot: XCUIScreenshot, name: String, file: StaticString = #filePath, line: UInt = #line) {
     guard let expected = passYForcedAppearance ?? ProcessInfo.processInfo.environment["PASSY_EXPECT_APPEARANCE"],
           let luminance = backgroundLuminance(screenshot) else { return }
-    let ok = expected == "dark" ? luminance < 0.35 : luminance > 0.6
+    let ok = expected == "dark" ? luminance < 0.35 : luminance > 0.5
     print("APPEARANCE-CHECK \(name) expected=\(expected) luminance=\(String(format: "%.2f", luminance)) ok=\(ok)")
     XCTAssertTrue(ok, "screenshot \(name) should render \(expected) (background luminance \(String(format: "%.2f", luminance)))",
                   file: file, line: line)
