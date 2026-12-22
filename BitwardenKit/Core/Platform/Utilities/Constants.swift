@@ -12,9 +12,10 @@ public enum Constants {
     public static let clientType: ClientType = "mobile"
 
     /// The upstream Bitwarden mobile version this app is compatible with, sent to the server as the client version.
-    /// Servers gate features by it (Vaultwarden withholds SSH keys below 2024.12.0), so Pass-Y's own marketing
-    /// version must not be sent. Raise it when upstream changes are merged.
-    public static let serverCompatibilityVersion = "2026.9.1"
+    /// Servers gate features by it (Vaultwarden withholds SSH keys below 2024.12.0 and refuses the login of accounts
+    /// with V2 encryption below 2026.10.1), so Pass-Y's own marketing version must not be sent. Raise it when upstream
+    /// changes are merged.
+    public static let serverCompatibilityVersion = "2026.10.1"
 
     /// The device type for this app.
     public static let deviceType: DeviceType = .iOS
