@@ -37,14 +37,14 @@ struct PassYMiscPropertyTests {
     // MARK: Client version
 
     /// Guards a22ec290d: the client version sent to the server is a calendar version (`year.month.patch`) that is not
-    /// older than 2024.12.0 (the first version for which Vaultwarden sends SSH keys), and it is not Pass-Y's own
-    /// marketing version.
+    /// older than 2026.10.1 (Vaultwarden 1.38 refuses the login of accounts with V2 encryption below, and SSH keys
+    /// below 2024.12.0), and it is not Pass-Y's own marketing version.
     @Test
     func serverCompatibilityVersionIsRecentCalendarVersion() {
         let parts = Constants.serverCompatibilityVersion.split(separator: ".").compactMap { Int($0) }
         #expect(parts.count == 3, "year.month.patch")
         let numeric = parts[0] * 10000 + parts[1] * 100 + parts[2]
-        #expect(numeric >= 2024 * 10000 + 12 * 100)
+        #expect(numeric >= 2026 * 10000 + 10 * 100 + 1)
         #expect((1 ... 12).contains(parts[1]))
         #expect(Constants.serverCompatibilityVersion != Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
     }

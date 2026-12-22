@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased
+
+- Vaultwarden 1.38.0: accounts with the new V2 encryption can log in. New accounts made in its web vault use V2, and the server refuses clients that report a version below 2026.10.1 ("Please update your app"); Pass-Y reported 2026.9.1 and now reports 2026.10.1. Existing accounts were not affected.
+
 ## v1.33.0 (build 26) - small redesign, better on large and small displays
 
 - Home: new section "Recently used" with the last items opened in the app (up to 5). Only item ids are kept, per account on the device; they are not sent to the server, not part of the iCloud layout and removed on logout. Hide, collapse or move it in Customize › Sections.
