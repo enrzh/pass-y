@@ -4,7 +4,7 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased
+## v1.33.1 (build 27) - new accounts on Vaultwarden 1.38.0
 
 - Vaultwarden 1.38.0: accounts with the new V2 encryption can log in. New accounts made in its web vault use V2, and the server refuses clients that report a version below 2026.10.1 ("Please update your app"); Pass-Y reported 2026.9.1 and now reports 2026.10.1. Existing accounts were not affected.
 
