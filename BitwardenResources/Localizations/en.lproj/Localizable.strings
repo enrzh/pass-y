@@ -1331,3 +1331,5 @@
 "CustomizeRowsDisplay" = "Display";
 "CustomizeRowsBadges" = "Badges";
 "CardsFooter" = "Off: a folder row in the list instead of a card. Nothing disappears.";
+/* Vault home: section with the items the user opened last in the app. */
+"RecentlyUsed" = "Recently used";

@@ -1080,3 +1080,4 @@
 "TextToShareRequired" = "Texto a partilhar (obrigatório)";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Criar credencial";
+"RecentlyUsed" = "Usados recentemente";

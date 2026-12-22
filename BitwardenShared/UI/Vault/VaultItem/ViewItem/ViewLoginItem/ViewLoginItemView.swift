@@ -6,7 +6,8 @@ import SwiftUI
 // MARK: - ViewLoginItemView
 
 /// The credentials card of a login item (Apple Passwords): username, password (masked, eye button), passkey and
-/// verification code as tap-to-copy rows, then the breach check as a quiet action row. No section title.
+/// verification code as tap-to-copy rows. The breach check is not between them: it is an entry of the password row's
+/// long-press menu and a quiet action row in its own card below the credentials. No section title.
 struct ViewLoginItemView: View {
     // MARK: Private Properties
 
@@ -44,9 +45,9 @@ struct ViewLoginItemView: View {
                         premiumSubscriptionRequired
                     }
                 }
-
-                checkPasswordRow
             }
+
+            checkPasswordSection
         }
     }
 
@@ -65,24 +66,40 @@ struct ViewLoginItemView: View {
                 : nil,
             identifier: "LoginPasswordEntry",
             isMonospaced: true,
+            accessory: { EmptyView() },
+            menuItems: {
+                if canCheckPassword {
+                    Button(Localizations.checkPasswordForDataBreaches, systemImage: "checkmark.shield") {
+                        Task { await store.perform(.checkPasswordPressed) }
+                    }
+                }
+            },
             copy: store.state.canViewPassword
                 ? { store.send(.copyPressed(value: password, field: .password)) }
                 : nil,
         )
     }
 
-    /// "Check for data breaches" as a quiet action row (Apple style, no blue link).
-    @ViewBuilder private var checkPasswordRow: some View {
-        if store.state.canViewPassword, !store.state.password.isEmpty {
-            PassYInlineButtonRow(
-                Localizations.checkPasswordForDataBreaches,
-                systemImage: "checkmark.shield",
-                style: .plain,
-                identifier: "CheckPasswordButton",
-            ) {
-                await store.perform(.checkPasswordPressed)
+    /// Whether the password can be checked for data breaches (it is visible to the user and set).
+    private var canCheckPassword: Bool {
+        store.state.canViewPassword && !store.state.password.isEmpty
+    }
+
+    /// "Check for data breaches" as a quiet action row in its own card below the credentials (Apple style, no blue
+    /// link), so it does not sit between the fields used every day.
+    @ViewBuilder private var checkPasswordSection: some View {
+        if canCheckPassword {
+            Section {
+                PassYInlineButtonRow(
+                    Localizations.checkPasswordForDataBreaches,
+                    systemImage: "checkmark.shield",
+                    style: .plain,
+                    identifier: "CheckPasswordButton",
+                ) {
+                    await store.perform(.checkPasswordPressed)
+                }
+                .accessibilityLabel(Localizations.checkPassword)
             }
-            .accessibilityLabel(Localizations.checkPassword)
         }
     }
 

@@ -4,10 +4,12 @@ import SwiftUI
 
 // MARK: - CustomizeHomePreview
 
-/// The live preview at the top of Customize: a miniature of the home cards in the chosen order and colours, the
-/// first folder rows (sample counts, never vault data; folder names are the vault's own, on this device only), a
-/// sample item row and a sample code row drawn by the real row components with the chosen options. Decorative: hidden
-/// from VoiceOver and UI test queries (the controls below describe everything).
+/// The live preview at the top of Customize, kept to about a third of a phone screen so the settings start above the
+/// fold: one row of the home cards in the chosen order and colours, the first folder row (sample count, never vault
+/// data; folder names are the vault's own, on this device only) and a sample item row drawn by the real row component
+/// with the chosen options. Like the home, the item row stands above the folder row when "Recently used" is shown
+/// before the folder row's section. Decorative: hidden from VoiceOver and UI test queries (the controls below
+/// describe everything), and its text stops growing at the large Dynamic Type size so it stays a small preview.
 struct CustomizeHomePreview: View {
     /// The preferences shown.
     let layout: PassYLayoutStore
@@ -15,17 +17,16 @@ struct CustomizeHomePreview: View {
     /// The top-level folders of the vault.
     var folders: [PassYCustomizeFolders.Element] = []
 
-    /// At most this many cards are drawn.
-    private static let maxCards = 4
-
-    /// At most this many folder rows are drawn.
-    private static let maxRows = 1
+    /// At most this many cards are drawn (one row of the grid).
+    private static let maxCards = 2
 
     var body: some View {
         let preferences = layout.preferences
         let elements = PassYLayoutPreferences.knownTiles + folders.map(\.id)
         let split = preferences.partitionCards(elements, id: { $0 })
-        VStack(alignment: .leading, spacing: PassYDesign.Spacing.medium) {
+        let folderRow = split.rows.first
+        let itemRowFirst = Self.showsItemRowFirst(preferences, folderRow: folderRow)
+        VStack(alignment: .leading, spacing: PassYDesign.Spacing.small) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(Array(split.cards.prefix(Self.maxCards)), id: \.self) { id in
                     miniCard(id)
@@ -33,29 +34,16 @@ struct CustomizeHomePreview: View {
             }
 
             VStack(spacing: 0) {
-                ForEach(Array(split.rows.prefix(Self.maxRows)), id: \.self) { id in
-                    let group = group(for: id)
-                    PassYRow(title: .init(text: group.name), showsDisclosure: true) {
-                        PassYIconTile(systemImage: group.tileSymbol, tint: group.tileColor)
-                    } trailing: {
-                        Text(Self.sampleCount(group), format: .number)
-                            .passYFont(.rowValue)
-                            .foregroundStyle(.secondary)
-                    }
-                    Divider()
+                if itemRowFirst {
+                    itemRow
                 }
-                PassYRow(
-                    title: "GitHub",
-                    subtitles: ["octo@example.test"],
-                    showsDisclosure: true,
-                ) {
-                    PassYIconTile(letter: "GitHub")
-                } titleAccessory: {
-                    PreviewBadges()
+                if let folderRow {
+                    if itemRowFirst { Divider() }
+                    self.folderRow(folderRow)
+                    if !itemRowFirst { Divider() }
                 }
-                Divider()
-                PassYCodeRow(name: "GitHub", account: "octo@example.test", code: "123456", period: 30) {
-                    PassYIconTile(letter: "GitHub")
+                if !itemRowFirst {
+                    itemRow
                 }
             }
             .padding(.horizontal, PassYDesign.Spacing.medium)
@@ -71,11 +59,53 @@ struct CustomizeHomePreview: View {
         )
         // Same environment as the vault pages, from the same store: the preview follows every change at once.
         .passYLayoutEnvironment(layout)
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .animation(.snappy, value: preferences)
         .allowsHitTesting(false)
         // One ignored element, then hidden: inside a list cell a plain `accessibilityHidden` left the children exposed.
         .accessibilityElement(children: .ignore)
         .accessibilityHidden(true)
+    }
+
+    /// The sample item row (a favourite login with attachments, badges as chosen).
+    private var itemRow: some View {
+        PassYRow(
+            title: "GitHub",
+            subtitles: ["octo@example.test"],
+            showsDisclosure: true,
+        ) {
+            PassYIconTile(letter: "GitHub")
+        } titleAccessory: {
+            PreviewBadges()
+        }
+    }
+
+    /// The row of a home element shown as a folder row (a type or a folder).
+    private func folderRow(_ id: String) -> some View {
+        let group = group(for: id)
+        return PassYRow(title: .init(text: group.name), showsDisclosure: true) {
+            PassYIconTile(systemImage: group.tileSymbol, tint: group.tileColor)
+        } trailing: {
+            Text(Self.sampleCount(group), format: .number)
+                .passYFont(.rowValue)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// Whether the item row stands above the folder row, as on the home: "Recently used" is shown and comes before
+    /// the section of the folder row (Types for a type, My folders for a folder or "No folder"; no folder row: first).
+    static func showsItemRowFirst(_ preferences: PassYLayoutPreferences, folderRow: String?) -> Bool {
+        let recent = PassYLayoutPreferences.recentlyUsedSectionId
+        guard preferences.isSectionVisible(recent) else { return false }
+        guard let folderRow else { return true }
+        let section = PassYLayoutPreferences.isFolderElement(folderRow)
+            ? PassYHomeArrangement.foldersSectionId
+            : PassYLayoutPreferences.typeRowsSectionId
+        let order = preferences.orderedSections
+        guard let recentIndex = order.firstIndex(of: recent), let sectionIndex = order.firstIndex(of: section) else {
+            return false
+        }
+        return recentIndex < sectionIndex
     }
 
     /// The group drawn for an element (a folder for folder elements).

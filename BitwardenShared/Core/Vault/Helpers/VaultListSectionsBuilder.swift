@@ -36,6 +36,12 @@ protocol VaultListSectionsBuilder { // sourcery: AutoMockable
     /// - Returns: The builder for fluent code.
     func addFavoritesSection() -> VaultListSectionsBuilder
 
+    /// Adds the "Recently used" section (Pass-Y): the prepared recently used items in the order of `ids`, at most
+    /// `PassYRecentlyUsed.maxShown`; no section when none of them exists.
+    /// - Parameter ids: The ids of the ciphers the user opened last, newest first.
+    /// - Returns: The builder for fluent code.
+    func addRecentlyUsedSection(ids: [String]) -> VaultListSectionsBuilder
+
     /// Adds a section with available folders or that correspond under the `nestedFolderId` if passed.
     /// - Parameter nestedFolderId: Filters the folders that are under the specified ID, if any.
     /// - Returns: The builder for fluent code.
@@ -250,6 +256,18 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
                 id: "Favorites",
                 items: preparedData.favorites.sorted(using: VaultListItem.defaultSortDescriptor),
                 name: Localizations.favorites,
+            ))
+        }
+        return self
+    }
+
+    func addRecentlyUsedSection(ids: [String]) -> VaultListSectionsBuilder {
+        let items = PassYRecentlyUsed.shown(preparedData.recentlyUsedItems, ids: ids, id: \.id)
+        if !items.isEmpty {
+            vaultListData.sections.append(VaultListSection(
+                id: PassYRecentlyUsed.sectionId,
+                items: items,
+                name: Localizations.recentlyUsed,
             ))
         }
         return self
@@ -550,6 +568,9 @@ struct VaultListPreparedData {
 
     /// Vault list items that are not assigned to any folder.
     var noFolderItems: [VaultListItem] = []
+
+    /// Vault list items the user opened last (Pass-Y "Recently used"), in vault order; the section orders them.
+    var recentlyUsedItems: [VaultListItem] = []
 
     /// Organization IDs with the `.restrictItemTypes` policy enabled.
     var restrictedOrganizationIds: [String] = []

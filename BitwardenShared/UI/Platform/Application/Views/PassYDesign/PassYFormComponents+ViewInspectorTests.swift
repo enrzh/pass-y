@@ -149,6 +149,15 @@ class PassYFormComponentsViewInspectorTests: BitwardenTestCase {
         XCTAssertEqual(copied, 2)
     }
 
+    /// A copy row shows the label as a small caption above the value (the value keeps the body size).
+    @MainActor
+    func test_copyRow_labelIsCaptionAboveValue() throws {
+        let subject = PassYCopyRow("Username", value: "octo", identifier: "LoginUsernameEntry") {}
+        let texts = try subject.inspect().findAll(ViewType.Text.self).map { try $0.string() }
+        XCTAssertEqual(texts, ["Username", "octo"], "label first, value below it")
+        XCTAssertEqual(try subject.inspect().find(text: "Username").attributes().font().style(), .subheadline)
+    }
+
     /// A value that cannot be copied does nothing on tap and has no copy hint.
     @MainActor
     func test_copyRow_notCopyable_noCopyAction() throws {

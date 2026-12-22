@@ -1081,3 +1081,4 @@
 "TextToShareRequired" = "要分享的文字（必填）";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "建立登入項目";
+"RecentlyUsed" = "最近使用";

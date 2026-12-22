@@ -965,6 +965,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
                     totpService: totpService,
                 ),
             ),
+            stateService: stateService,
         )
 
         let cipherEncryptionMediator = DefaultCipherEncryptionMediator(

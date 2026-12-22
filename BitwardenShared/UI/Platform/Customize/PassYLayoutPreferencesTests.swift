@@ -210,14 +210,29 @@ struct PassYLayoutPreferencesTests {
         #expect(preferences.home.tileOrder == ["totp", "login", "folder:gone", "sshKey"])
     }
 
-    /// Moving sections down and up.
+    /// Moving sections down and up ("Recently used" first by default).
     @Test
     func reorder_moveSections() {
         var preferences = PassYLayoutPreferences.default
-        preferences.moveSections(fromOffsets: IndexSet(integer: 1), toOffset: 4)
-        #expect(preferences.orderedSections == ["PassYTypes", "Folders", "NoFolder", "Favorites", "Collections"])
-        preferences.moveSections(fromOffsets: IndexSet(integer: 4), toOffset: 0)
-        #expect(preferences.orderedSections == ["Collections", "PassYTypes", "Folders", "NoFolder", "Favorites"])
+        preferences.moveSections(fromOffsets: IndexSet(integer: 2), toOffset: 5)
+        #expect(preferences.orderedSections == [
+            "PassYRecent", "PassYTypes", "Folders", "NoFolder", "Favorites", "Collections",
+        ])
+        preferences.moveSections(fromOffsets: IndexSet(integer: 5), toOffset: 0)
+        #expect(preferences.orderedSections == [
+            "Collections", "PassYRecent", "PassYTypes", "Folders", "NoFolder", "Favorites",
+        ])
+    }
+
+    /// Moving sections keeps a section identifier of a newer app version in the stored order (after the known ones).
+    @Test
+    func reorder_moveSectionsKeepsUnknownIdentifiers() {
+        var preferences = PassYLayoutPreferences.default
+        preferences.home.sectionOrder = ["FutureSection", "Favorites", "PassYTypes"]
+        preferences.moveSections(fromOffsets: IndexSet(integer: 0), toOffset: 2)
+        #expect(preferences.home.sectionOrder == [
+            "Favorites", "PassYRecent", "PassYTypes", "Folders", "NoFolder", "Collections", "FutureSection",
+        ])
     }
 
     /// An order applies to the data present; items the order does not know keep their natural position.

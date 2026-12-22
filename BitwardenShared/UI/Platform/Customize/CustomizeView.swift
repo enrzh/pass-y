@@ -121,6 +121,7 @@ struct CustomizeView: View {
     /// The display name of a home section.
     static func sectionName(_ id: String) -> String {
         switch id {
+        case PassYLayoutPreferences.recentlyUsedSectionId: Localizations.recentlyUsed
         case PassYLayoutPreferences.typeRowsSectionId: Localizations.types
         case "Favorites": Localizations.favorites
         case "Folders": Localizations.myFolders

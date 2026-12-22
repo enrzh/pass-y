@@ -662,6 +662,40 @@ class VaultListDataPreparatorTests: BitwardenTestCase { // swiftlint:disable:thi
         XCTAssertNotNil(result)
     }
 
+    /// `prepareData(from:collections:folders:filter:)` offers every existing cipher as a "Recently used" candidate
+    /// when the filter holds recently used ids (last, after the counts), with the ids as a set.
+    func test_prepareData_recentlyUsedCandidates() async throws {
+        ciphersClientWrapperService.decryptAndProcessCiphersInBatchOnCipherParameterToPass = .fixture(id: "1")
+        var filter = VaultListFilter(options: [.addRecentlyUsedSection])
+        filter.recentlyUsedCipherIds = ["1", "2"]
+
+        let result = await subject.prepareData(
+            from: [.fixture()],
+            collections: [],
+            folders: [],
+            filter: filter,
+        )
+
+        XCTAssertEqual(mockCallOrderHelper.callOrder.last, "addRecentlyUsedItem")
+        XCTAssertEqual(mockCallOrderHelper.callOrder.count { $0 == "addRecentlyUsedItem" }, 1)
+        XCTAssertNotNil(result)
+    }
+
+    /// `prepareData(from:collections:folders:filter:)` does not offer a deleted (trash) cipher as a "Recently used"
+    /// candidate.
+    func test_prepareData_recentlyUsedSkipsDeleted() async throws {
+        ciphersClientWrapperService.decryptAndProcessCiphersInBatchOnCipherParameterToPass = .fixture(
+            id: "1",
+            deletedDate: .now,
+        )
+        var filter = VaultListFilter(options: [.addRecentlyUsedSection])
+        filter.recentlyUsedCipherIds = ["1"]
+
+        _ = await subject.prepareData(from: [.fixture()], collections: [], folders: [], filter: filter)
+
+        XCTAssertFalse(mockCallOrderHelper.callOrder.contains("addRecentlyUsedItem"))
+    }
+
     /// `prepareData(from:collections:folders:filter:)` returns the prepared data without filtering out cipher
     /// but it doesn't try to increment TOTP count because the filter doesn't add TOTP group.
     func test_prepareData_returnsPreparedDataNoFilteringOutCipherNoTOTPGroup() async throws {

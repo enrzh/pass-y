@@ -85,6 +85,8 @@ struct PassYHeroHeader: View {
             }
             VStack(spacing: PassYDesign.Spacing.small) {
                 Text(title)
+                    // The title of the unlock page is the account's address; titles that are prose keep hyphenation.
+                    .passYNoHyphenation(of: title, isEnabled: title.contains("@"))
                     .font(.title2.weight(.bold))
                     .foregroundStyle(.primary)
                     .accessibilityAddTraits(.isHeader)

@@ -3,11 +3,11 @@ import SwiftUI
 
 // MARK: - PassYCopyRow
 
-/// A value row of a Pass-Y detail page (item view, Send view): the label in the primary colour, the value in the
-/// secondary colour. Tapping the row copies the value (success haptic; the page shows the "copied" toast), a long press
-/// offers Copy, Reveal/Hide for secrets and any extra actions, secrets have an eye button. Short values sit right of
-/// the label (`.inline`); long values (notes, keys, addresses) and every value at accessibility text sizes stand below
-/// it (`.stacked`).
+/// A value row of a Pass-Y detail page (item view, Send view): the value is the prominent part (primary colour, body
+/// size), the label a small secondary caption above it (Apple Passwords, Contacts). Label and value are left-aligned,
+/// so long user names, URLs and notes get the full width; the eye button, a countdown or an open-website button stay
+/// on the trailing edge, centred vertically. Tapping the row copies the value (success haptic; the page shows the
+/// "copied" toast), a long press offers Copy, Reveal/Hide for secrets and any extra actions.
 ///
 /// The value text carries the accessibility identifier and stays its own element (a static text whose label is the
 /// value or the mask), so VoiceOver and UI tests read it; the row adds a Copy action to it.
@@ -26,15 +26,6 @@ import SwiftUI
 ///
 struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
     // MARK: Types
-
-    /// The layout of the row.
-    enum Layout {
-        /// Label left, value right.
-        case inline
-
-        /// Label above the value (long values).
-        case stacked
-    }
 
     /// The reveal state of a secret value.
     struct Secret {
@@ -72,9 +63,6 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
     /// The accessibility identifier of the value text.
     var identifier: String?
 
-    /// The layout (accessibility sizes always stack).
-    var layout: Layout = .inline
-
     /// Whether the value uses the monospaced font.
     var isMonospaced = false
 
@@ -90,7 +78,6 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
     /// Extra long-press actions after Copy and Reveal.
     let menuItems: MenuItems
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @SwiftUI.State private var copies = 0
 
     // MARK: Initialization
@@ -102,7 +89,6 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
     ///   - value: The value.
     ///   - secret: The reveal state of a secret.
     ///   - identifier: The accessibility identifier of the value text.
-    ///   - layout: The layout.
     ///   - isMonospaced: Whether the value is monospaced.
     ///   - spellsOut: Whether VoiceOver reads the value character by character.
     ///   - accessory: Views after the value.
@@ -114,7 +100,6 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
         value: String,
         secret: Secret? = nil,
         identifier: String? = nil,
-        layout: Layout = .inline,
         isMonospaced: Bool = false,
         spellsOut: Bool = false,
         @ViewBuilder accessory: () -> Accessory,
@@ -125,7 +110,6 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
         self.value = value
         self.secret = secret
         self.identifier = identifier
-        self.layout = layout
         self.isMonospaced = isMonospaced || secret != nil
         self.spellsOut = spellsOut
         self.accessory = accessory()
@@ -135,27 +119,14 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
 
     // MARK: View
 
-    /// Whether the label stands above the value.
-    private var stacks: Bool {
-        layout == .stacked || dynamicTypeSize.isAccessibilitySize
-    }
-
     var body: some View {
         HStack(spacing: PassYDesign.Spacing.medium) {
             Group {
-                if stacks {
-                    VStack(alignment: .leading, spacing: PassYDesign.Spacing.xSmall) {
-                        titleText
-                        valueText
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: PassYDesign.Spacing.medium) {
-                        titleText
-                        Spacer(minLength: PassYDesign.Spacing.small)
-                        valueText
-                    }
+                VStack(alignment: .leading, spacing: PassYDesign.Spacing.xxSmall) {
+                    titleText
+                    valueText
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: performCopy)
@@ -190,14 +161,12 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
         }
     }
 
-    /// The label.
+    /// The label: a quiet caption above the value.
     private var titleText: some View {
         Text(title)
-            .font(.body)
-            .foregroundStyle(.primary)
-            .lineLimit(stacks ? nil : 2)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-            .layoutPriority(stacks ? 0 : 1)
     }
 
     /// The value (or its mask).
@@ -209,7 +178,7 @@ struct PassYCopyRow<Accessory: View, MenuItems: View>: View {
             tintsCharacters: secret?.tintsCharacters ?? false,
             spellsOut: spellsOut,
         )
-            .multilineTextAlignment(stacks ? .leading : .trailing)
+            .multilineTextAlignment(.leading)
             .textSelection(.disabled)
             .accessibilityIdentifier(identifier ?? title)
             .accessibilityHint(copy == nil ? "" : Localizations.copy)
@@ -231,7 +200,6 @@ extension PassYCopyRow where Accessory == EmptyView, MenuItems == EmptyView {
         value: String,
         secret: Secret? = nil,
         identifier: String? = nil,
-        layout: Layout = .inline,
         isMonospaced: Bool = false,
         spellsOut: Bool = false,
         copy: (() -> Void)?,
@@ -241,7 +209,6 @@ extension PassYCopyRow where Accessory == EmptyView, MenuItems == EmptyView {
             value: value,
             secret: secret,
             identifier: identifier,
-            layout: layout,
             isMonospaced: isMonospaced,
             spellsOut: spellsOut,
             accessory: { EmptyView() },
@@ -258,7 +225,6 @@ extension PassYCopyRow where MenuItems == EmptyView {
         value: String,
         secret: Secret? = nil,
         identifier: String? = nil,
-        layout: Layout = .inline,
         isMonospaced: Bool = false,
         spellsOut: Bool = false,
         @ViewBuilder accessory: () -> Accessory,
@@ -269,7 +235,6 @@ extension PassYCopyRow where MenuItems == EmptyView {
             value: value,
             secret: secret,
             identifier: identifier,
-            layout: layout,
             isMonospaced: isMonospaced,
             spellsOut: spellsOut,
             accessory: accessory,
@@ -305,7 +270,12 @@ struct PassYValueText: View {
     var body: some View {
         Group {
             if isMasked {
+                // One line, never truncated: the mask has 8 dots and only shrinks on a very narrow row. A wrappable
+                // mask was reported by the accessibility audit as "may be clipped at larger Dynamic Type sizes" (it
+                // measures the spoken label, "Password is not visible, tap to show.", against the 84 pt mask).
                 Text(Self.mask)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .accessibilityLabel(Localizations.passwordIsNotVisibleTapToShow)
             } else if tintsCharacters {
                 Text(Self.tinted(value))
@@ -313,11 +283,12 @@ struct PassYValueText: View {
                     .speechSpellsOutCharacters(spellsOut)
             } else {
                 Text(value)
+                    .passYNoHyphenation(of: value)
                     .speechSpellsOutCharacters(spellsOut)
             }
         }
         .font(isMonospaced ? .body.monospaced() : .body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -335,6 +306,27 @@ struct PassYValueText: View {
             result.append(part)
         }
         return result
+    }
+}
+
+// MARK: - Text without hyphenation
+
+extension View {
+    /// Wraps user names, addresses and URLs without adding a hyphen: the system hyphenates like prose, so at large
+    /// text sizes "octo@example.test" read "octo@exam-ple.test" and the hyphen looked like a part of the value.
+    ///
+    /// The text is typeset as "no linguistic content" (`zxx`), the string itself stays as it is. ASCII values only:
+    /// the language also picks the glyph variants of Chinese and Japanese text.
+    ///
+    /// - Parameters:
+    ///   - value: The text shown.
+    ///   - isEnabled: Whether the text is a value and not prose.
+    ///
+    func passYNoHyphenation(of value: String, isEnabled: Bool = true) -> some View {
+        typesettingLanguage(
+            .explicit(Locale.Language(identifier: "zxx")),
+            isEnabled: isEnabled && value.utf8.allSatisfy { $0 < 128 },
+        )
     }
 }
 
@@ -357,7 +349,7 @@ struct PassYValueText: View {
             } copy: {}
         }
         Section {
-            PassYCopyRow("Notes", value: "A longer note that wraps onto more lines.", layout: .stacked) {}
+            PassYCopyRow("Notes", value: "A longer note that wraps onto more lines.") {}
         }
     }
 }

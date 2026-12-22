@@ -12,8 +12,9 @@ import XCTest
 
 // MARK: - CustomizeScreenSnapshotTests
 
-/// Customize: the screen itself and the vault home in three configurations (defaults, filled cards with a folder
-/// card, types as folder rows with a folder card and hidden sections). Light and dark, rendered in a key window.
+/// Customize: the screen itself (also at an accessibility text size) and the vault home in four configurations
+/// (defaults, filled cards with a folder card, types as folder rows with a folder card and hidden sections, "Recently
+/// used" with collapsed sections, also at an accessibility text size). Light and dark, rendered in a key window.
 class CustomizeScreenSnapshotTests: BitwardenTestCase {
     // MARK: Helpers
 
@@ -42,8 +43,18 @@ class CustomizeScreenSnapshotTests: BitwardenTestCase {
     }
 
     /// A vault home with tiles, favourites, folders and items without a folder.
+    ///
+    /// - Parameters:
+    ///   - preferences: The layout preferences.
+    ///   - recentlyUsed: Whether the vault list has a "Recently used" section.
+    ///   - collapsedSectionIds: The sections the user collapsed.
+    ///
     @MainActor
-    private func home(_ preferences: PassYLayoutPreferences) -> some View {
+    private func home(
+        _ preferences: PassYLayoutPreferences,
+        recentlyUsed: Bool = false,
+        collapsedSectionIds: Set<String> = [],
+    ) -> some View {
         let tiles: [VaultListItem] = [
             VaultListItem(id: "Types.VerificationCodes", itemType: .group(.totp, 2)),
             VaultListItem(id: "Types.Logins", itemType: .group(.login, 12)),
@@ -77,14 +88,23 @@ class CustomizeScreenSnapshotTests: BitwardenTestCase {
             )),
             VaultListItem.fixture(cipherListView: .fixture(id: "3", name: "Wi-Fi", type: .secureNote)),
         ]
-        let state = VaultListState(loadingState: .data([
+        let recent = recentlyUsed ? [
+            VaultListSection(
+                id: PassYLayoutPreferences.recentlyUsedSectionId,
+                items: [noFolder[0], favorites[0]],
+                name: Localizations.recentlyUsed,
+            ),
+        ] : []
+        var state = VaultListState(loadingState: .data([
             VaultListSection(id: "TOTP", items: [tiles[0]], name: "TOTP"),
+        ] + recent + [
             VaultListSection(id: "Favorites", items: favorites, name: Localizations.favorites),
             VaultListSection(id: "Types", items: Array(tiles[1 ... 5]), name: Localizations.types),
             VaultListSection(id: "Folders", items: folders, name: Localizations.myFolders),
             VaultListSection(id: "NoFolder", items: noFolder, name: Localizations.folderNone),
             VaultListSection(id: "HiddenItems", items: Array(tiles[6...]), name: Localizations.hiddenItems),
         ]))
+        state.collapsedSectionIds = collapsedSectionIds
         let processor = MockProcessor<VaultListState, VaultListAction, VaultListEffect>(state: state)
         return NavigationView {
             VaultListView(
@@ -106,6 +126,37 @@ class CustomizeScreenSnapshotTests: BitwardenTestCase {
             folders: PassYCustomizeFolders(elements: [.init(id: "folder:f1", name: "Work")]),
         )
         snap(NavigationView { subject }.environment(\.passYCountdownClock, fixedClock()))
+    }
+
+    /// The Customize screen at the largest accessibility text size: the preview stays small (its text stops growing at
+    /// the large size), the settings follow right below it.
+    @MainActor
+    func test_snapshot_customize_largeText() {
+        let subject = CustomizeView(
+            layout: PassYLayoutStore(appSettingsStore: nil),
+            webIcons: PassYWebIconsSetting(read: { true }, write: { _ in }),
+            folders: PassYCustomizeFolders(elements: [.init(id: "folder:f1", name: "Work")]),
+        )
+        assertSnapshot(
+            of: NavigationView { subject }.environment(\.passYCountdownClock, fixedClock()),
+            as: .tallPortraitAX5(heightMultiple: 1, drawHierarchyInKeyWindow: true),
+        )
+    }
+
+    /// The home with "Recently used" directly under the cards, "Favorites" and "My folders" collapsed: a collapsed
+    /// section is a card row with its title, count and chevron.
+    @MainActor
+    func test_snapshot_home_recentlyUsedAndCollapsed() {
+        snap(home(.default, recentlyUsed: true, collapsedSectionIds: ["Favorites", "Folders"]))
+    }
+
+    /// The same home at the largest accessibility text size: the chevron tile grows with the header text.
+    @MainActor
+    func test_snapshot_home_recentlyUsedAndCollapsed_largeText() {
+        assertSnapshot(
+            of: home(.default, recentlyUsed: true, collapsedSectionIds: ["Favorites", "Folders"]),
+            as: .tallPortraitAX5(heightMultiple: 2.5, drawHierarchyInKeyWindow: true),
+        )
     }
 
     /// The home with the default preferences (today's look).

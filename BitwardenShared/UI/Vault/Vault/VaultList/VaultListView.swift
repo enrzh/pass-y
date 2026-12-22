@@ -204,7 +204,6 @@ private struct SearchableVaultListView: View {
                     emptyVault
                 } else {
                     vaultContents(with: sections)
-                        .readableContentWidth(760)
                         .passYLayoutEnvironment(layoutStore)
                 }
             } errorView: { errorMessage in
@@ -297,36 +296,32 @@ private struct SearchableVaultListView: View {
         .passYPullToSync { [weak store] in await store?.perform(.refreshVault) }
     }
 
-    /// A home section with the collapse chevron of its header (the collapsed state persists per account).
+    /// A home section with the collapse chevron of its header (the collapsed state persists per account). A
+    /// collapsed section is one card row with its title, count and chevron.
     @ViewBuilder
     private func collapsibleSection(_ section: VaultListSection) -> some View {
         let isExpanded = !store.state.collapsedSectionIds.contains(section.id)
-        Section {
-            if isExpanded {
-                // The kind of the rows is decided per section, not per row: a `ForEach` closure that returns
-                // conditional content (or any wrapper around it) makes the `List` build every row up front (2,000
-                // rows built twice for a 2,000 item vault, measured in `VaultListPerfTests`) instead of the visible
-                // ones. Sections of cipher rows use the plain row, sections of groups (type rows, folders) the row
-                // with the home menu.
-                if section.items.allSatisfy(\.isPassYGroupRow) {
-                    ForEach(section.items) { item in
-                        homeGroupRow(for: item)
-                    }
-                } else {
-                    ForEach(section.items) { item in
-                        swipeableRow(for: item)
-                    }
+        PassYCollapsibleSection(
+            title: section.name,
+            count: section.items.count,
+            countLabel: Localizations.xItems(section.items.count),
+            isExpanded: isExpanded,
+            identifier: "SectionExpandButton_\(section.id)",
+            toggle: { store.send(.sectionExpandToggled(sectionId: section.id, isExpanded: !isExpanded)) },
+        ) {
+            // The kind of the rows is decided per section, not per row: a `ForEach` closure that returns
+            // conditional content (or any wrapper around it) makes the `List` build every row up front (2,000
+            // rows built twice for a 2,000 item vault, measured in `VaultListPerfTests`) instead of the visible
+            // ones. Sections of cipher rows use the plain row, sections of groups (type rows, folders) the row
+            // with the home menu.
+            if section.items.allSatisfy(\.isPassYGroupRow) {
+                ForEach(section.items) { item in
+                    homeGroupRow(for: item)
                 }
-            }
-        } header: {
-            PassYSectionHeader(
-                section.name,
-                count: section.items.count,
-                countLabel: Localizations.xItems(section.items.count),
-                isExpanded: isExpanded,
-                identifier: "SectionExpandButton_\(section.id)",
-            ) {
-                store.send(.sectionExpandToggled(sectionId: section.id, isExpanded: !isExpanded))
+            } else {
+                ForEach(section.items) { item in
+                    swipeableRow(for: item)
+                }
             }
         }
     }
@@ -617,9 +612,11 @@ struct PassYHomeArrangement {
         let split = preferences.partitionCards(tiles + folderCards, id: \.passYHomeElementId)
         cards = layout.hidesEmptyCards ? split.cards.filter { !$0.isEmptyPassYTypeCard } : split.cards
         if !split.rows.isEmpty {
+            // The natural order of `PassYLayoutPreferences.knownSections`: "Recently used" stays first.
+            let index = listSections.first?.id == PassYLayoutPreferences.recentlyUsedSectionId ? 1 : 0
             listSections.insert(
                 VaultListSection(id: PassYLayoutPreferences.typeRowsSectionId, items: split.rows, name: Localizations.types),
-                at: 0,
+                at: index,
             )
         }
         let sectionSplit = preferences.partitionSections(listSections, id: \.id)

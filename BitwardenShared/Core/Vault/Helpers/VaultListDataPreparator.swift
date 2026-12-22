@@ -246,6 +246,8 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
         var preparedDataBuilder = vaultListPreparedDataBuilderFactory.make()
             .prepareFolders(folders: folders, filterType: filter.filterType)
             .prepareCollections(collections: collections, filterType: filter.filterType)
+        // Pass-Y "Recently used": only existing items that are neither in the trash nor archived (checked below).
+        let recentlyUsedIds = Set(filter.recentlyUsedCipherIds)
 
         await decryptAndProcessCiphersInBatch(
             ciphers: ciphers,
@@ -273,6 +275,12 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
                 .addNoFolderItem(cipher: decryptedCipher)
                 .incrementCipherTypeCount(cipher: decryptedCipher)
                 .incrementCollectionCount(cipher: decryptedCipher)
+            if !recentlyUsedIds.isEmpty {
+                preparedDataBuilder = preparedDataBuilder.addRecentlyUsedItem(
+                    cipher: decryptedCipher,
+                    ids: recentlyUsedIds,
+                )
+            }
         }
 
         return preparedDataBuilder.build()

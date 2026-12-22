@@ -162,7 +162,7 @@ final class TabCoordinator: Coordinator, HasTabNavigator {
 
         rootNavigator.show(child: tabNavigator)
 
-        let vaultNav = module.makeNavigationController()
+        let vaultNav = makePageNavigationController()
         // Vault home, Send, Generator and Settings show a native large title that collapses on scroll (Apple Passwords);
         // pushed pages set their own inline mode.
         vaultNav.navigationBar.prefersLargeTitles = true
@@ -176,7 +176,7 @@ final class TabCoordinator: Coordinator, HasTabNavigator {
         let sendNav = createSendNavigator()
         sendNavigator = sendNav
 
-        let generatorNav = module.makeNavigationController()
+        let generatorNav = makePageNavigationController()
         generatorNav.navigationBar.prefersLargeTitles = true
         generatorNav.navigationBar.accessibilityIdentifier = "MainHeaderBar"
         generatorCoordinator = module.makeGeneratorCoordinator(
@@ -186,7 +186,7 @@ final class TabCoordinator: Coordinator, HasTabNavigator {
         generatorCoordinator?.start()
         generatorNavigator = generatorNav
 
-        let settingsNav = module.makeNavigationController()
+        let settingsNav = makePageNavigationController()
         settingsNav.navigationBar.prefersLargeTitles = true
         settingsNav.navigationBar.accessibilityIdentifier = "MainHeaderBar"
         let settingsCoord = module.makeSettingsCoordinator(
@@ -209,12 +209,20 @@ final class TabCoordinator: Coordinator, HasTabNavigator {
 
     // MARK: Private Methods
 
+    /// Creates the navigation controller of a tab. Its pages are at most as wide as a 13-inch iPad in portrait
+    /// (1032 pt): in landscape a full-width row put a name and its count more than 1300 pt apart.
+    private func makePageNavigationController() -> UINavigationController {
+        let navigationController = module.makeNavigationController()
+        (navigationController as? ViewLoggingNavigationController)?.maximumContentWidth = 1032
+        return navigationController
+    }
+
     /// Creates and configures a navigation controller for the Send tab, initializing and starting its coordinator.
     ///
     /// - Returns: A configured `UINavigationController` for the Send tab.
     ///
     private func createSendNavigator() -> UINavigationController {
-        let sendNav = module.makeNavigationController()
+        let sendNav = makePageNavigationController()
         sendNav.navigationBar.prefersLargeTitles = true
         sendNav.navigationBar.accessibilityIdentifier = "MainHeaderBar"
         sendCoordinator = module.makeSendCoordinator(

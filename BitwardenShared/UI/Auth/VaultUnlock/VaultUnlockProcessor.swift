@@ -229,8 +229,7 @@ class VaultUnlockProcessor: StateProcessor<
             state.unsuccessfulUnlockAttemptsCount = 0
             await services.userSessionStateService.setUnsuccessfulUnlockAttempts(0)
         } catch let error as InputValidationError {
-            state.shouldFocusPasswordOrPinField = true
-            coordinator.showAlert(Alert.inputValidationAlert(error: error))
+            showAlertThenFocusField(Alert.inputValidationAlert(error: error))
         } catch {
             let alert = Alert.defaultAlert(
                 title: Localizations.anErrorHasOccurred,
@@ -243,8 +242,16 @@ class VaultUnlockProcessor: StateProcessor<
                 await logoutUser(resetAttempts: true, userInitiated: true)
                 return
             }
-            state.shouldFocusPasswordOrPinField = true
-            coordinator.showAlert(alert)
+            showAlertThenFocusField(alert)
+        }
+    }
+
+    /// Shows the alert of a failed unlock and focuses the credential field once the alert is gone. A focus request made
+    /// while the alert comes up is a race: when the alert won, the field stayed without focus and keyboard after "OK".
+    ///
+    private func showAlertThenFocusField(_ alert: Alert) {
+        coordinator.showAlert(alert) { [weak self] in
+            self?.state.shouldFocusPasswordOrPinField = true
         }
     }
 

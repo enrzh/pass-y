@@ -1773,6 +1773,43 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         )
     }
 
+    /// `logoutAccount(_:)` removes the "Recently used" ids of the account (also for account deletion, which goes
+    /// through it, and for a timeout logout) and leaves other accounts' ids alone; the publisher of a later session
+    /// starts empty.
+    func test_logoutAccount_recentlyUsed() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+        appSettingsStore.recentlyUsedCipherIdsByUserId = ["2": ["b"]]
+        try await subject.recordRecentlyUsedCipher(id: "a")
+        var published = [[String]]()
+        let cancellable = try await subject.recentlyUsedCipherIdsPublisher().sink { published.append($0) }
+        defer { cancellable.cancel() }
+
+        try await subject.logoutAccount(userId: "1", userInitiated: false)
+
+        XCTAssertEqual(appSettingsStore.recentlyUsedCipherIdsByUserId, ["2": ["b"]])
+        XCTAssertEqual(published, [["a"], []])
+    }
+
+    /// `recordRecentlyUsedCipher(id:)` stores the id first, without repeats, at most 8 per user, and the publisher
+    /// sends each new list (starting with the stored one).
+    func test_recordRecentlyUsedCipher() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+        appSettingsStore.recentlyUsedCipherIdsByUserId["1"] = ["x", "y"]
+        var published = [[String]]()
+        let cancellable = try await subject.recentlyUsedCipherIdsPublisher().sink { published.append($0) }
+        defer { cancellable.cancel() }
+
+        try await subject.recordRecentlyUsedCipher(id: "y")
+        for id in (0 ..< 10).map(String.init) {
+            try await subject.recordRecentlyUsedCipher(id: id)
+        }
+
+        XCTAssertEqual(published.first, ["x", "y"])
+        XCTAssertEqual(published[1], ["y", "x"])
+        XCTAssertEqual(appSettingsStore.recentlyUsedCipherIdsByUserId["1"], ["9", "8", "7", "6", "5", "4", "3", "2"])
+        XCTAssertEqual(published.last, ["9", "8", "7", "6", "5", "4", "3", "2"])
+    }
+
     /// `logoutAccount(_:)` also ends the encrypted backup on a timeout logout, and a keychain error does not stop the
     /// logout.
     func test_logoutAccount_encryptedBackup_timeoutKeychainError() async throws {

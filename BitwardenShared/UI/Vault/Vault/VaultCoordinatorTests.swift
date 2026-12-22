@@ -508,6 +508,58 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertNil(masterPasswordRepromptHelper.repromptForMasterPasswordCipherId)
     }
 
+    /// Opening an item records it as "Recently used" of the active account once its screen is shown.
+    @MainActor
+    func test_navigateTo_viewItem_recordsRecentlyUsed() async throws {
+        let stateService = MockStateService()
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+        stateService.recentlyUsedCipherIdsByUserId["1"] = ["older"]
+        subject = VaultCoordinator(
+            appExtensionDelegate: MockAppExtensionDelegate(),
+            delegate: delegate,
+            masterPasswordRepromptHelper: masterPasswordRepromptHelper,
+            module: module,
+            services: ServiceContainer.withMocks(
+                errorReporter: errorReporter,
+                stateService: stateService,
+                vaultRepository: vaultRepository,
+            ),
+            stackNavigator: stackNavigator,
+        )
+
+        subject.navigate(to: .viewItem(id: "id", masterPasswordRepromptCheckCompleted: true))
+
+        try await waitForAsync { stateService.recentlyUsedCipherIdsByUserId["1"] == ["id", "older"] }
+        XCTAssertEqual(stackNavigator.actions.last?.type, .presented)
+    }
+
+    /// An item opened in an app extension (AutoFill) is not recorded as "Recently used".
+    @MainActor
+    func test_navigateTo_viewItem_inExtension_doesNotRecordRecentlyUsed() async throws {
+        let stateService = MockStateService()
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+        let appExtensionDelegate = MockAppExtensionDelegate()
+        appExtensionDelegate.isInAppExtension = true
+        subject = VaultCoordinator(
+            appExtensionDelegate: appExtensionDelegate,
+            delegate: delegate,
+            masterPasswordRepromptHelper: masterPasswordRepromptHelper,
+            module: module,
+            services: ServiceContainer.withMocks(
+                errorReporter: errorReporter,
+                stateService: stateService,
+                vaultRepository: vaultRepository,
+            ),
+            stackNavigator: stackNavigator,
+        )
+
+        subject.navigate(to: .viewItem(id: "id", masterPasswordRepromptCheckCompleted: true))
+
+        try await waitForAsync { !self.stackNavigator.actions.isEmpty }
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertNil(stateService.recentlyUsedCipherIdsByUserId["1"])
+    }
+
     /// A lock (cache cleared) while the item is being preloaded: the item is not opened afterwards.
     @MainActor
     func test_navigateTo_viewItem_clearedDuringPreload_doesNotPresent() async throws {

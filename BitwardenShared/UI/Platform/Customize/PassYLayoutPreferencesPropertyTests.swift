@@ -276,6 +276,64 @@ struct PassYLayoutPreferencesPropertyTests {
         )
     }
 
+    /// A section added after 1.32.8 ("Recently used") in a layout stored or synced by 1.32.8 (its five sections in any
+    /// order, repeats, unknown identifiers, hidden and collapsed sets, as JSON of that version): the payload decodes,
+    /// the new section comes back exactly once, at its natural place (first, under the cards) when the stored order
+    /// does not list it, shown and expanded; the old sections keep their relative order. And the other way round: an
+    /// app that knows only the 1.32.8 sections ignores the new identifier in an order written by this version.
+    @Test
+    func newSectionAppearsExactlyOnceInOldLayouts() async {
+        let oldSections = ["PassYTypes", "Favorites", "Folders", "NoFolder", "Collections"]
+        let new = PassYLayoutPreferences.recentlyUsedSectionId
+        await forAll(
+            "home redesign: a 1.32.8 layout shows the new section exactly once, old order kept",
+            cases: 500,
+            generate: { rng in
+                let order = rng.array(length: 0 ... 9) { $0.pick(oldSections + ["Unknown"]) }
+                let hidden = rng.subset(of: oldSections)
+                let collapsed = rng.subset(of: oldSections)
+                let newerOrder = rng.shuffled(rng.subset(of: PassYLayoutPreferences.knownSections, chance: 0.7))
+                return (order, hidden, collapsed, newerOrder)
+            },
+            holds: { input in
+                let (order, hidden, collapsed, newerOrder) = input
+                // The home object exactly as 1.32.8 wrote it (version 2, no field of this version).
+                let json: [String: Any] = [
+                    "version": 2,
+                    "home": [
+                        "tileOrder": [], "tileRows": [], "folderCards": [], "cardColors": "colorful",
+                        "hidesEmptyCards": true, "sectionOrder": order, "hiddenSections": hidden,
+                        "collapsedSections": collapsed,
+                    ],
+                ]
+                let decoded = try JSONDecoder().decode(
+                    PassYLayoutPreferences.self,
+                    from: JSONSerialization.data(withJSONObject: json),
+                )
+                let sections = decoded.orderedSections
+                let oldSectionsInOrder = PassYLayoutPreferences.ordered(
+                    oldSections,
+                    by: decoded.home.sectionOrder,
+                    id: { $0 },
+                )
+                // An app knowing only the old sections orders them by an order written by this version.
+                let olderAppView = PassYLayoutPreferences.ordered(oldSections, by: newerOrder, id: { $0 })
+                return decoded.version == PassYLayoutPreferences.currentVersion
+                    && sections.count { $0 == new } == 1
+                    && sections.first == new
+                    && sections.filter { $0 != new } == oldSectionsInOrder
+                    && decoded.isSectionVisible(new)
+                    && !decoded.home.collapsedSections.contains(new)
+                    && olderAppView.sorted() == oldSections.sorted()
+                    && olderAppView == PassYLayoutPreferences.ordered(
+                        oldSections,
+                        by: newerOrder.filter { $0 != new },
+                        id: { $0 },
+                    )
+            },
+        )
+    }
+
     // MARK: Moving
 
     /// `passYMove` is SwiftUI's `move(fromOffsets:toOffset:)` (oracle), for every valid and many invalid offsets.
@@ -300,8 +358,8 @@ struct PassYLayoutPreferencesPropertyTests {
         )
     }
 
-    /// Moving elements or sections keeps the set of identifiers (also those the vault does not have), repeats do not
-    /// appear, and the shown order is the SwiftUI move of the shown order.
+    /// Moving elements or sections keeps the set of identifiers (also those the vault does not have, and sections of
+    /// a newer app version), repeats do not appear, and the shown order is the SwiftUI move of the shown order.
     @Test
     func moveElementsKeepsEveryIdentifier() async {
         await forAll(
@@ -312,18 +370,28 @@ struct PassYLayoutPreferencesPropertyTests {
                 let folders = rng.subset(of: Self.folderIds, chance: 0.6)
                 let count = PassYLayoutPreferences.knownTiles.count + folders.count
                 let source = IndexSet(rng.subset(of: Array(0 ..< count), chance: 0.3))
-                return (preferences, folders, source, rng.int(0 ... count))
+                let sectionCount = PassYLayoutPreferences.knownSections.count
+                let sectionSource = IndexSet(rng.subset(of: Array(0 ..< sectionCount), chance: 0.3))
+                return (preferences, folders, (source, rng.int(0 ... count)), (sectionSource, rng.int(0 ... sectionCount)))
             },
             holds: { input in
-                let (preferences, folders, source, destination) = input
+                let (preferences, folders, elementMove, sectionMove) = input
                 var moved = preferences
-                moved.moveElements(folders: folders, fromOffsets: source, toOffset: destination)
+                moved.moveElements(folders: folders, fromOffsets: elementMove.0, toOffset: elementMove.1)
                 var oracle = preferences.orderedElements(folders: folders)
-                oracle.move(fromOffsets: source, toOffset: destination)
+                oracle.move(fromOffsets: elementMove.0, toOffset: elementMove.1)
                 let before = Set(preferences.home.tileOrder)
+                var movedSections = preferences
+                movedSections.moveSections(fromOffsets: sectionMove.0, toOffset: sectionMove.1)
+                var sectionOracle = preferences.orderedSections
+                sectionOracle.move(fromOffsets: sectionMove.0, toOffset: sectionMove.1)
+                let sectionOrder = movedSections.home.sectionOrder
                 return moved.orderedElements(folders: folders) == oracle
                     && Set(moved.home.tileOrder).isSuperset(of: before)
                     && Set(moved.home.tileOrder).count == moved.home.tileOrder.count
+                    && movedSections.orderedSections == sectionOracle
+                    && Set(sectionOrder).isSuperset(of: preferences.home.sectionOrder)
+                    && Set(sectionOrder).count == sectionOrder.count
             },
         )
     }

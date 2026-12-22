@@ -475,6 +475,15 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func pinUnlockRequiresPasswordAfterRestart() async throws -> Bool
 
+    /// Records that the user opened a cipher in the app: it moves to the front of the user's "Recently used" ids
+    /// (only ids, on this device only; see `PassYRecentlyUsed`).
+    ///
+    /// - Parameters:
+    ///   - id: The id of the cipher.
+    ///   - userId: The user ID of the account. Defaults to the active account if `nil`.
+    ///
+    func recordRecentlyUsedCipher(id: String, userId: String?) async throws
+
     /// Sets the access token's expiration date for an account.
     ///
     /// - Parameters:
@@ -893,6 +902,12 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func pendingAppIntentActionsPublisher() async -> AnyPublisher<[PendingAppIntentAction]?, Never>
 
+    /// A publisher for the "Recently used" cipher ids of the active account, newest first.
+    ///
+    /// - Returns: A publisher for the ids of the active account at the time of the call.
+    ///
+    func recentlyUsedCipherIdsPublisher() async throws -> AnyPublisher<[String], Never>
+
     /// A publisher for showing badges in the settings tab.
     ///
     /// - Returns: A publisher for showing badges in the settings tab.
@@ -1232,6 +1247,14 @@ extension StateService {
         try await pinProtectedUserKeyEnvelope(userId: nil)
     }
 
+    /// Records that the user opened a cipher in the app ("Recently used" of the active account).
+    ///
+    /// - Parameter id: The id of the cipher.
+    ///
+    func recordRecentlyUsedCipher(id: String) async throws {
+        try await recordRecentlyUsedCipher(id: id, userId: nil)
+    }
+
     /// Sets the access token's expiration date for the active account.
     ///
     /// - Parameter expirationDate: The user's access token expiration date.
@@ -1551,6 +1574,9 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
 
     /// A subject containing the pending App Intent actions.
     private var pendingAppIntentActionsSubject = CurrentValueSubject<[PendingAppIntentAction]?, Never>(nil)
+
+    /// A subject containing the "Recently used" cipher ids mapped to user ID.
+    private let recentlyUsedCipherIdsByUserIdSubject = CurrentValueSubject<[String: [String]], Never>([:])
 
     /// A subject containing the settings badge value mapped to user ID.
     private let settingsBadgeByUserIdSubject = CurrentValueSubject<[String: SettingsBadgeState], Never>([:])
@@ -2001,6 +2027,9 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         // its configuration and its password go; the backup files in the user's folder stay. A keychain error must
         // not stop the logout.
         appSettingsStore.setEncryptedBackupSettings(nil, userId: knownUserId)
+        // Pass-Y: the "Recently used" ids go with the session too (they say which items the user opens).
+        appSettingsStore.setRecentlyUsedCipherIds(nil, userId: knownUserId)
+        recentlyUsedCipherIdsByUserIdSubject.value[knownUserId] = nil
         do {
             try await keychainRepository.deleteUserAuthKey(for: .encryptedBackupPassword(userId: knownUserId))
         } catch {
@@ -2028,6 +2057,13 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         let userId = try getActiveAccountUserId()
         return appSettingsStore.pinProtectedUserKeyEnvelope(userId: userId) == nil
             && appSettingsStore.pinProtectedUserKey(userId: userId) == nil
+    }
+
+    func recordRecentlyUsedCipher(id: String, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        let ids = PassYRecentlyUsed.recording(id, in: appSettingsStore.recentlyUsedCipherIds(userId: userId))
+        appSettingsStore.setRecentlyUsedCipherIds(ids, userId: userId)
+        recentlyUsedCipherIdsByUserIdSubject.value[userId] = ids
     }
 
     func setAccessTokenExpirationDate(_ expirationDate: Date?, userId: String) async {
@@ -2427,6 +2463,19 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
             pendingAppIntentActionsSubject.value = appSettingsStore.pendingAppIntentActions
         }
         return pendingAppIntentActionsSubject.eraseToAnyPublisher()
+    }
+
+    func recentlyUsedCipherIdsPublisher() async throws -> AnyPublisher<[String], Never> {
+        let userId = try getActiveAccountUserId()
+        if recentlyUsedCipherIdsByUserIdSubject.value[userId] == nil {
+            recentlyUsedCipherIdsByUserIdSubject.value[userId] = PassYRecentlyUsed.normalized(
+                appSettingsStore.recentlyUsedCipherIds(userId: userId),
+            )
+        }
+        return recentlyUsedCipherIdsByUserIdSubject
+            .map { $0[userId] ?? [] }
+            .removeDuplicates()
+            .eraseToAnyPublisher()
     }
 
     func settingsBadgePublisher() async throws -> AnyPublisher<SettingsBadgeState, Never> {

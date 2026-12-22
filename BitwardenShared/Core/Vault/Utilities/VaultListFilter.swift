@@ -25,6 +25,10 @@ public struct VaultListFilter: Sendable, Equatable {
     /// The URI used to filter ciphers that have a matching URI.
     let uri: String?
 
+    /// The ids of the ciphers the user opened last, newest first (Pass-Y "Recently used"). Filled in by the main
+    /// vault list strategy when `options` contains `addRecentlyUsedSection`; empty otherwise.
+    var recentlyUsedCipherIds: [String] = []
+
     /// Initializes the filter.
     /// - Parameters:
     ///   - filterType: The vault filter type.
@@ -67,6 +71,9 @@ public struct VaultListOptions: OptionSet, Sendable {
 
     /// Whether the vault list is being displayed in picker mode.
     static let isInPickerMode = VaultListOptions(rawValue: 1 << 2)
+
+    /// Whether to add the "Recently used" section (Pass-Y, vault home only).
+    static let addRecentlyUsedSection = VaultListOptions(rawValue: 1 << 3)
 
     public let rawValue: UInt
 

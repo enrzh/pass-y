@@ -3,6 +3,7 @@ import SwiftUI
 import XCTest
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 // MARK: - PassYLayoutStoreTests
 
@@ -150,6 +151,57 @@ class PassYLayoutStoreTests: BitwardenTestCase {
         XCTAssertEqual(allCards.cards.count, 5)
         XCTAssertEqual(allCards.more?.id, PassYHomeArrangement.moreSectionId)
         XCTAssertEqual(allCards.more?.items.map(\.id), ["Trash"], "rows of a hidden section stay reachable")
+    }
+
+    /// "Recently used" on the home: first under the cards by default, also before the Types rows and for an order
+    /// stored by 1.32.8 (without the new section); moved, hidden or collapsed like the other sections; a hidden one
+    /// does not move its items under "More" (they are in their folders anyway).
+    @MainActor
+    func test_homeArrangement_recentlyUsed() {
+        let tiles = [
+            VaultListItem(id: "Types.Logins", itemType: .group(.login, 3)),
+            VaultListItem(id: "Trash", itemType: .group(.trash, 1)),
+        ]
+        let recent = VaultListSection(
+            id: PassYLayoutPreferences.recentlyUsedSectionId,
+            items: [.fixture(cipherListView: .fixture(id: "1", name: "GitHub"))],
+            name: "Recently used",
+        )
+        let favorites = VaultListSection(id: "Favorites", items: [.fixture()], name: "Favorites")
+        let folders = VaultListSection(
+            id: "Folders",
+            items: [VaultListItem(id: "f1", itemType: .group(.folder(id: "f1", name: "Work"), 2))],
+            name: "Folders",
+        )
+        let sections = [recent, favorites, folders]
+
+        var layout = PassYLayoutPreferences.Home()
+        layout.tileRows = ["trash"]
+        XCTAssertEqual(
+            PassYHomeArrangement(tiles: tiles, sections: sections, layout: layout).sections.map(\.id),
+            ["PassYRecent", "PassYTypes", "Favorites", "Folders"],
+        )
+
+        // An order stored by 1.32.8: the new section keeps its natural place, the others follow the order.
+        layout.sectionOrder = ["Folders", "PassYTypes", "Favorites", "NoFolder", "Collections"]
+        XCTAssertEqual(
+            PassYHomeArrangement(tiles: tiles, sections: sections, layout: layout).sections.map(\.id),
+            ["PassYRecent", "Folders", "PassYTypes", "Favorites"],
+        )
+
+        // Moved down like any section.
+        var preferences = PassYLayoutPreferences(home: layout)
+        preferences.moveSections(fromOffsets: [0], toOffset: 3)
+        XCTAssertEqual(
+            PassYHomeArrangement(tiles: tiles, sections: sections, layout: preferences.home).sections.map(\.id),
+            ["Folders", "PassYTypes", "PassYRecent", "Favorites"],
+        )
+
+        // Hidden: gone from the home, nothing of it under "More".
+        preferences.setSection(PassYLayoutPreferences.recentlyUsedSectionId, visible: false)
+        let hidden = PassYHomeArrangement(tiles: tiles, sections: sections, layout: preferences.home)
+        XCTAssertFalse(hidden.sections.contains { $0.id == "PassYRecent" })
+        XCTAssertNil(hidden.more)
     }
 
     /// The home element identifiers: type tiles keep their tile identifier, folders are keyed by id.

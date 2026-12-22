@@ -35,10 +35,11 @@ final class VaultHomeTests: PassYUITestCase {
         attach(app, "25-tiles-equal")
     }
 
-    /// ui-r5 (Apple Passwords look): the vault home has a left-aligned large title; the item view shows the name
-    /// centered under a big icon and label/value rows on one line (value to the right of the label).
-    /// Formerly `PassYFlowTests.test28_homeLargeTitleAndInlineItemRows`.
-    func test_largeTitleAndInlineItemRows() {
+    /// The vault home has a left-aligned large title; the item view (redesign of 2026-12) shows the name left-aligned
+    /// beside the icon and every row with its label above the value, both left-aligned (the value is the prominent
+    /// part). Before: name centered under a big icon, label and value on one line (ui-r5).
+    /// Formerly `PassYFlowTests.test28_homeLargeTitleAndInlineItemRows`, then `test_largeTitleAndInlineItemRows`.
+    func test_largeTitleAndStackedItemRows() {
         let app = launchApp()
         ensureUnlockedVault(app)
         let title = app.staticTexts["My vault"].firstMatch
@@ -57,12 +58,12 @@ final class VaultHomeTests: PassYUITestCase {
         XCTAssertTrue(label.waitForExistence(timeout: 10), "item view shows the Username row")
         let value = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '@'")).firstMatch
         XCTAssertTrue(value.exists)
-        XCTAssertEqual(label.frame.midY, value.frame.midY, accuracy: 12, "label and value share one line")
-        XCTAssertGreaterThan(value.frame.minX, label.frame.maxX, "value is right of the label")
-        // Name centered over the rows.
+        XCTAssertGreaterThanOrEqual(value.frame.minY, label.frame.maxY - 2, "value stands below its label")
+        XCTAssertEqual(value.frame.minX, label.frame.minX, accuracy: 2, "label and value are left-aligned")
+        // Name left-aligned beside the icon.
         let name = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Item name'")).firstMatch
-        if name.exists { XCTAssertEqual(name.frame.midX, screenWidth / 2, accuracy: 24, "item name centered") }
-        attach(app, "28-item-view-inline")
+        if name.exists { XCTAssertLessThan(name.frame.minX, screenWidth * 0.4, "item name starts on the left") }
+        attach(app, "28-item-view-stacked")
     }
 
     /// A list page shows no spinner after opening: rows are there when the page is, the Vault button appears with the

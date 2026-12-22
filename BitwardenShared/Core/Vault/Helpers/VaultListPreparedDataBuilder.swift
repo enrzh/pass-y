@@ -63,6 +63,12 @@ protocol VaultListPreparedDataBuilder { // sourcery: AutoMockable
     ) async -> VaultListPreparedDataBuilder
     /// Adds a no folder item to the prepared data.
     func addNoFolderItem(cipher: CipherListView) -> VaultListPreparedDataBuilder
+    /// Adds the cipher to the "Recently used" candidates if its id is one of `ids` (Pass-Y).
+    /// - Parameters:
+    ///   - cipher: The cipher (existing, not deleted, not archived).
+    ///   - ids: The ids of the ciphers the user opened last.
+    /// - Returns: This same instance builder for fluent coding.
+    func addRecentlyUsedItem(cipher: CipherListView, ids: Set<String>) -> VaultListPreparedDataBuilder
     /// Adds a search result item to the prepared exact/fuzzy data.
     /// - Parameters:
     ///   - matchResult: The match result of the cipher search.
@@ -292,6 +298,14 @@ class DefaultVaultListPreparedDataBuilder: VaultListPreparedDataBuilder { // swi
         if cipher.folderId == nil,
            let noFolderItem = VaultListItem(cipherListView: cipher) {
             preparedData.noFolderItems.append(noFolderItem)
+        }
+        return self
+    }
+
+    func addRecentlyUsedItem(cipher: CipherListView, ids: Set<String>) -> VaultListPreparedDataBuilder {
+        if let id = cipher.id, ids.contains(id),
+           let item = VaultListItem(cipherListView: cipher) {
+            preparedData.recentlyUsedItems.append(item)
         }
         return self
     }

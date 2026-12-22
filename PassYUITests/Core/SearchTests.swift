@@ -29,7 +29,8 @@ final class SearchTests: PassYUITestCase {
         let hit = app.staticTexts["GitHub"].firstMatch
         XCTAssertTrue(hit.waitForExistence(timeout: 20), "search finds GitHub")
         hit.tap()
-        let close = app.buttons["Close"].exists ? app.buttons["Close"] : app.buttons["CancelButton"]
+        // One query for both names: looking for "Close" before the sheet is up picked the wrong button for good.
+        let close = app.buttons.matching(NSPredicate(format: "label == 'Close' OR identifier == 'CancelButton'"))
         XCTAssertTrue(close.firstMatch.waitForExistence(timeout: 10), "item sheet is open")
         close.firstMatch.tap()
         _ = waitForDisappearance(of: close.firstMatch, timeout: 5)

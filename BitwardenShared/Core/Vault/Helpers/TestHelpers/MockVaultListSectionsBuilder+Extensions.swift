@@ -49,6 +49,10 @@ extension MockVaultListSectionsBuilder {
             helper.recordCall("addCollectionsSection")
             return self
         }
+        addRecentlyUsedSectionClosure = { _ -> VaultListSectionsBuilder in
+            helper.recordCall("addRecentlyUsedSection")
+            return self
+        }
         addSearchResultsSectionClosure = { _ -> VaultListSectionsBuilder in
             helper.recordCall("addSearchResultsSection")
             return self
