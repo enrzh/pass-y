@@ -28,17 +28,39 @@ struct CategoryTilesView<MenuItems: View>: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// The width of the grid (0 until measured).
+    @SwiftUI.State private var width: CGFloat = 0
+
+    /// The narrowest a card gets.
+    static var minimumCardWidth: CGFloat { 160 }
+
+    /// The space between cards.
+    static var spacing: CGFloat { 12 }
+
+    /// The number of columns for a grid of `width` with `count` cards: as many 160 pt columns as fit, but never more
+    /// than the cards (at least two), so a few cards on a wide page (iPad) share the whole width instead of leaving
+    /// empty columns. On a phone this is the same two columns as before.
+    static func columnCount(forWidth width: CGFloat, count: Int) -> Int {
+        let fitting = max(1, Int((width + spacing) / (minimumCardWidth + spacing)))
+        return min(fitting, max(count, 2))
+    }
+
     /// One column for accessibility text sizes so titles and counts are never truncated or wrapped mid-word.
     private var columns: [GridItem] {
-        (dynamicTypeSize.isAccessibilitySize || singleColumn)
-            ? [GridItem(.flexible(), spacing: 12)]
-            : [GridItem(.adaptive(minimum: 160), spacing: 12)]
+        if dynamicTypeSize.isAccessibilitySize || singleColumn {
+            return [GridItem(.flexible(), spacing: Self.spacing)]
+        }
+        guard width > 0 else {
+            return [GridItem(.adaptive(minimum: Self.minimumCardWidth), spacing: Self.spacing)]
+        }
+        let count = Self.columnCount(forWidth: width, count: items.count)
+        return Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: count)
     }
 
     // MARK: View
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
+        LazyVGrid(columns: columns, spacing: Self.spacing) {
             ForEach(items) { item in
                 if case let .group(group, count) = item.itemType {
                     let open = {
@@ -78,6 +100,11 @@ struct CategoryTilesView<MenuItems: View>: View {
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { newWidth in
+            width = newWidth
+        }
     }
 }
 
@@ -113,6 +140,9 @@ struct CategoryTile: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
+    /// Dynamic Type scale of the symbol tile (as in `PassYIconTile`).
+    @ScaledMetric(relativeTo: .body) private var symbolScale: CGFloat = 1
+
     private var isFilled: Bool { colors == .filled }
 
     var body: some View {
@@ -137,10 +167,13 @@ struct CategoryTile: View {
     /// A rounded-square symbol tile: a soft tint of the category color (the shape of the item icons in the lists), or
     /// a white symbol on a light veil of the filled card.
     private var symbol: some View {
-        Image(systemName: group.tileSymbol)
+        let side = PassYDesign.IconSize.scaled(36, by: symbolScale)
+        return Image(systemName: group.tileSymbol)
             .font(.body.weight(.semibold))
+            // The tile grows up to 1.6 times (about AX1); a symbol that grew further spilled over its edge.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(isFilled ? Color.white : group.tileSymbolColor(for: colorScheme))
-            .frame(width: 36, height: 36)
+            .frame(width: side, height: side)
             .background(
                 isFilled ? Color.white.opacity(0.2) : group.tileColor.opacity(colorScheme == .dark ? 0.24 : 0.14),
                 in: RoundedRectangle(cornerRadius: 10, style: .continuous),
@@ -312,17 +345,5 @@ extension VaultListGroup {
         case .totp: "totp"
         case .trash: "trash"
         }
-    }
-}
-
-// MARK: - Readable width
-
-extension View {
-    /// Limits the content to a comfortable reading width and centers it. On iPhone widths this is a no-op;
-    /// on iPad, iPhone Duo (inner display) and wide windows it keeps lists and tiles from stretching edge to edge.
-    /// It only depends on the container size, never on the device idiom or `UIScreen`.
-    func readableContentWidth(_ maxWidth: CGFloat = 720) -> some View {
-        frame(maxWidth: maxWidth)
-            .frame(maxWidth: .infinity)
     }
 }

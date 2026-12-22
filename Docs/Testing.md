@@ -1550,7 +1550,7 @@ listed below the table.
 | `PassYFlowTests.test25_tilesEqualHeightNoWrap` | `VaultHomeTests.test_tilesEqualHeightNoWrap` | core |
 | `PassYFlowTests.test26_itemViewItemEditAndSendAddAreNativeForms` | `ItemDetailTests.test_viewEditAndSendAddAreNativeForms` | full |
 | `PassYFlowTests.test27_setupSectionIsNativeRows` | `SettingsTests.test_autofillSetupSectionNativeAndDismissPersists` | full |
-| `PassYFlowTests.test28_homeLargeTitleAndInlineItemRows` | `VaultHomeTests.test_largeTitleAndInlineItemRows` | core |
+| `PassYFlowTests.test28_homeLargeTitleAndInlineItemRows` | `VaultHomeTests.test_largeTitleAndStackedItemRows` | core |
 | `PassYImportRegShotsTests.test_exportVault` | `SettingsTests.test_exportVaultForm` | full |
 | `PassYImportRegShotsTests.test_registrationStart` | `AuthScreensTests.test_registrationStart` | full |
 | `PassYLandingShotsTests.test_landingShot` | `ShotsOnboardingTests.test1_landing` | shots |

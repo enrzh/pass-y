@@ -224,8 +224,18 @@ extension PassYLayoutPreferences {
     /// The id of the home section with the type tiles shown as folder rows.
     static let typeRowsSectionId = "PassYTypes"
 
+    /// The id of the home section with the items the user opened last ("Recently used", added after 1.32.8).
+    static let recentlyUsedSectionId = PassYRecentlyUsed.sectionId
+
     /// The reorderable sections of the vault home in their natural order (their vault list section ids).
-    static let knownSections: [String] = [typeRowsSectionId, "Favorites", "Folders", "NoFolder", "Collections"]
+    ///
+    /// A section added later goes into this list only: no version bump (a newer version would make 1.32.8 devices
+    /// ignore a synced layout). A stored order without it keeps it at its natural place (`ordered`), so it appears
+    /// exactly once also for users who reordered their sections before; an older app ignores the unknown id in the
+    /// order, hidden and collapsed sets (L4, L8).
+    static let knownSections: [String] = [
+        recentlyUsedSectionId, typeRowsSectionId, "Favorites", "Folders", "NoFolder", "Collections",
+    ]
 
     /// Whether an element identifier is a folder (`folder:<id>` or `noFolder`): a row unless switched to a card.
     static func isFolderElement(_ id: String) -> Bool {
@@ -283,11 +293,12 @@ extension PassYLayoutPreferences {
         home.tileOrder = elements + home.tileOrder.filter { !elements.contains($0) }
     }
 
-    /// Moves sections like `List.onMove` (offsets in `orderedSections`).
+    /// Moves sections like `List.onMove` (offsets in `orderedSections`). Stored identifiers this version does not
+    /// know (a section of a newer app version on another device) are kept after the known ones.
     mutating func moveSections(fromOffsets source: IndexSet, toOffset destination: Int) {
         var sections = orderedSections
         sections.passYMove(fromOffsets: source, toOffset: destination)
-        home.sectionOrder = sections
+        home.sectionOrder = sections + home.sectionOrder.filter { !sections.contains($0) }
     }
 
     /// A move of one card on the home (the long-press menu).

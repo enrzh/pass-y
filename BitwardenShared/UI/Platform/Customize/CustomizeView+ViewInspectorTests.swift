@@ -128,7 +128,7 @@ class CustomizeViewTests: BitwardenTestCase {
         XCTAssertThrowsError(try cards().inspect().find(viewWithAccessibilityIdentifier: "CustomizeTileToggle_totp")
             .find(ViewType.ForEach.self, relation: .parent).callOnMove(IndexSet(integer: 0), 2))
         XCTAssertThrowsError(try sections().inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_NoFolder")
-            .find(ViewType.ForEach.self, relation: .parent).callOnMove(IndexSet(integer: 3), 0))
+            .find(ViewType.ForEach.self, relation: .parent).callOnMove(IndexSet(integer: 4), 0))
         XCTAssertEqual(layout.preferences, .default, "nothing moved")
     }
 
@@ -144,7 +144,7 @@ class CustomizeViewTests: BitwardenTestCase {
         XCTAssertEqual(layout.home.collapsedSections, [])
         try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomizeSectionToggle_NoFolder")
             .find(ViewType.ForEach.self, relation: .parent)
-            .callOnMove(IndexSet(integer: 3), 0)
+            .callOnMove(IndexSet(integer: 4), 0)
         XCTAssertEqual(layout.preferences.orderedSections.first, "NoFolder")
     }
 

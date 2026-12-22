@@ -1080,3 +1080,4 @@
 "TextToShareRequired" = "Teks untuk dibagikan (wajib)";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Buat login";
+"RecentlyUsed" = "Terakhir digunakan";

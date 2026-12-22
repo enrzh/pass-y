@@ -546,6 +546,22 @@ struct PassYAvatarCircle: View {
 ///
 struct PassYAvatarToolbarItem: ToolbarContent {
     var body: some ToolbarContent {
+        // The SDK check keeps the app building with an SDK older than iOS 27.1 (Xcode 26 in CI).
+        #if canImport(SwiftUI, _version: 8.1.13)
+        if #available(iOS 27.1, *) {
+            // iPhone Duo: into the vertical bar at the side. Left alone, the avatar ended up behind the shell's search
+            // bar at the bottom, and with it the way to Settings.
+            item.axisBehavior(.verticalPreferred)
+        } else {
+            item
+        }
+        #else
+        item
+        #endif
+    }
+
+    /// The avatar item.
+    private var item: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) { PassYAvatarMenu() }
             .sharedBackgroundVisibility(.hidden)
     }

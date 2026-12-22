@@ -42,7 +42,6 @@ struct ViewSSHKeyItemView: View {
                 }
                 : .init(isRevealed: false, tintsCharacters: false, canReveal: false) {},
             identifier: "PrivateKeyEntry",
-            layout: .stacked,
             copy: showCopyButtons && store.state.canViewPrivateKey
                 ? { store.send(.copyPressed(value: privateKey, field: .sshPrivateKey)) }
                 : nil,
@@ -56,7 +55,6 @@ struct ViewSSHKeyItemView: View {
             Localizations.publicKey,
             value: publicKey,
             identifier: "SSHKeyPublicKeyEntry",
-            layout: .stacked,
             isMonospaced: true,
             copy: showCopyButtons ? { store.send(.copyPressed(value: publicKey, field: .sshPublicKey)) } : nil,
         )
@@ -69,7 +67,6 @@ struct ViewSSHKeyItemView: View {
             Localizations.fingerprint,
             value: keyFingerprint,
             identifier: "FingerprintEntry",
-            layout: .stacked,
             isMonospaced: true,
             copy: showCopyButtons
                 ? { store.send(.copyPressed(value: keyFingerprint, field: .sshKeyFingerprint)) }

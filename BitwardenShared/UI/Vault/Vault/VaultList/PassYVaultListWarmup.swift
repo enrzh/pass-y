@@ -136,7 +136,7 @@ enum PassYVaultListWarmup {
         vaultRepository: VaultRepository,
     ) async -> VaultListData? {
         guard let publisher = try? await vaultRepository.vaultListPublisher(
-            filter: VaultListFilter(filterType: filter, options: [.addTOTPGroup, .addHiddenItemsGroup]),
+            filter: VaultListFilter(filterType: filter, options: [.addTOTPGroup, .addHiddenItemsGroup, .addRecentlyUsedSection]),
         ) else { return nil }
         var iterator = publisher.makeAsyncIterator()
         return try? await iterator.next()

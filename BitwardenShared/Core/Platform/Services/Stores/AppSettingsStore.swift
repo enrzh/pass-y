@@ -224,6 +224,14 @@ protocol AppSettingsStore: AnyObject {
     ///
     func pendingCipherChanges(userId: String) -> [PendingCipherChange]?
 
+    /// The ids of the ciphers the user opened last in the app ("Recently used" on the vault home), newest first.
+    /// Only ids, on this device only (`PassYRecentlyUsed`).
+    ///
+    /// - Parameter userId: The user ID associated with the ids.
+    /// - Returns: The ids, newest first (empty if none are stored).
+    ///
+    func recentlyUsedCipherIds(userId: String) -> [String]
+
     /// Gets the cached Fill-Assist rules data for the user ID.
     ///
     /// - Parameter userId: The user ID associated with the cached data.
@@ -490,6 +498,14 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the configuration.
     ///
     func setEncryptedBackupSettings(_ settings: EncryptedBackupSettings?, userId: String)
+
+    /// Sets the ids of the ciphers the user opened last in the app ("Recently used"), newest first.
+    ///
+    /// - Parameters:
+    ///   - ids: The ids, or `nil` to remove them (logout).
+    ///   - userId: The user ID associated with the ids.
+    ///
+    func setRecentlyUsedCipherIds(_ ids: [String]?, userId: String)
 
     /// Sets the iCloud offline copy configuration of the user ID.
     ///
@@ -911,6 +927,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case encryptedBackupSettings(userId: String)
         case offlineCopySettings(userId: String)
         case pendingCipherChanges(userId: String)
+        case recentlyUsedCipherIds(userId: String)
         case encryptedPin(userId: String)
         case events(userId: String)
         case fillAssistCachedData(userId: String)
@@ -1010,6 +1027,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "offlineCopySettings_\(userId)"
             case let .pendingCipherChanges(userId):
                 "pendingCipherChanges_\(userId)"
+            case let .recentlyUsedCipherIds(userId):
+                "passYRecentlyUsedCipherIds_\(userId)"
             case let .encryptedPin(userId):
                 "protectedPin_\(userId)"
             case let .events(userId):
@@ -1308,6 +1327,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .pendingCipherChanges(userId: userId))
     }
 
+    func recentlyUsedCipherIds(userId: String) -> [String] {
+        fetch(for: .recentlyUsedCipherIds(userId: userId)) ?? []
+    }
+
     func fillAssistCachedData(userId: String) -> FillAssistCachedData? {
         fetch(for: .fillAssistCachedData(userId: userId))
     }
@@ -1458,6 +1481,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setPendingCipherChanges(_ changes: [PendingCipherChange]?, userId: String) {
         store(changes, for: .pendingCipherChanges(userId: userId))
+    }
+
+    func setRecentlyUsedCipherIds(_ ids: [String]?, userId: String) {
+        store(ids, for: .recentlyUsedCipherIds(userId: userId))
     }
 
     func setFillAssistCachedData(_ data: FillAssistCachedData?, userId: String) {

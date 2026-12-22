@@ -54,6 +54,7 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var encryptedBackupSettingsByUserId = [String: EncryptedBackupSettings]()
     var offlineCopySettingsByUserId = [String: OfflineCopySettings]()
     var pendingCipherChangesByUserId = [String: [PendingCipherChange]]()
+    var recentlyUsedCipherIdsByUserId = [String: [String]]()
     var fillAssistCachedDataByUserId = [String: FillAssistCachedData]()
     var fillAssistEnabledByUserId = [String: Bool]()
     var fillAssistLastFetchTimestampByUserId = [String: Date]()
@@ -174,6 +175,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func pendingCipherChanges(userId: String) -> [PendingCipherChange]? {
         pendingCipherChangesByUserId[userId]
+    }
+
+    func recentlyUsedCipherIds(userId: String) -> [String] {
+        recentlyUsedCipherIdsByUserId[userId] ?? []
     }
 
     func fillAssistCachedData(userId: String) -> FillAssistCachedData? {
@@ -333,6 +338,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setPendingCipherChanges(_ changes: [PendingCipherChange]?, userId: String) {
         pendingCipherChangesByUserId[userId] = changes
+    }
+
+    func setRecentlyUsedCipherIds(_ ids: [String]?, userId: String) {
+        recentlyUsedCipherIdsByUserId[userId] = ids
     }
 
     func setFillAssistCachedData(_ data: FillAssistCachedData?, userId: String) {

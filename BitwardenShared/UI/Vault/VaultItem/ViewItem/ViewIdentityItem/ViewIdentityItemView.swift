@@ -65,7 +65,7 @@ struct ViewIdentityItemView: View {
             Section {
                 row(Localizations.email, store.state.email, "IdentityEmailEntry", .email)
                 row(Localizations.phone, store.state.phone, "IdentityPhoneEntry", .phone)
-                row(Localizations.address, store.state.fullAddress, "IdentityAddressOneEntry", .fullAddress, layout: .stacked)
+                row(Localizations.address, store.state.fullAddress, "IdentityAddressOneEntry", .fullAddress)
             }
         }
     }
@@ -77,10 +77,9 @@ struct ViewIdentityItemView: View {
         _ value: String,
         _ identifier: String,
         _ field: CopyableField,
-        layout: PassYCopyRow<EmptyView, EmptyView>.Layout = .inline,
     ) -> some View {
         if !value.isEmpty {
-            PassYCopyRow(title, value: value, identifier: identifier, layout: layout) {
+            PassYCopyRow(title, value: value, identifier: identifier) {
                 store.send(.copyPressed(value: value, field: field))
             }
         }

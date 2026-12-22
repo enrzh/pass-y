@@ -106,6 +106,7 @@ struct PassYRow<Leading: View, TitleAccessory: View, Trailing: View>: View {
                 if options.showsSubtitle {
                     ForEach(subtitles, id: \.text) { line in
                         text(line, role: .rowSubtitle, style: .secondary)
+                            .passYNoHyphenation(of: line.text)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     }
                 }

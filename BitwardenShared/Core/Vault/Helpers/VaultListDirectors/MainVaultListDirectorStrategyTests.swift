@@ -119,6 +119,69 @@ class MainVaultListDirectorStrategyTests: BitwardenTestCase {
         ])
     }
 
+    /// `build(filter:)` with `.addRecentlyUsedSection` adds the "Recently used" section right after the TOTP section
+    /// with the active account's ids, and builds the list again when the ids change (the user opened an item).
+    func test_build_recentlyUsedSection() async throws {
+        let stateService = MockStateService()
+        stateService.recentlyUsedCipherIdsSubject.value = ["a", "b"]
+        subject = MainVaultListDirectorStrategy(
+            builderFactory: vaultListSectionsBuilderFactory,
+            cipherService: cipherService,
+            collectionService: collectionService,
+            folderService: folderService,
+            vaultListDataPreparator: vaultListDataPreparator,
+            stateService: stateService,
+        )
+        cipherService.ciphersSubject.value = [.fixture()]
+        collectionService.collectionsSubject.value = []
+        folderService.foldersSubject.value = []
+        vaultListDataPreparator.prepareDataReturnValue = VaultListPreparedData()
+        vaultListSectionsBuilder.buildReturnValue = VaultListData()
+
+        var iterator = try await subject.build(
+            filter: VaultListFilter(options: [.addTOTPGroup, .addRecentlyUsedSection]),
+        ).makeAsyncIterator()
+        _ = try await iterator.next()
+
+        XCTAssertEqual(Array(mockCallOrderHelper.callOrder.prefix(3)), [
+            "addTOTPSection",
+            "addRecentlyUsedSection",
+            "addFavoritesSection",
+        ])
+        XCTAssertEqual(vaultListDataPreparator.prepareDataReceivedArguments?.filter.recentlyUsedCipherIds, ["a", "b"])
+        XCTAssertEqual(vaultListSectionsBuilder.addRecentlyUsedSectionReceivedIds, ["a", "b"])
+
+        stateService.recentlyUsedCipherIdsSubject.value = ["c", "a", "b"]
+        _ = try await iterator.next()
+
+        XCTAssertEqual(vaultListSectionsBuilder.addRecentlyUsedSectionReceivedIds, ["c", "a", "b"])
+    }
+
+    /// `build(filter:)` without `.addRecentlyUsedSection` adds no "Recently used" section and passes no ids.
+    func test_build_noRecentlyUsedSectionWithoutOption() async throws {
+        let stateService = MockStateService()
+        stateService.recentlyUsedCipherIdsSubject.value = ["a"]
+        subject = MainVaultListDirectorStrategy(
+            builderFactory: vaultListSectionsBuilderFactory,
+            cipherService: cipherService,
+            collectionService: collectionService,
+            folderService: folderService,
+            vaultListDataPreparator: vaultListDataPreparator,
+            stateService: stateService,
+        )
+        cipherService.ciphersSubject.value = [.fixture()]
+        collectionService.collectionsSubject.value = []
+        folderService.foldersSubject.value = []
+        vaultListDataPreparator.prepareDataReturnValue = VaultListPreparedData()
+        vaultListSectionsBuilder.buildReturnValue = VaultListData()
+
+        var iterator = try await subject.build(filter: VaultListFilter()).makeAsyncIterator()
+        _ = try await iterator.next()
+
+        XCTAssertFalse(mockCallOrderHelper.callOrder.contains("addRecentlyUsedSection"))
+        XCTAssertEqual(vaultListDataPreparator.prepareDataReceivedArguments?.filter.recentlyUsedCipherIds, [])
+    }
+
     /// `build(filter:)` returns the sections built adding TOTP group but not trash group as indicated by the filter.
     func test_build_returnsSectionsBuiltWithTOTPGroupButNoTrash() async throws {
         cipherService.ciphersSubject.value = [.fixture()]
