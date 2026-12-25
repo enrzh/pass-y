@@ -1071,7 +1071,7 @@ extension DefaultAuthRepository: AuthRepository {
         try await unlockVault(
             method: .authRequest(
                 requestPrivateKey: privateKey,
-                method: .userKey(protectedUserKey: key),
+                protectedUserKey: key,
             ),
         )
 
