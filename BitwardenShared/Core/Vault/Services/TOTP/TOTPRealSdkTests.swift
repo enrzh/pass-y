@@ -9,8 +9,8 @@ import Testing
 struct TOTPRealSdkTests {
     // MARK: Tests
 
-    /// 10-digit codes are not cut off by a 32-bit overflow (bitwarden/sdk-internal#1474, wrong before SDK
-    /// 4.0.0-10889). The old SDK gave "0182388343" for the first date; the second one was right there too.
+    /// 10-digit codes are not cut off by a 32-bit overflow (bitwarden/sdk-internal#1474). The SDK used before
+    /// (4.0.0-10167) gave "0182388343" for the first date; the second one was right there too.
     @Test(arguments: [
         ("2026-09-13T14:11:41Z", "1592453751"),
         ("2026-09-13T14:12:11Z", "1375459528"),
