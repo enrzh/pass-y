@@ -1,14 +1,14 @@
 {
- "sdkRevision": "569e775",
+ "sdkRevision": "bd006d0",
  "gplText": 0,
  "components": [
   {
    "name": "Bitwarden SDK",
-   "version": "sdk-internal 569e775",
+   "version": "sdk-internal bd006d0",
    "license": "GPL-3.0-only OR LicenseRef-Bitwarden-SDK (used under GPL-3.0-only)",
    "url": "https://github.com/bitwarden/sdk-internal",
    "texts": [
-    189,
+    191,
     0
    ]
   },
@@ -18,7 +18,7 @@
    "license": "MIT",
    "url": "https://github.com/siteline/swiftui-introspect",
    "texts": [
-    190
+    192
    ]
   }
  ],
@@ -28,7 +28,7 @@
    "version": "2.0.1",
    "license": "0BSD OR MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -36,12 +36,12 @@
    "version": "0.6.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    106
+    107
    ]
   },
   {
    "name": "aes",
-   "version": "0.9.3",
+   "version": "0.9.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
     86
@@ -52,7 +52,7 @@
    "version": "0.11.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    104
+    105
    ]
   },
   {
@@ -60,23 +60,23 @@
    "version": "1.1.5",
    "license": "Unlicense OR MIT",
    "texts": [
-    169
+    171
    ]
   },
   {
    "name": "anstyle",
-   "version": "1.0.14",
+   "version": "1.0.15",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
    "name": "anyhow",
-   "version": "1.0.104",
+   "version": "1.0.105",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -84,23 +84,23 @@
    "version": "0.6.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    114
+    116
    ]
   },
   {
    "name": "arrayvec",
-   "version": "0.7.8",
+   "version": "0.7.9",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    135
+    137
    ]
   },
   {
    "name": "async-compat",
-   "version": "0.2.6",
+   "version": "0.2.7",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -108,7 +108,7 @@
    "version": "0.1.92",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -117,7 +117,7 @@
    "license": "Apache-2.0 OR MIT",
    "texts": [
     33,
-    161
+    163
    ]
   },
   {
@@ -133,7 +133,7 @@
    "version": "0.22.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    168
+    170
    ]
   },
   {
@@ -141,7 +141,7 @@
    "version": "0.23.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    177
+    179
    ]
   },
   {
@@ -157,7 +157,7 @@
    "version": "0.11.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    98
+    99
    ]
   },
   {
@@ -165,7 +165,7 @@
    "version": "0.8.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    119
+    121
    ]
   },
   {
@@ -173,7 +173,7 @@
    "version": "0.8.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    119
+    121
    ]
   },
   {
@@ -401,6 +401,14 @@
    ]
   },
   {
+   "name": "bitwarden-organization-account-recovery",
+   "version": "4.0.0",
+   "license": "GPL-3.0-only OR LicenseRef-Bitwarden-SDK",
+   "texts": [
+    0
+   ]
+  },
+  {
    "name": "bitwarden-organization-crypto",
    "version": "4.0.0",
    "license": "GPL-3.0-only OR LicenseRef-Bitwarden-SDK",
@@ -589,12 +597,12 @@
    "version": "1.0.5",
    "license": "MIT",
    "texts": [
-    154
+    156
    ]
   },
   {
    "name": "block-buffer",
-   "version": "0.12.1",
+   "version": "0.12.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
     88
@@ -605,7 +613,7 @@
    "version": "0.9.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -626,15 +634,15 @@
   },
   {
    "name": "byteorder",
-   "version": "1.5.0",
+   "version": "1.5.1",
    "license": "Unlicense OR MIT",
    "texts": [
-    169
+    171
    ]
   },
   {
    "name": "bytes",
-   "version": "1.12.1",
+   "version": "1.12.2",
    "license": "MIT",
    "texts": [
     81
@@ -645,15 +653,15 @@
    "version": "1.2.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "cargo-platform",
-   "version": "0.3.2",
+   "version": "0.3.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -661,7 +669,7 @@
    "version": "0.23.1",
    "license": "MIT",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -685,7 +693,7 @@
    "version": "0.10.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    104
+    105
    ]
   },
   {
@@ -693,7 +701,7 @@
    "version": "0.11.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    104
+    105
    ]
   },
   {
@@ -701,7 +709,7 @@
    "version": "0.4.45",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -741,7 +749,7 @@
    "version": "0.5.4",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    116
+    118
    ]
   },
   {
@@ -749,15 +757,15 @@
    "version": "2.2.0",
    "license": "MPL-2.0",
    "texts": [
-    183
+    185
    ]
   },
   {
    "name": "const-oid",
-   "version": "0.10.2",
+   "version": "0.10.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    111
+    112
    ]
   },
   {
@@ -797,23 +805,23 @@
    "version": "0.1.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    121
+    123
    ]
   },
   {
    "name": "cpufeatures",
-   "version": "0.3.1",
+   "version": "0.3.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    111
+    112
    ]
   },
   {
    "name": "crc32fast",
-   "version": "1.5.4",
+   "version": "1.5.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    144
+    146
    ]
   },
   {
@@ -821,7 +829,7 @@
    "version": "0.4.0",
    "license": "MIT",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -829,7 +837,7 @@
    "version": "0.8.8",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    176
+    178
    ]
   },
   {
@@ -837,7 +845,7 @@
    "version": "0.9.21",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    176
+    178
    ]
   },
   {
@@ -845,15 +853,15 @@
    "version": "0.8.23",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    176
+    178
    ]
   },
   {
    "name": "crypto-bigint",
-   "version": "0.7.11",
+   "version": "0.7.12",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -861,7 +869,7 @@
    "version": "0.2.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    113
+    115
    ]
   },
   {
@@ -869,7 +877,15 @@
    "version": "0.7.2",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    139
+    141
+   ]
+  },
+  {
+   "name": "cshake",
+   "version": "0.2.1",
+   "license": "MIT OR Apache-2.0",
+   "texts": [
+    131
    ]
   },
   {
@@ -877,7 +893,7 @@
    "version": "1.4.0",
    "license": "Unlicense OR MIT",
    "texts": [
-    169
+    171
    ]
   },
   {
@@ -885,7 +901,7 @@
    "version": "0.1.13",
    "license": "Unlicense OR MIT",
    "texts": [
-    169
+    171
    ]
   },
   {
@@ -898,10 +914,10 @@
   },
   {
    "name": "ctutils",
-   "version": "0.4.8",
+   "version": "0.4.9",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    127
+    129
    ]
   },
   {
@@ -917,7 +933,7 @@
    "version": "0.20.11",
    "license": "MIT",
    "texts": [
-    143
+    145
    ]
   },
   {
@@ -925,7 +941,7 @@
    "version": "0.24.1",
    "license": "MIT",
    "texts": [
-    143
+    145
    ]
   },
   {
@@ -933,7 +949,7 @@
    "version": "0.20.11",
    "license": "MIT",
    "texts": [
-    143
+    145
    ]
   },
   {
@@ -941,7 +957,7 @@
    "version": "0.24.1",
    "license": "MIT",
    "texts": [
-    143
+    145
    ]
   },
   {
@@ -949,7 +965,7 @@
    "version": "0.20.11",
    "license": "MIT",
    "texts": [
-    143
+    145
    ]
   },
   {
@@ -957,7 +973,7 @@
    "version": "0.24.1",
    "license": "MIT",
    "texts": [
-    143
+    145
    ]
   },
   {
@@ -965,7 +981,7 @@
    "version": "2.11.1",
    "license": "MIT",
    "texts": [
-    172
+    174
    ]
   },
   {
@@ -973,7 +989,7 @@
    "version": "0.1.21",
    "license": "MIT",
    "texts": [
-    172
+    174
    ]
   },
   {
@@ -981,7 +997,7 @@
    "version": "0.1.19",
    "license": "MIT",
    "texts": [
-    172
+    174
    ]
   },
   {
@@ -989,7 +1005,7 @@
    "version": "0.8.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    111
+    112
    ]
   },
   {
@@ -997,7 +1013,7 @@
    "version": "0.5.9",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    122
+    124
    ]
   },
   {
@@ -1005,7 +1021,7 @@
    "version": "0.20.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    174
+    176
    ]
   },
   {
@@ -1013,7 +1029,7 @@
    "version": "0.20.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    174
+    176
    ]
   },
   {
@@ -1021,7 +1037,7 @@
    "version": "0.20.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    174
+    176
    ]
   },
   {
@@ -1037,7 +1053,7 @@
    "version": "0.2.7",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1045,7 +1061,7 @@
    "version": "0.11.0",
    "license": "MIT",
    "texts": [
-    160
+    162
    ]
   },
   {
@@ -1053,15 +1069,15 @@
    "version": "1.0.20",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "ecdsa",
-   "version": "0.17.0",
+   "version": "0.17.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    90
+    91
    ]
   },
   {
@@ -1069,7 +1085,7 @@
    "version": "3.0.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    90
+    91
    ]
   },
   {
@@ -1093,7 +1109,7 @@
    "version": "0.14.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    110
+    111
    ]
   },
   {
@@ -1106,7 +1122,7 @@
   },
   {
    "name": "errno",
-   "version": "0.3.14",
+   "version": "0.3.15",
    "license": "MIT OR Apache-2.0",
    "texts": [
     41
@@ -1130,10 +1146,10 @@
   },
   {
    "name": "fancy-regex",
-   "version": "0.18.0",
+   "version": "0.20.2",
    "license": "MIT",
    "texts": [
-    165
+    167
    ]
   },
   {
@@ -1141,7 +1157,7 @@
    "version": "2.5.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1149,12 +1165,12 @@
    "version": "0.14.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    175
+    177
    ]
   },
   {
    "name": "flate2",
-   "version": "1.1.10",
+   "version": "1.1.11",
    "license": "MIT OR Apache-2.0",
    "texts": [
     49
@@ -1173,12 +1189,12 @@
    "version": "0.2.0",
    "license": "Zlib",
    "texts": [
-    187
+    189
    ]
   },
   {
    "name": "form_urlencoded",
-   "version": "1.2.2",
+   "version": "1.2.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
     37
@@ -1197,7 +1213,7 @@
    "version": "3.3.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    162
+    164
    ]
   },
   {
@@ -1282,10 +1298,18 @@
   },
   {
    "name": "getrandom",
-   "version": "0.4.3",
+   "version": "0.3.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    93
+    90
+   ]
+  },
+  {
+   "name": "getrandom",
+   "version": "0.4.4",
+   "license": "MIT OR Apache-2.0",
+   "texts": [
+    94
    ]
   },
   {
@@ -1293,7 +1317,7 @@
    "version": "0.6.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    104
+    105
    ]
   },
   {
@@ -1301,12 +1325,12 @@
    "version": "0.14.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "h2",
-   "version": "0.4.20",
+   "version": "0.4.21",
    "license": "MIT",
    "texts": [
     75
@@ -1317,12 +1341,12 @@
    "version": "2.7.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    159
+    161
    ]
   },
   {
    "name": "hashbrown",
-   "version": "0.17.1",
+   "version": "0.17.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
     59
@@ -1330,10 +1354,10 @@
   },
   {
    "name": "hashlink",
-   "version": "0.12.2",
+   "version": "0.12.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    182
+    184
    ]
   },
   {
@@ -1378,7 +1402,7 @@
   },
   {
    "name": "http",
-   "version": "1.5.0",
+   "version": "1.6.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
     76
@@ -1389,7 +1413,7 @@
    "version": "1.1.0",
    "license": "MIT",
    "texts": [
-    103
+    104
    ]
   },
   {
@@ -1397,7 +1421,7 @@
    "version": "0.1.5",
    "license": "MIT",
    "texts": [
-    103
+    104
    ]
   },
   {
@@ -1410,15 +1434,15 @@
   },
   {
    "name": "hybrid-array",
-   "version": "0.4.15",
+   "version": "0.4.16",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    116
+    118
    ]
   },
   {
    "name": "hyper",
-   "version": "1.12.0",
+   "version": "1.13.1",
    "license": "MIT",
    "texts": [
     50
@@ -1434,10 +1458,10 @@
   },
   {
    "name": "hyper-util",
-   "version": "0.1.21",
+   "version": "0.1.22",
    "license": "MIT",
    "texts": [
-    120
+    122
    ]
   },
   {
@@ -1445,7 +1469,7 @@
    "version": "0.1.65",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    107
+    108
    ]
   },
   {
@@ -1453,7 +1477,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1461,7 +1485,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1469,7 +1493,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1477,7 +1501,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1485,7 +1509,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1493,7 +1517,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1501,7 +1525,7 @@
    "version": "2.4.0",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1509,7 +1533,7 @@
    "version": "1.0.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    159
+    161
    ]
   },
   {
@@ -1525,7 +1549,7 @@
    "version": "1.2.2",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    134
+    136
    ]
   },
   {
@@ -1538,18 +1562,18 @@
   },
   {
    "name": "inout",
-   "version": "0.2.5",
+   "version": "0.2.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    115
+    117
    ]
   },
   {
    "name": "ipnet",
-   "version": "2.12.2",
+   "version": "2.12.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    137
+    139
    ]
   },
   {
@@ -1570,10 +1594,10 @@
   },
   {
    "name": "itoa",
-   "version": "1.0.18",
+   "version": "1.0.19",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1581,7 +1605,7 @@
    "version": "0.1.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    126
+    128
    ]
   },
   {
@@ -1589,15 +1613,23 @@
    "version": "0.2.2",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    92
+    93
    ]
   },
   {
    "name": "keepass",
-   "version": "0.15.5",
+   "version": "0.17.1",
    "license": "MIT",
    "texts": [
-    147
+    149
+   ]
+  },
+  {
+   "name": "kem",
+   "version": "0.3.0",
+   "license": "Apache-2.0 OR MIT",
+   "texts": [
+    115
    ]
   },
   {
@@ -1605,7 +1637,7 @@
    "version": "1.5.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1613,12 +1645,12 @@
    "version": "0.2.191",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    133
+    135
    ]
   },
   {
    "name": "libsqlite3-sys",
-   "version": "0.39.1",
+   "version": "0.40.0",
    "license": "MIT",
    "texts": [
     47
@@ -1629,7 +1661,7 @@
    "version": "0.8.3",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1645,20 +1677,20 @@
    "version": "0.2.0",
    "license": "MIT",
    "texts": [
-    97
+    98
    ]
   },
   {
    "name": "memchr",
-   "version": "2.8.3",
+   "version": "2.8.4",
    "license": "Unlicense OR MIT",
    "texts": [
-    169
+    171
    ]
   },
   {
    "name": "mime",
-   "version": "0.3.17",
+   "version": "0.3.18",
    "license": "MIT OR Apache-2.0",
    "texts": [
     42
@@ -1669,7 +1701,7 @@
    "version": "2.0.5",
    "license": "MIT",
    "texts": [
-    180
+    182
    ]
   },
   {
@@ -1677,7 +1709,7 @@
    "version": "0.2.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1685,13 +1717,13 @@
    "version": "0.9.1",
    "license": "MIT OR Zlib OR Apache-2.0",
    "texts": [
-    157,
-    158
+    159,
+    160
    ]
   },
   {
    "name": "mio",
-   "version": "1.2.4",
+   "version": "1.2.5",
    "license": "MIT",
    "texts": [
     40
@@ -1699,10 +1731,18 @@
   },
   {
    "name": "ml-dsa",
-   "version": "0.1.2",
+   "version": "0.1.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    123
+    125
+   ]
+  },
+  {
+   "name": "ml-kem",
+   "version": "0.3.7",
+   "license": "Apache-2.0 OR MIT",
+   "texts": [
+    126
    ]
   },
   {
@@ -1710,7 +1750,7 @@
    "version": "0.15.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    94
+    95
    ]
   },
   {
@@ -1718,15 +1758,15 @@
    "version": "0.15.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    94
+    95
    ]
   },
   {
    "name": "module-lattice",
-   "version": "0.2.4",
+   "version": "0.2.6",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    124
+    126
    ]
   },
   {
@@ -1742,7 +1782,7 @@
    "version": "0.50.3",
    "license": "MIT",
    "texts": [
-    179
+    181
    ]
   },
   {
@@ -1758,7 +1798,7 @@
    "version": "0.2.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    131
+    133
    ]
   },
   {
@@ -1782,7 +1822,7 @@
    "version": "1.21.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1790,7 +1830,7 @@
    "version": "0.14.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    110
+    111
    ]
   },
   {
@@ -1798,15 +1838,15 @@
    "version": "0.14.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    108
+    109
    ]
   },
   {
    "name": "p521",
-   "version": "0.14.0",
+   "version": "0.14.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    110
+    111
    ]
   },
   {
@@ -1814,7 +1854,7 @@
    "version": "0.6.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1822,7 +1862,7 @@
    "version": "0.6.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1830,7 +1870,7 @@
    "version": "0.6.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1838,7 +1878,7 @@
    "version": "0.1.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1846,7 +1886,7 @@
    "version": "0.2.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1854,7 +1894,7 @@
    "version": "0.6.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1862,7 +1902,7 @@
    "version": "1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    150
+    152
    ]
   },
   {
@@ -1878,7 +1918,7 @@
    "version": "1.0.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    112
+    114
    ]
   },
   {
@@ -1891,10 +1931,10 @@
   },
   {
    "name": "pin-project-lite",
-   "version": "0.2.17",
+   "version": "0.2.19",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -1902,7 +1942,7 @@
    "version": "0.8.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -1910,7 +1950,7 @@
    "version": "0.8.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -1918,7 +1958,7 @@
    "version": "0.11.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    111
+    112
    ]
   },
   {
@@ -1934,7 +1974,7 @@
    "version": "0.7.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    104
+    105
    ]
   },
   {
@@ -1942,7 +1982,7 @@
    "version": "0.1.6",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -1950,7 +1990,7 @@
    "version": "0.2.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    118
+    120
    ]
   },
   {
@@ -1958,7 +1998,7 @@
    "version": "3.1.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
@@ -1966,7 +2006,7 @@
    "version": "1.0.10",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
@@ -1974,7 +2014,7 @@
    "version": "1.0.13",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
@@ -1982,7 +2022,7 @@
    "version": "0.1.1",
    "license": "MIT",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -1990,7 +2030,7 @@
    "version": "0.14.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    123
+    125
    ]
   },
   {
@@ -1998,7 +2038,7 @@
    "version": "0.14.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    109
+    110
    ]
   },
   {
@@ -2006,12 +2046,12 @@
    "version": "1.0.107",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "prost",
-   "version": "0.14.4",
+   "version": "0.14.6",
    "license": "Apache-2.0",
    "texts": [
     3
@@ -2019,7 +2059,7 @@
   },
   {
    "name": "prost-derive",
-   "version": "0.14.4",
+   "version": "0.14.6",
    "license": "Apache-2.0",
    "texts": [
     3
@@ -2030,7 +2070,7 @@
    "version": "0.2.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    154
+    156
    ]
   },
   {
@@ -2038,7 +2078,7 @@
    "version": "0.42.0",
    "license": "MIT",
    "texts": [
-    173
+    175
    ]
   },
   {
@@ -2046,15 +2086,15 @@
    "version": "1.0.47",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "rand",
-   "version": "0.10.3",
+   "version": "0.10.5",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    138
+    140
    ]
   },
   {
@@ -2062,7 +2102,7 @@
    "version": "0.10.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    91
+    92
    ]
   },
   {
@@ -2086,7 +2126,7 @@
    "version": "1.0.27",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2094,12 +2134,12 @@
    "version": "1.0.27",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "regex",
-   "version": "1.13.1",
+   "version": "1.13.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
     45
@@ -2107,7 +2147,7 @@
   },
   {
    "name": "regex-automata",
-   "version": "0.4.18",
+   "version": "0.4.19",
    "license": "MIT OR Apache-2.0",
    "texts": [
     45
@@ -2115,7 +2155,7 @@
   },
   {
    "name": "regex-syntax",
-   "version": "0.8.11",
+   "version": "0.8.12",
    "license": "MIT OR Apache-2.0",
    "texts": [
     45
@@ -2134,7 +2174,7 @@
    "version": "0.5.2",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    151
+    153
    ]
   },
   {
@@ -2142,7 +2182,7 @@
    "version": "0.6.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    90
+    91
    ]
   },
   {
@@ -2180,12 +2220,12 @@
    "version": "0.10.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "rusqlite",
-   "version": "0.41.1",
+   "version": "0.43.0",
    "license": "MIT",
    "texts": [
     47
@@ -2196,7 +2236,7 @@
    "version": "3.0.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    181
+    183
    ]
   },
   {
@@ -2204,7 +2244,7 @@
    "version": "1.1.6",
    "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2217,10 +2257,10 @@
   },
   {
    "name": "rustls-pki-types",
-   "version": "1.15.1",
+   "version": "1.16.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    117
+    119
    ]
   },
   {
@@ -2228,12 +2268,12 @@
    "version": "0.7.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    152
+    154
    ]
   },
   {
    "name": "rustls-webpki",
-   "version": "0.103.16",
+   "version": "0.103.17",
    "license": "ISC",
    "texts": [
     31
@@ -2252,7 +2292,7 @@
    "version": "0.11.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    105
+    106
    ]
   },
   {
@@ -2261,7 +2301,7 @@
    "license": "MIT",
    "texts": [
     32,
-    145
+    147
    ]
   },
   {
@@ -2269,7 +2309,7 @@
    "version": "1.2.3",
    "license": "MIT",
    "texts": [
-    145
+    147
    ]
   },
   {
@@ -2277,7 +2317,7 @@
    "version": "0.12.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -2285,7 +2325,7 @@
    "version": "0.8.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -2293,7 +2333,7 @@
    "version": "0.10.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    149
+    151
    ]
   },
   {
@@ -2301,7 +2341,7 @@
    "version": "3.7.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    171
+    173
    ]
   },
   {
@@ -2309,7 +2349,7 @@
    "version": "2.17.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    171
+    173
    ]
   },
   {
@@ -2317,15 +2357,15 @@
    "version": "1.0.28",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "serde",
-   "version": "1.0.229",
+   "version": "1.0.230",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2333,23 +2373,23 @@
    "version": "0.11.19",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "serde_core",
-   "version": "1.0.229",
+   "version": "1.0.230",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "serde_derive",
-   "version": "1.0.229",
+   "version": "1.0.230",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2357,15 +2397,15 @@
    "version": "0.30.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "serde_json",
-   "version": "1.0.154",
+   "version": "1.0.157",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2381,15 +2421,15 @@
    "version": "0.1.21",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "serde_spanned",
-   "version": "1.1.2",
+   "version": "1.1.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
@@ -2402,7 +2442,7 @@
   },
   {
    "name": "serde_with",
-   "version": "3.24.0",
+   "version": "3.25.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
     51
@@ -2410,7 +2450,7 @@
   },
   {
    "name": "serde_with_macros",
-   "version": "3.24.0",
+   "version": "3.25.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
     51
@@ -2426,10 +2466,18 @@
   },
   {
    "name": "sha2",
-   "version": "0.11.1",
+   "version": "0.11.3",
    "license": "MIT OR Apache-2.0",
    "texts": [
     70
+   ]
+  },
+  {
+   "name": "sha3",
+   "version": "0.12.0",
+   "license": "MIT OR Apache-2.0",
+   "texts": [
+    113
    ]
   },
   {
@@ -2437,7 +2485,7 @@
    "version": "0.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    129
+    131
    ]
   },
   {
@@ -2445,7 +2493,7 @@
    "version": "0.1.7",
    "license": "MIT",
    "texts": [
-    96
+    97
    ]
   },
   {
@@ -2453,7 +2501,7 @@
    "version": "3.0.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    90
+    91
    ]
   },
   {
@@ -2461,7 +2509,7 @@
    "version": "0.3.10",
    "license": "MIT",
    "texts": [
-    156
+    158
    ]
   },
   {
@@ -2469,7 +2517,7 @@
    "version": "1.0.4",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    164
+    166
    ]
   },
   {
@@ -2477,12 +2525,12 @@
    "version": "0.4.12",
    "license": "MIT",
    "texts": [
-    95
+    96
    ]
   },
   {
    "name": "smallvec",
-   "version": "1.16.4",
+   "version": "1.16.6",
    "license": "MIT OR Apache-2.0",
    "texts": [
     82
@@ -2501,7 +2549,7 @@
    "version": "0.8.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -2509,7 +2557,7 @@
    "version": "0.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    129
+    131
    ]
   },
   {
@@ -2517,7 +2565,7 @@
    "version": "0.4.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    121
+    123
    ]
   },
   {
@@ -2525,7 +2573,7 @@
    "version": "0.4.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    125
+    127
    ]
   },
   {
@@ -2533,7 +2581,7 @@
    "version": "0.4.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -2541,7 +2589,7 @@
    "version": "0.7.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    114
+    116
    ]
   },
   {
@@ -2557,7 +2605,7 @@
    "version": "1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    142
+    144
    ]
   },
   {
@@ -2565,7 +2613,7 @@
    "version": "0.11.1",
    "license": "MIT",
    "texts": [
-    170
+    172
    ]
   },
   {
@@ -2573,7 +2621,7 @@
    "version": "0.27.2",
    "license": "MIT",
    "texts": [
-    146
+    148
    ]
   },
   {
@@ -2581,7 +2629,7 @@
    "version": "0.27.2",
    "license": "MIT",
    "texts": [
-    146
+    148
    ]
   },
   {
@@ -2597,20 +2645,20 @@
    "version": "2.0.119",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "syn",
-   "version": "3.0.9",
+   "version": "3.0.10",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "sync_wrapper",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "license": "Apache-2.0",
    "texts": [
     4
@@ -2621,7 +2669,7 @@
    "version": "0.14.0",
    "license": "MIT",
    "texts": [
-    136
+    138
    ]
   },
   {
@@ -2637,7 +2685,7 @@
    "version": "0.5.1",
    "license": "MIT",
    "texts": [
-    130
+    132
    ]
   },
   {
@@ -2645,7 +2693,7 @@
    "version": "2.0.21",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2653,7 +2701,7 @@
    "version": "2.0.21",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    161
+    163
    ]
   },
   {
@@ -2669,7 +2717,7 @@
    "version": "0.3.55",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    132
+    134
    ]
   },
   {
@@ -2677,7 +2725,7 @@
    "version": "0.1.9",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    132
+    134
    ]
   },
   {
@@ -2685,7 +2733,7 @@
    "version": "0.8.5",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -2693,7 +2741,7 @@
    "version": "1.54.1",
    "license": "MIT",
    "texts": [
-    155
+    157
    ]
   },
   {
@@ -2701,7 +2749,7 @@
    "version": "2.7.2",
    "license": "MIT",
    "texts": [
-    148
+    150
    ]
   },
   {
@@ -2717,39 +2765,39 @@
    "version": "0.7.20",
    "license": "MIT",
    "texts": [
-    155
+    157
    ]
   },
   {
    "name": "toml",
-   "version": "1.1.8+spec-1.1.0",
+   "version": "1.2.3+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
    "name": "toml_datetime",
-   "version": "1.1.2+spec-1.1.0",
+   "version": "1.1.3+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
    "name": "toml_parser",
-   "version": "1.1.5+spec-1.1.0",
+   "version": "1.1.7+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
    "name": "toml_writer",
-   "version": "1.1.3+spec-1.1.0",
+   "version": "1.2.0+spec-1.1.0",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    130
+    132
    ]
   },
   {
@@ -2757,7 +2805,7 @@
    "version": "0.5.3",
    "license": "MIT",
    "texts": [
-    100
+    101
    ]
   },
   {
@@ -2765,7 +2813,7 @@
    "version": "0.6.11",
    "license": "MIT",
    "texts": [
-    101
+    102
    ]
   },
   {
@@ -2773,7 +2821,7 @@
    "version": "0.3.3",
    "license": "MIT",
    "texts": [
-    100
+    101
    ]
   },
   {
@@ -2781,7 +2829,7 @@
    "version": "0.3.3",
    "license": "MIT",
    "texts": [
-    100
+    101
    ]
   },
   {
@@ -2789,7 +2837,7 @@
    "version": "0.1.44",
    "license": "MIT",
    "texts": [
-    99
+    100
    ]
   },
   {
@@ -2797,7 +2845,7 @@
    "version": "0.1.31",
    "license": "MIT",
    "texts": [
-    99
+    100
    ]
   },
   {
@@ -2805,8 +2853,8 @@
    "version": "0.1.36",
    "license": "MIT",
    "texts": [
-    99,
-    166
+    100,
+    168
    ]
   },
   {
@@ -2814,7 +2862,7 @@
    "version": "0.2.0",
    "license": "MIT",
    "texts": [
-    99
+    100
    ]
   },
   {
@@ -2822,7 +2870,7 @@
    "version": "0.3.0",
    "license": "Zlib",
    "texts": [
-    188
+    190
    ]
   },
   {
@@ -2830,7 +2878,7 @@
    "version": "0.3.23",
    "license": "MIT",
    "texts": [
-    99
+    100
    ]
   },
   {
@@ -2854,7 +2902,7 @@
    "version": "1.20.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    167
+    169
    ]
   },
   {
@@ -2870,56 +2918,56 @@
    "version": "1.0.27",
    "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
    "texts": [
-    161,
-    185
+    163,
+    187
    ]
   },
   {
    "name": "uniffi",
-   "version": "0.32.0",
+   "version": "0.33.0",
    "license": "MPL-2.0",
    "texts": [
-    184
+    186
    ]
   },
   {
    "name": "uniffi_core",
-   "version": "0.32.0",
+   "version": "0.33.0",
    "license": "MPL-2.0",
    "texts": [
-    184
+    186
    ]
   },
   {
    "name": "uniffi_internal_macros",
-   "version": "0.32.0",
+   "version": "0.33.0",
    "license": "MPL-2.0",
    "texts": [
-    184
+    186
    ]
   },
   {
    "name": "uniffi_macros",
-   "version": "0.32.0",
+   "version": "0.33.0",
    "license": "MPL-2.0",
    "texts": [
-    184
+    186
    ]
   },
   {
    "name": "uniffi_meta",
-   "version": "0.32.0",
+   "version": "0.33.0",
    "license": "MPL-2.0",
    "texts": [
-    184
+    186
    ]
   },
   {
    "name": "uniffi_pipeline",
-   "version": "0.32.0",
+   "version": "0.33.0",
    "license": "MPL-2.0",
    "texts": [
-    184
+    186
    ]
   },
   {
@@ -2927,7 +2975,7 @@
    "version": "0.6.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    102
+    103
    ]
   },
   {
@@ -2940,7 +2988,7 @@
   },
   {
    "name": "url",
-   "version": "2.5.8",
+   "version": "2.5.9",
    "license": "MIT OR Apache-2.0",
    "texts": [
     38
@@ -2951,7 +2999,7 @@
    "version": "1.1.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
@@ -2959,12 +3007,12 @@
    "version": "1.0.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    141
+    143
    ]
   },
   {
    "name": "uuid",
-   "version": "1.29.0",
+   "version": "1.29.3",
    "license": "Apache-2.0 OR MIT",
    "texts": [
     46
@@ -2980,10 +3028,10 @@
   },
   {
    "name": "winnow",
-   "version": "1.0.4",
+   "version": "1.0.5",
    "license": "MIT",
    "texts": [
-    163
+    165
    ]
   },
   {
@@ -2991,7 +3039,7 @@
    "version": "0.14.1",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    128
+    130
    ]
   },
   {
@@ -2999,7 +3047,7 @@
    "version": "0.6.4",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -3007,7 +3055,7 @@
    "version": "0.1.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    125
+    127
    ]
   },
   {
@@ -3015,7 +3063,7 @@
    "version": "0.8.4",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -3023,23 +3071,23 @@
    "version": "0.8.4",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
    "name": "zerocopy",
-   "version": "0.8.63",
+   "version": "0.8.66",
    "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
    "texts": [
-    140
+    142
    ]
   },
   {
    "name": "zerocopy-derive",
-   "version": "0.8.63",
+   "version": "0.8.66",
    "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
    "texts": [
-    140
+    142
    ]
   },
   {
@@ -3047,7 +3095,7 @@
    "version": "0.1.8",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -3055,15 +3103,15 @@
    "version": "0.1.8",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
    "name": "zeroize",
-   "version": "1.9.1",
+   "version": "1.9.2",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    92
+    93
    ]
   },
   {
@@ -3071,7 +3119,7 @@
    "version": "1.5.0",
    "license": "Apache-2.0 OR MIT",
    "texts": [
-    104
+    105
    ]
   },
   {
@@ -3079,7 +3127,7 @@
    "version": "0.1.1",
    "license": "MIT OR Apache-2.0",
    "texts": [
-    153
+    155
    ]
   },
   {
@@ -3087,7 +3135,7 @@
    "version": "0.2.5",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -3095,7 +3143,7 @@
    "version": "0.11.9",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -3103,7 +3151,7 @@
    "version": "0.11.7",
    "license": "Unicode-3.0",
    "texts": [
-    186
+    188
    ]
   },
   {
@@ -3111,15 +3159,15 @@
    "version": "1.0.23",
    "license": "MIT",
    "texts": [
-    161
+    163
    ]
   },
   {
    "name": "zxcvbn",
-   "version": "3.1.1",
+   "version": "3.1.2",
    "license": "MIT",
    "texts": [
-    178
+    180
    ]
   }
  ],
@@ -3214,6 +3262,7 @@
   "Copyright (c) 2018-2024 The rust-random Project Developers\nCopyright (c) 2014 The Rust Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2018-2025 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2018-2025 The RustCrypto Project Developers\nCopyright (c) 2018 Artyom Pavlov\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
+  "Copyright (c) 2018-2025 The rust-random Project Developers\nCopyright (c) 2014 The Rust Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2018-2026 RustCrypto Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2018-2026 The Rand Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2018-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
@@ -3236,6 +3285,7 @@
   "Copyright (c) 2020-2023 RustCrypto Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2020-2026 RustCrypto Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2020-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
+  "Copyright (c) 2020-2026 The RustCrypto Project Developers\nCopyright (c) 2016-2023 Artyom Pavlov, Marek Kotewicz\nCopyright (c) 2014 Sébastien Martini\nCopyright (c) 2009-2013 Mozilla Foundation\nCopyright (c) 2006-2009 Graydon Hoare\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2021-2025 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2021-2026 RustCrypto Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",
   "Copyright (c) 2021-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n",

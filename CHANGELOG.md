@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## Unreleased - Bitwarden SDK 4.0.0-11011
+
+- Bitwarden SDK updated to 4.0.0-11011-bd006d0 (upstream `8f611b1a7`, `00bd5a904`; #63). Verification codes with 10 digits are right now: before, about a third of them were cut off by an overflow in the SDK (sdk-internal#1474). Codes with 6 and 8 digits were not affected.
+
 ## v1.33.1 (build 27) - new accounts on Vaultwarden 1.38.0
 
 - Vaultwarden 1.38.0: accounts with the new V2 encryption can log in. New accounts made in its web vault use V2, and the server refuses clients that report a version below 2026.10.1 ("Please update your app"); Pass-Y reported 2026.9.1 and now reports 2026.10.1. Existing accounts were not affected.
