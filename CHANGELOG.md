@@ -6,7 +6,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 
 ## v1.33.3 (build 29) - select parts of the notes
 
-- Item view: long-press a word to select and copy part of a note. "Copy notes" copies the whole note. Both use the vault's clipboard settings.
+- Item view: long-press a word to select and copy part of a note. "Copy note" copies the whole note. Both use the vault's clipboard settings.
 
 ## v1.33.2 (build 28) - correct 10-digit verification codes
 
