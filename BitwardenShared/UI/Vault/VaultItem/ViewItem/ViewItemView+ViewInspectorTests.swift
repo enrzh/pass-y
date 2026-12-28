@@ -157,8 +157,80 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
             hasPremium: true,
         )!
         processor.state.loadingState = .data(loginState)
-        try subject.inspect().tapPassYCopyRow(valueIdentifier: "CipherNotesLabel")
-        XCTAssertTrue(processor.dispatchedActions.contains(.copyPressed(value: "Notes", field: CopyableField.notes)))
+        let button = try subject.inspect().find(buttonWithAccessibilityIdentifier: "CopyNotesButton")
+        try button.tap()
+        XCTAssertEqual(processor.dispatchedActions, [.copyPressed(value: "Notes", field: .notes)])
+    }
+
+    /// The system Copy command sends only the selected UTF-16 range, including line breaks.
+    @MainActor
+    func test_copyNotes_selection() throws {
+        var state = loginState()
+        let selection = "Grüße 👩‍🚀\n你好"
+        state.notes = "🌙 Before \(selection) after"
+        processor.state.loadingState = .data(state)
+        let view = try subject.inspect().find(SelectableNotesView.self).actualView()
+        let textView = view.makeTextView()
+        view.update(textView)
+        textView.selectedRange = (state.notes as NSString).range(of: selection)
+
+        textView.copy(nil)
+
+        XCTAssertEqual(processor.dispatchedActions, [.copyPressed(value: selection, field: .notes)])
+    }
+
+    /// An insertion point alone must never copy the whole note.
+    @MainActor
+    func test_copyNotes_emptySelection() throws {
+        processor.state.loadingState = .data(loginState())
+        let view = try subject.inspect().find(SelectableNotesView.self).actualView()
+        let textView = view.makeTextView()
+        view.update(textView)
+        textView.selectedRange = NSRange(location: 2, length: 0)
+
+        textView.copy(nil)
+
+        XCTAssertTrue(processor.dispatchedActions.isEmpty)
+    }
+
+    /// Unrelated state updates preserve the current selection.
+    @MainActor
+    func test_notes_updatePreservesSelection() {
+        let view = SelectableNotesView(notes: "First second") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        let selection = NSRange(location: 6, length: 6)
+        textView.selectedRange = selection
+
+        view.update(textView)
+
+        XCTAssertEqual(textView.selectedRange, selection)
+    }
+
+    /// The list row grows with wrapped lines and larger Dynamic Type sizes.
+    @MainActor
+    func test_notes_heightGrowsWithTextAndFont() {
+        let view = SelectableNotesView(notes: "First") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        XCTAssertTrue(textView.adjustsFontForContentSizeCategory)
+        XCTAssertFalse(textView.isScrollEnabled)
+        textView.font = .preferredFont(
+            forTextStyle: .body,
+            compatibleWith: .init(preferredContentSizeCategory: .large),
+        )
+        let shortHeight = view.fittingSize(for: textView, width: 180).height
+
+        let longer = SelectableNotesView(notes: String(repeating: "First second ", count: 10)) { _ in }
+        longer.update(textView)
+        let wrappedHeight = longer.fittingSize(for: textView, width: 180).height
+        XCTAssertGreaterThan(wrappedHeight, shortHeight)
+
+        textView.font = .preferredFont(
+            forTextStyle: .body,
+            compatibleWith: .init(preferredContentSizeCategory: .accessibilityLarge),
+        )
+        XCTAssertGreaterThan(longer.fittingSize(for: textView, width: 180).height, wrappedHeight)
     }
 
     /// Tapping the dismiss button dispatches the `.dismissPressed` action.

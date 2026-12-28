@@ -6,8 +6,8 @@ import SwiftUI
 // MARK: - ViewItemDetailsView
 
 /// The sections of the item view (Apple Passwords): a compact header (tile left of name and where the item belongs), the
-/// type's fields, websites, notes, custom fields, attachments and the dates with the password history link. Every value
-/// row copies on tap, secrets have an eye button; no section titles, no copy icons.
+/// type's fields, websites, notes, custom fields, attachments and the dates with the password history link. Most values
+/// copy on tap. Notes support text selection and have a separate copy button.
 struct ViewItemDetailsView: View {
     // MARK: Private Properties
 
@@ -263,14 +263,36 @@ struct ViewItemDetailsView: View {
         }
     }
 
-    /// The notes (stacked, tap copies).
+    /// Selectable notes with a separate button to copy the entire note.
     @ViewBuilder private var notesSection: some View {
-        if !store.state.notes.isEmpty {
-            let notes = store.state.notes
+        let notes = store.state.notes
+        if !notes.isEmpty {
             Section {
-                PassYCopyRow(Localizations.notes, value: notes, identifier: "CipherNotesLabel") {
-                    store.send(.copyPressed(value: notes, field: .notes))
+                VStack(alignment: .leading, spacing: PassYDesign.Spacing.xxSmall) {
+                    HStack {
+                        Text(Localizations.notes)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button {
+                            copyNotes(notes)
+                        } label: {
+                            Text(Localizations.copyNotes)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("CopyNotesButton")
+                    }
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    SelectableNotesView(notes: notes, onCopy: copyNotes)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("CipherNotesLabel")
+                        .accessibilityHint(Localizations.copy)
+                        .accessibilityAction(named: Localizations.copy) { copyNotes(notes) }
                 }
+                .accessibilityElement(children: .contain)
             }
         }
     }
@@ -382,6 +404,11 @@ struct ViewItemDetailsView: View {
         .font(.subheadline)
         .foregroundStyle(.secondary)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Sends both selected text and whole notes through the vault's pasteboard service.
+    private func copyNotes(_ value: String) {
+        store.send(.copyPressed(value: value, field: .notes))
     }
 
     /// A custom field row.
