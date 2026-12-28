@@ -87,6 +87,65 @@ final class ItemDetailTests: PassYUITestCase {
         XCTAssertEqual(app.buttons["FavoriteToolbarButton"].value as? String, before, "toggled back")
     }
 
+    /// Paste back into the unsaved editor so the comparison includes line breaks.
+    func test_selectAndCopyNotes() {
+        defer { setPassYAppearance(.light) }
+        for mode in ["light", "dark-large"] {
+            setPassYAppearance(mode == "light" ? .light : .dark)
+            let app = launchApp(extraArguments: mode == "light" ? [] : [
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+            ])
+            ensureUnlockedVault(app)
+            XCTAssertTrue(openAdd(app, "Secure note"))
+            let name = "PassY Notes \(Int.random(in: 1000 ... 9999))"
+            let word = "Orchid"
+            let notes = "\(word) pond\nBlue sky"
+            let editor = app.textViews["ItemNotesEntry"]
+            app.textFields["ItemNameEntry"].replaceText(name)
+            editor.replaceText(notes)
+            app.buttons["SaveButton"].firstMatch.tap()
+
+            let edit = app.buttons["EditItemButton"]
+            XCTAssertTrue(edit.waitForExistence(timeout: 10))
+            defer { deleteCurrentItem(app) }
+            let note = app.descendants(matching: .any)["CipherNotesLabel"].firstMatch
+            for _ in 0 ..< 3 where !note.isHittable { app.swipeUp() }
+            XCTAssertTrue(note.isHittable)
+            let toast = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'copied'")).firstMatch
+            let firstWord = note.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 24, dy: 12))
+            firstWord.tap()
+            XCTAssertFalse(toast.waitForExistence(timeout: 2), "a tap must not copy notes")
+            attach(app, "notes-\(mode)-tap")
+
+            firstWord.press(forDuration: 1.2)
+            let copy = menuButton(app, id: "none", label: "Copy")
+            XCTAssertTrue(copy.waitForExistence(timeout: 5))
+            let forbidden = NSPredicate(format: "label MATCHES[c] %@", "(Share|Look Up|Translate|Search Web)(…|\\.\\.\\.)?")
+            XCTAssertFalse(app.buttons.matching(forbidden).firstMatch.exists)
+            XCTAssertFalse(app.menuItems.matching(forbidden).firstMatch.exists)
+            attach(app, "notes-\(mode)-selection")
+
+            func checkCopy(_ button: XCUIElement, expected: String, shot: String) {
+                button.tap()
+                XCTAssertTrue(toast.waitForExistence(timeout: 5))
+                attach(app, "notes-\(mode)-\(shot)")
+                XCTAssertTrue(waitForDisappearance(of: toast, timeout: 10))
+                edit.tap()
+                XCTAssertTrue(editor.waitForExistence(timeout: 10))
+                editor.focus()
+                XCTAssertTrue(editor.clearText())
+                editor.typeKey("v", modifierFlags: .command)
+                let pasted = editor.value as? String
+                app.buttons["CancelButton"].firstMatch.tap()
+                XCTAssertTrue(edit.waitForExistence(timeout: 10))
+                XCTAssertEqual(pasted, expected)
+            }
+
+            checkCopy(copy, expected: word, shot: "word")
+            checkCopy(app.buttons["CopyNotesButton"], expected: notes, shot: "all")
+        }
+    }
+
     // MARK: 22 to 24: ui-r3 phase B (native look)
     /// Item view: Edit is a toolbar button (no floating pencil); Send list: About Send sits in the "..." menu.
     /// Formerly `PassYFlowTests.test22_editInToolbarAndSendInfoInMenu`.

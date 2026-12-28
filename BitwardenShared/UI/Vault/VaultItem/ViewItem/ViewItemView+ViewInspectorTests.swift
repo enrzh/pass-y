@@ -157,8 +157,141 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
             hasPremium: true,
         )!
         processor.state.loadingState = .data(loginState)
-        try subject.inspect().tapPassYCopyRow(valueIdentifier: "CipherNotesLabel")
-        XCTAssertTrue(processor.dispatchedActions.contains(.copyPressed(value: "Notes", field: CopyableField.notes)))
+        let button = try subject.inspect().find(buttonWithAccessibilityIdentifier: "CopyNotesButton")
+        try button.tap()
+        XCTAssertEqual(processor.dispatchedActions, [.copyPressed(value: "Notes", field: .notes)])
+    }
+
+    /// The system Copy command sends only the selected UTF-16 range, including line breaks.
+    @MainActor
+    func test_copyNotes_selection() throws {
+        var state = loginState()
+        let selection = "Grüße 👩‍🚀\n你好"
+        state.notes = "🌙 Before \(selection) after"
+        processor.state.loadingState = .data(state)
+        let view = try subject.inspect().find(SelectableNotesView.self).actualView()
+        let textView = view.makeTextView()
+        view.update(textView)
+        textView.selectedRange = (state.notes as NSString).range(of: selection)
+
+        textView.copy(nil)
+
+        XCTAssertEqual(processor.dispatchedActions, [.copyPressed(value: selection, field: .notes)])
+    }
+
+    /// Disjoint ranges can arrive in visual order. Never copy the text between them.
+    @MainActor
+    func test_copyNotes_disjointRanges() {
+        var copies = [String]()
+        let view = SelectableNotesView(notes: "🌙 אב private גד") { copies.append($0) }
+        let textView = view.makeTextView()
+        view.update(textView)
+        let source = view.notes as NSString
+
+        textView.copySelection([source.range(of: "גד"), source.range(of: "אב")])
+
+        XCTAssertEqual(copies, ["אבגד"])
+    }
+
+    /// The edit menu and responder chain must both exclude other ways to send the selection.
+    @MainActor
+    func test_notes_restrictsActions() throws {
+        let view = SelectableNotesView(notes: "First second") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        textView.selectedRange = NSRange(location: 0, length: 5)
+        let allowed = [
+            UICommand(title: "Copy", action: #selector(UIResponderStandardEditActions.copy(_:))),
+            UICommand(title: "Select", action: #selector(UIResponderStandardEditActions.select(_:))),
+            UICommand(title: "Select All", action: #selector(UIResponderStandardEditActions.selectAll(_:))),
+        ]
+        let blocked = ["_share:", "_lookup:", "_translate:", "_searchWeb:", "cut:", "paste:"]
+        for name in blocked {
+            XCTAssertFalse(textView.canPerformAction(NSSelectorFromString(name), withSender: nil), name)
+        }
+        let commands = blocked.map { UICommand(title: $0, action: NSSelectorFromString($0)) }
+        let menu = try XCTUnwrap(textView.delegate?.textView?(
+            textView,
+            editMenuForTextIn: textView.selectedRange,
+            suggestedActions: [
+                UIMenu(children: commands + allowed),
+                UIAction(title: "Share") { _ in },
+            ],
+        ))
+        XCTAssertEqual(menu.children.map(\.title), ["Copy", "Select", "Select All"])
+    }
+
+    @MainActor
+    func test_notes_disablesDragAndWritingTools() {
+        let textView = SelectableNotesView(notes: "First") { _ in }.makeTextView()
+        XCTAssertFalse(textView.textDragInteraction?.isEnabled ?? false)
+        XCTAssertEqual(textView.writingToolsBehavior, .none)
+    }
+
+    @MainActor
+    func test_notes_updatesCanonicallyEquivalentText() {
+        let view = SelectableNotesView(notes: "Caf\u{E9}") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        let updated = SelectableNotesView(notes: "Cafe\u{301}") { _ in }
+
+        updated.update(textView)
+
+        XCTAssertEqual(Array(textView.text.utf16), Array(updated.notes.utf16))
+    }
+
+    /// An insertion point alone must never copy the whole note.
+    @MainActor
+    func test_copyNotes_emptySelection() throws {
+        processor.state.loadingState = .data(loginState())
+        let view = try subject.inspect().find(SelectableNotesView.self).actualView()
+        let textView = view.makeTextView()
+        view.update(textView)
+        textView.selectedRange = NSRange(location: 2, length: 0)
+
+        textView.copy(nil)
+
+        XCTAssertTrue(processor.dispatchedActions.isEmpty)
+    }
+
+    /// Unrelated state updates preserve the current selection.
+    @MainActor
+    func test_notes_updatePreservesSelection() {
+        let view = SelectableNotesView(notes: "First second") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        let selection = NSRange(location: 6, length: 6)
+        textView.selectedRange = selection
+
+        view.update(textView)
+
+        XCTAssertEqual(textView.selectedRange, selection)
+    }
+
+    /// The list row grows with wrapped lines and larger Dynamic Type sizes.
+    @MainActor
+    func test_notes_heightGrowsWithTextAndFont() {
+        let view = SelectableNotesView(notes: "First") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        XCTAssertTrue(textView.adjustsFontForContentSizeCategory)
+        XCTAssertFalse(textView.isScrollEnabled)
+        textView.font = .preferredFont(
+            forTextStyle: .body,
+            compatibleWith: .init(preferredContentSizeCategory: .large),
+        )
+        let shortHeight = view.fittingSize(for: textView, width: 180).height
+
+        let longer = SelectableNotesView(notes: String(repeating: "First second ", count: 10)) { _ in }
+        longer.update(textView)
+        let wrappedHeight = longer.fittingSize(for: textView, width: 180).height
+        XCTAssertGreaterThan(wrappedHeight, shortHeight)
+
+        textView.font = .preferredFont(
+            forTextStyle: .body,
+            compatibleWith: .init(preferredContentSizeCategory: .accessibilityLarge),
+        )
+        XCTAssertGreaterThan(longer.fittingSize(for: textView, width: 180).height, wrappedHeight)
     }
 
     /// Tapping the dismiss button dispatches the `.dismissPressed` action.
