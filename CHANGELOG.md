@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## v1.33.3 (build 29) - select parts of the notes
+
+- Item view: long-press a word to select and copy part of a note. "Copy notes" copies the whole note. Both use the vault's clipboard settings.
+
 ## v1.33.2 (build 28) - correct 10-digit verification codes
 
 - Bitwarden SDK updated to 4.0.0-11011-bd006d0 (upstream `8f611b1a7`, `00bd5a904`; #63). Verification codes with 10 digits are right now: before, about a third of them were cut off by an overflow in the SDK (sdk-internal#1474). Codes with 6 and 8 digits were not affected.

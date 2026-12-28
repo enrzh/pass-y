@@ -179,6 +179,67 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(processor.dispatchedActions, [.copyPressed(value: selection, field: .notes)])
     }
 
+    /// Disjoint ranges can arrive in visual order. Never copy the text between them.
+    @MainActor
+    func test_copyNotes_disjointRanges() {
+        var copies = [String]()
+        let view = SelectableNotesView(notes: "🌙 אב private גד") { copies.append($0) }
+        let textView = view.makeTextView()
+        view.update(textView)
+        let source = view.notes as NSString
+
+        textView.copySelection([source.range(of: "גד"), source.range(of: "אב")])
+
+        XCTAssertEqual(copies, ["אבגד"])
+    }
+
+    /// The edit menu and responder chain must both exclude other ways to send the selection.
+    @MainActor
+    func test_notes_restrictsActions() throws {
+        let view = SelectableNotesView(notes: "First second") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        textView.selectedRange = NSRange(location: 0, length: 5)
+        let allowed = [
+            UICommand(title: "Copy", action: #selector(UIResponderStandardEditActions.copy(_:))),
+            UICommand(title: "Select", action: #selector(UIResponderStandardEditActions.select(_:))),
+            UICommand(title: "Select All", action: #selector(UIResponderStandardEditActions.selectAll(_:))),
+        ]
+        let blocked = ["_share:", "_lookup:", "_translate:", "_searchWeb:", "cut:", "paste:"]
+        for name in blocked {
+            XCTAssertFalse(textView.canPerformAction(NSSelectorFromString(name), withSender: nil), name)
+        }
+        let commands = blocked.map { UICommand(title: $0, action: NSSelectorFromString($0)) }
+        let menu = try XCTUnwrap(textView.delegate?.textView?(
+            textView,
+            editMenuForTextIn: textView.selectedRange,
+            suggestedActions: [
+                UIMenu(children: commands + allowed),
+                UIAction(title: "Share") { _ in },
+            ],
+        ))
+        XCTAssertEqual(menu.children.map(\.title), ["Copy", "Select", "Select All"])
+    }
+
+    @MainActor
+    func test_notes_disablesDragAndWritingTools() {
+        let textView = SelectableNotesView(notes: "First") { _ in }.makeTextView()
+        XCTAssertFalse(textView.textDragInteraction?.isEnabled ?? false)
+        XCTAssertEqual(textView.writingToolsBehavior, .none)
+    }
+
+    @MainActor
+    func test_notes_updatesCanonicallyEquivalentText() {
+        let view = SelectableNotesView(notes: "Caf\u{E9}") { _ in }
+        let textView = view.makeTextView()
+        view.update(textView)
+        let updated = SelectableNotesView(notes: "Cafe\u{301}") { _ in }
+
+        updated.update(textView)
+
+        XCTAssertEqual(Array(textView.text.utf16), Array(updated.notes.utf16))
+    }
+
     /// An insertion point alone must never copy the whole note.
     @MainActor
     func test_copyNotes_emptySelection() throws {

@@ -6,13 +6,46 @@ import UIKit
 /// Read-only notes that support native text selection inside the item list.
 struct SelectableNotesView: UIViewRepresentable {
     /// Routes the system Copy command through the same pasteboard policy as the copy button.
-    final class TextView: UITextView {
+    final class TextView: UITextView, UITextViewDelegate {
         /// Copies the selected text.
         var onCopy: ((String) -> Void)?
 
         override func copy(_ sender: Any?) {
-            guard selectedRange.length > 0, let text, let range = Range(selectedRange, in: text) else { return }
-            onCopy?(String(text[range]))
+            // For bidirectional text, selectedRange can include unselected gaps.
+            copySelection(selectedRanges)
+        }
+
+        func copySelection(_ ranges: [NSRange]) {
+            let source = textStorage.string as NSString
+            var selection = ""
+            for range in ranges.sorted(by: { $0.location < $1.location }) {
+                guard (0 ... source.length).contains(range.location),
+                      (0 ... (source.length - range.location)).contains(range.length) else { return }
+                selection += source.substring(with: range)
+            }
+            if !selection.isEmpty { onCopy?(selection) }
+        }
+
+        override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+            allows(action) && super.canPerformAction(action, withSender: sender)
+        }
+
+        func textView(
+            _ textView: UITextView,
+            editMenuForTextIn range: NSRange,
+            suggestedActions: [UIMenuElement],
+        ) -> UIMenu? {
+            UIMenu(children: suggestedActions.flatMap(allowedCommands))
+        }
+
+        private func allowedCommands(_ element: UIMenuElement) -> [UICommand] {
+            if let menu = element as? UIMenu { return menu.children.flatMap(allowedCommands) }
+            guard let command = element as? UICommand, allows(command.action) else { return [] }
+            return [command]
+        }
+
+        private func allows(_ action: Selector) -> Bool {
+            action == #selector(copy(_:)) || action == #selector(select(_:)) || action == #selector(selectAll(_:))
         }
     }
 
@@ -29,9 +62,12 @@ struct SelectableNotesView: UIViewRepresentable {
     /// Creates a text view that leaves scrolling to the surrounding list.
     func makeTextView() -> TextView {
         let textView = TextView()
+        textView.delegate = textView
         textView.isAccessibilityElement = true
         textView.isEditable = false
         textView.isSelectable = true
+        textView.textDragInteraction?.isEnabled = false
+        textView.writingToolsBehavior = .none
         textView.isScrollEnabled = false
         textView.backgroundColor = .clear
         textView.textColor = .label
@@ -50,7 +86,7 @@ struct SelectableNotesView: UIViewRepresentable {
     /// Assigning text resets the selection, so leave it intact during unrelated updates.
     func update(_ textView: TextView) {
         textView.onCopy = onCopy
-        if textView.text != notes {
+        if !textView.textStorage.string.utf16.elementsEqual(notes.utf16) {
             textView.text = notes
         }
     }

@@ -289,8 +289,7 @@ struct ViewItemDetailsView: View {
                     SelectableNotesView(notes: notes, onCopy: copyNotes)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("CipherNotesLabel")
-                        .accessibilityHint(Localizations.copy)
-                        .accessibilityAction(named: Localizations.copy) { copyNotes(notes) }
+                        .accessibilityAction(named: Localizations.copyNotes) { copyNotes(notes) }
                 }
                 .accessibilityElement(children: .contain)
             }
