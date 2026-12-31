@@ -12,6 +12,7 @@ class MockCiphersClientWrapperService: CiphersClientWrapperService {
     /// The `CipherListView` to be used in the `onCipher` closure
     /// to be evaluated in the `decryptAndProcessCiphersInBatch` function.
     var decryptAndProcessCiphersInBatchOnCipherParameterToPass: BitwardenSdk.CipherListView?
+    var decryptedBatch: [BitwardenSdk.CipherListView] = []
     /// The error thrown by the `onCipher` closure in the `decryptAndProcessCiphersInBatch` function.
     var decryptAndProcessCiphersInBatchOnCipherThrownError: Error?
     /// The result by the `preFilter` closure in the `decryptAndProcessCiphersInBatch` function.
@@ -42,12 +43,14 @@ class MockCiphersClientWrapperService: CiphersClientWrapperService {
             decryptAndProcessCiphersInBatchPreFilterResult = .failure(error)
         }
 
-        if let decryptAndProcessCiphersInBatchOnCipherParameterToPass {
+        let batch = decryptAndProcessCiphersInBatchOnCipherParameterToPass.map { [$0] } ?? decryptedBatch
+        for cipher in batch {
             do {
                 decryptAndProcessCiphersInBatchOnCipherCallCount += 1
-                try await onCipher(decryptAndProcessCiphersInBatchOnCipherParameterToPass)
+                try await onCipher(cipher)
             } catch {
                 decryptAndProcessCiphersInBatchOnCipherThrownError = error
+                break
             }
         }
     }

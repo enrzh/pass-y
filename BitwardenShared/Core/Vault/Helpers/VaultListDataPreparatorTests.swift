@@ -406,6 +406,51 @@ class VaultListDataPreparatorTests: BitwardenTestCase { // swiftlint:disable:thi
         XCTAssertNotNil(result)
     }
 
+    func test_prepareAutofillCombinedMultipleData_matchesDuplicateNilIdsOnceBeforePassword() async {
+        cipherMatchingHelper.doesCipherMatchReturnValue = .exact
+        ciphersClientWrapperService.decryptAndProcessCiphersInBatchOnCipherParameterToPass = .fixture(
+            id: nil,
+            login: .fixture(hasFido2: true),
+            copyableFields: [.loginPassword],
+        )
+
+        let result = await subject.prepareAutofillCombinedMultipleData(
+            from: [.fixture(id: nil)],
+            filter: VaultListFilter(uri: "https://example.com"),
+            withFido2Credentials: [.fixture(id: ""), .fixture(id: nil), .fixture(id: nil)],
+        )
+
+        XCTAssertNotNil(result)
+        XCTAssertEqual(mockCallOrderHelper.callOrder, [
+            "prepareRestrictItemsPolicyOrganizations",
+            "prepareNewItemTypesEnabled",
+            "addFido2Item",
+            "addItemForGroup",
+        ])
+    }
+
+    func test_prepareAutofillCombinedMultipleData_nilIdDoesNotMatchEmptyString() async {
+        cipherMatchingHelper.doesCipherMatchReturnValue = .exact
+        ciphersClientWrapperService.decryptAndProcessCiphersInBatchOnCipherParameterToPass = .fixture(
+            id: nil,
+            login: .fixture(hasFido2: true),
+            copyableFields: [.loginPassword],
+        )
+
+        let result = await subject.prepareAutofillCombinedMultipleData(
+            from: [.fixture(id: nil)],
+            filter: VaultListFilter(uri: "https://example.com"),
+            withFido2Credentials: [.fixture(id: "")],
+        )
+
+        XCTAssertNotNil(result)
+        XCTAssertEqual(mockCallOrderHelper.callOrder, [
+            "prepareRestrictItemsPolicyOrganizations",
+            "prepareNewItemTypesEnabled",
+            "addItemForGroup",
+        ])
+    }
+
     /// `prepareAutofillCombinedMultipleData(from:filter:withFido2Credentials:)` returns the prepared data for a cipher
     /// with login and Fido2 but no Fido2 credentials provided.
     func test_prepareAutofillCombinedMultipleData_returnsDataWithFido2NoCredentialsProvided() async throws {

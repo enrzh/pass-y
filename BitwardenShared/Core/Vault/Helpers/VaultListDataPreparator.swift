@@ -168,6 +168,7 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
 
         var preparedDataBuilder = vaultListPreparedDataBuilderFactory.make()
 
+        var lookup = Fido2CredentialLookup(fido2Credentials)
         await decryptAndProcessCiphersInBatch(
             ciphers: ciphers,
             filter: filter,
@@ -185,7 +186,7 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
 
             preparedDataBuilder = await preparedDataBuilder.addItemsForCombinedMultipleSections(
                 decryptedCipher: decryptedCipher,
-                withFido2Credentials: fido2Credentials,
+                hasFido2Credential: { lookup.contains($0) },
             )
         }
 
@@ -344,6 +345,7 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
 
         var preparedDataBuilder = vaultListPreparedDataBuilderFactory.make()
 
+        var lookup = Fido2CredentialLookup(fido2Credentials)
         await decryptAndProcessCiphersInBatch(
             ciphers: ciphers,
             filter: filter,
@@ -363,7 +365,7 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
 
                 preparedDataBuilder = await preparedDataBuilder.addItemsForCombinedMultipleSections(
                     decryptedCipher: decryptedCipher,
-                    withFido2Credentials: fido2Credentials,
+                    hasFido2Credential: { lookup.contains($0) },
                 )
             },
         )
@@ -485,16 +487,48 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
     }
 }
 
+private struct Fido2CredentialLookup {
+    private let credentials: [CipherView]?
+    private var linearComparisons = 0
+    private var index: Set<String?>?
+
+    init(_ credentials: [CipherView]?) {
+        self.credentials = credentials
+    }
+
+    mutating func contains(_ id: String?) -> Bool {
+        guard let credentials else { return false }
+        if let index {
+            return index.contains(id)
+        }
+
+        if credentials.count <= 8 {
+            return credentials.contains { $0.id == id }
+        }
+
+        // Charge early hits only for the prefix scanned. Build on the next query
+        // after the equivalent of 16 full scans, once per preparation.
+        if linearComparisons < 16 * credentials.count {
+            let match = credentials.firstIndex { $0.id == id }
+            linearComparisons += match.map { $0 + 1 } ?? credentials.count
+            return match != nil
+        }
+
+        let ids = Set(credentials.lazy.map(\.id))
+        index = ids
+        return ids.contains(id)
+    }
+}
+
 // MARK: VaultListPreparedDataBuilder
 
 private extension VaultListPreparedDataBuilder {
     func addItemsForCombinedMultipleSections(
         decryptedCipher: CipherListView,
-        withFido2Credentials fido2Credentials: [CipherView]?,
+        hasFido2Credential: (String?) -> Bool,
     ) async -> VaultListPreparedDataBuilder {
-        if let fido2Credentials,
-           decryptedCipher.type.loginListView?.hasFido2 == true,
-           fido2Credentials.contains(where: { $0.id == decryptedCipher.id }) {
+        if decryptedCipher.type.loginListView?.hasFido2 == true,
+           hasFido2Credential(decryptedCipher.id) {
             _ = await addFido2Item(cipher: decryptedCipher)
         }
 

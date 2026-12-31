@@ -215,6 +215,67 @@ class VaultListDataPreparatorSearchTests: BitwardenTestCase { // swiftlint:disab
         XCTAssertNotNil(result)
     }
 
+    func test_prepareSearchAutofillCombinedMultipleData_matchesExactIdsOnceAcrossSmallCredentialLists() async {
+        ciphersClientWrapperService.decryptAndProcessCiphersInBatchOnCipherParameterToPass = .fixture(
+            id: "A",
+            login: .fixture(hasFido2: true),
+            name: "Example",
+        )
+
+        let lists: [[CipherView]] = [
+            [.fixture(id: "other"), .fixture(id: "A"), .fixture(id: "A")],
+            [.fixture(id: "a"), .fixture(id: nil)],
+            [],
+        ]
+        for credentials in lists {
+            let result = await subject.prepareSearchAutofillCombinedMultipleData(
+                from: [.fixture(id: "A")],
+                filter: VaultListFilter(searchText: "example"),
+                withFido2Credentials: credentials,
+            )
+            XCTAssertNotNil(result)
+            XCTAssertEqual(vaultListPreparedDataBuilder.addFido2ItemCallsCount, 1)
+        }
+        XCTAssertEqual(vaultListPreparedDataBuilder.addFido2ItemReceivedCipher?.id, "A")
+    }
+
+    func test_prepareSearchAutofillCombinedMultipleData_rebuildsIndexForEachSearch() async throws {
+        // Sixteen full scans exhaust the budget. The seventeenth miss builds the index.
+        let misses: [String?] = (0..<17).map { "miss-\($0)" }
+        let ids = misses + ["A", nil, "absent", "B", "A"]
+        let ciphers = ids.map { Cipher.fixture(id: $0) }
+        ciphersClientWrapperService.decryptedBatch = ids.map {
+            .fixture(id: $0, login: .fixture(hasFido2: true), name: "Example", copyableFields: [.loginPassword])
+        }
+
+        let builder = try XCTUnwrap(vaultListPreparedDataBuilder)
+        var received: [String?] = []
+        builder.addFido2ItemClosure = { [unowned builder] cipher in
+            received.append(cipher.id)
+            return builder
+        }
+
+        let common = (0..<9).map { CipherView.fixture(id: "other-\($0)") }
+        let searches: [(credentials: [CipherView], expected: [String?])] = [
+            (common + [.fixture(id: "A"), .fixture(id: nil), .fixture(id: "A")], ["A", nil, "A"]),
+            (common + [.fixture(id: "B")], ["B"]),
+        ]
+        for search in searches {
+            received.removeAll()
+            let previousLoginCount = builder.addItemCallsCount
+            let result = await subject.prepareSearchAutofillCombinedMultipleData(
+                from: ciphers,
+                filter: VaultListFilter(searchText: "example"),
+                withFido2Credentials: search.credentials,
+            )
+
+            XCTAssertNotNil(result)
+            XCTAssertNil(ciphersClientWrapperService.decryptAndProcessCiphersInBatchOnCipherThrownError)
+            XCTAssertEqual(builder.addItemCallsCount - previousLoginCount, ids.count)
+            XCTAssertEqual(received, search.expected)
+        }
+    }
+
     /// `prepareSearchAutofillCombinedMultipleData(from:filter:withFido2Credentials:)` returns the
     /// prepared data for a login cipher with Fido2 but no Fido2 credentials provided.
     func test_prepareSearchAutofillCombinedMultipleData_returnsDataWithFido2NoCredentialsProvided() async throws {
