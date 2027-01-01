@@ -4,6 +4,10 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
+## v1.33.4 (build 30) - edit folders from the vault
+
+- Vault: the long-press menu of a folder you created (row or card on the home, nested folder on a folder page) has Edit folder (rename, delete). "No folder", types and collections have no such entry.
+
 ## v1.33.3 (build 29) - select parts of the notes
 
 - Item view: long-press a word to select and copy part of a note. "Copy note" copies the whole note. Both use the vault's clipboard settings.
