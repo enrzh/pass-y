@@ -8,6 +8,9 @@ enum VaultListAction: Equatable {
     /// Navigate to add a new folder.
     case addFolder
 
+    /// "Edit folder" was chosen in the long-press menu of a folder the user created.
+    case editFolder(_ item: VaultListItem)
+
     /// The add item button was pressed.
     case addItemPressed(CipherType)
 

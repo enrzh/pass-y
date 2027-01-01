@@ -193,6 +193,9 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         case let .copyTOTPCode(code):
             services.pasteboardService.copy(code)
             state.toast = Toast(title: Localizations.valueHasBeenCopied(Localizations.verificationCode))
+        case let .editFolder(item):
+            guard let folderId = item.editableFolderId else { return }
+            coordinator.navigate(to: .editFolder(id: folderId), context: self)
         case let .selectionChanged(selection):
             state.selection = selection
         case let .setSelecting(isSelecting):
@@ -473,6 +476,22 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         } catch {
             services.errorReporter.log(error: error)
         }
+    }
+}
+
+// MARK: - AddEditFolderDelegate
+
+extension VaultGroupProcessor: AddEditFolderDelegate {
+    func folderAdded(_: FolderView) {
+        // No-op: a group page only edits existing (nested) folders.
+    }
+
+    func folderDeleted() {
+        state.toast = Toast(title: Localizations.folderDeleted)
+    }
+
+    func folderEdited() {
+        state.toast = Toast(title: Localizations.folderUpdated)
     }
 }
 

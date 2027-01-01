@@ -1,5 +1,6 @@
 import BitwardenKit
 import BitwardenKitMocks
+import BitwardenSdk
 import SwiftUI
 import TestHelpers
 import XCTest
@@ -154,6 +155,51 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(action.type, .presented)
         XCTAssertTrue(module.vaultItemCoordinator.isStarted)
         XCTAssertEqual(module.vaultItemCoordinator.routes.last, .editItem(.fixture(), true))
+    }
+
+    /// `navigate(to:)` with `.editFolder` loads the folder and opens it for editing with its full name (a nested
+    /// folder keeps its parent) and the context as the delegate.
+    @MainActor
+    func test_navigateTo_editFolder() throws {
+        let folder = FolderView.fixture(id: "folder-1", name: "Test Parent/Test Child")
+        let delegate = MockAddEditFolderDelegate()
+        vaultRepository.fetchFolderResult = .success(folder)
+
+        subject.navigate(to: .editFolder(id: "folder-1"), context: delegate)
+        waitFor(!stackNavigator.actions.isEmpty)
+
+        XCTAssertEqual(stackNavigator.actions.last?.type, .presented)
+        XCTAssertTrue(module.addEditFolderCoordinator.isStarted)
+        XCTAssertEqual(module.addEditFolderCoordinator.routes, [.addEditFolder(folder: folder)])
+        XCTAssertIdentical(
+            module.addEditFolderCoordinator.contexts.last as? AddEditFolderDelegate,
+            delegate,
+        )
+    }
+
+    /// `navigate(to:)` with `.editFolder` logs an error and opens nothing if the folder doesn't exist any more
+    /// (never the add screen).
+    @MainActor
+    func test_navigateTo_editFolder_notFound() {
+        vaultRepository.fetchFolderResult = .success(nil)
+
+        subject.navigate(to: .editFolder(id: "folder-1"))
+        waitFor(!errorReporter.errors.isEmpty)
+
+        XCTAssertFalse(module.addEditFolderCoordinator.isStarted)
+        XCTAssertTrue(module.addEditFolderCoordinator.routes.isEmpty)
+    }
+
+    /// `navigate(to:)` with `.editFolder` logs the error if the folder can't be loaded.
+    @MainActor
+    func test_navigateTo_editFolder_error() {
+        vaultRepository.fetchFolderResult = .failure(BitwardenTestError.example)
+
+        subject.navigate(to: .editFolder(id: "folder-1"))
+        waitFor(!errorReporter.errors.isEmpty)
+
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertFalse(module.addEditFolderCoordinator.isStarted)
     }
 
     /// `.navigate(to:)` with `.editItemFrom` presents the edit item screen.

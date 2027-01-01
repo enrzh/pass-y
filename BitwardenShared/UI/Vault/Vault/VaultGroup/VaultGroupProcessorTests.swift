@@ -99,6 +99,46 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
 
     // MARK: Tests
 
+    /// `folderDeleted()` delegate method shows the expected toast.
+    @MainActor
+    func test_delegate_folderDeleted() {
+        subject.folderDeleted()
+
+        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.folderDeleted))
+    }
+
+    /// `folderEdited()` delegate method shows the expected toast.
+    @MainActor
+    func test_delegate_folderEdited() {
+        subject.folderEdited()
+
+        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.folderUpdated))
+    }
+
+    /// `receive(_:)` with `.editFolder` opens a folder the user created with the processor as the delegate.
+    @MainActor
+    func test_receive_editFolder_userFolder() {
+        let item = VaultListItem(
+            id: "folder-1",
+            itemType: .group(.folder(id: "folder-1", name: "Test Folder"), 3),
+        )
+
+        subject.receive(.editFolder(item))
+
+        XCTAssertEqual(coordinator.routes, [.editFolder(id: "folder-1")])
+        XCTAssertIdentical(coordinator.contexts.last as? AddEditFolderDelegate, subject)
+    }
+
+    /// `receive(_:)` with `.editFolder` does nothing for the fixed "No folder" and type rows.
+    @MainActor
+    func test_receive_editFolder_fixedGroups() {
+        for group in [VaultListGroup.noFolder, .login, .trash] {
+            subject.receive(.editFolder(VaultListItem(id: "fixed", itemType: .group(group, 1))))
+        }
+
+        XCTAssertTrue(coordinator.routes.isEmpty)
+    }
+
     /// `itemArchived()` delegate method shows the expected toast.
     @MainActor
     func test_delegate_itemArchived() {

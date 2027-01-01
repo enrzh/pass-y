@@ -283,7 +283,9 @@ in "Bunt" (tinted symbol tile) or "Vollfarbig" (`filledCardColor`, white content
 `Menu` with a primary action: a tap opens it, a long press opens its native menu from the card (move to front /
 earlier / later / to end, Show as Folder Row, Customize…); a `contextMenu` per card does not work because all cards
 share one list row and a list row has one context menu. Type and folder rows have a context menu with Show as Card and
-Customize… (group rows have no inner row menu). Sections marked
+Customize… (group rows have no inner row menu). Rows and cards of folders the user created also have Edit folder
+(`VaultEditFolderButton`, as do nested folders on a folder page); No folder, types and collections never do. The edit
+screen loads the folder by id: rows only know the last part of a nested name. Sections marked
 "collapsed when opened" are added to the persisted chevron state when the home stream starts. `CustomizeView` (plain
 grouped `List`, live preview, card switches for every type and top-level folder with `onMove` in `EditMode`, Reset;
 folders read through `PassYCustomizeFolders` while the screen is shown) is pushed in the Settings stack from Settings

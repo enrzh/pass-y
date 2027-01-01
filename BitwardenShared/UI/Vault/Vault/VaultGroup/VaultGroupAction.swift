@@ -18,6 +18,9 @@ enum VaultGroupAction: Equatable, Sendable {
     ///
     case copyTOTPCode(_ code: String)
 
+    /// "Edit folder" was chosen in the long-press menu of a folder the user created.
+    case editFolder(_ item: VaultListItem)
+
     /// The user has started or stopped searching.
     case searchStateChanged(isSearching: Bool)
 

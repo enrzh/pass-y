@@ -11,6 +11,12 @@ public enum VaultRoute: Equatable, Hashable {
     /// A route to the add folder screen.
     case addFolder
 
+    /// A route to the edit screen of a folder the user created.
+    ///
+    /// - Parameter id: The id of the folder to edit.
+    ///
+    case editFolder(id: String)
+
     /// A route to the add item screen.
     ///
     /// - Parameters:

@@ -338,7 +338,8 @@ private struct SearchableVaultListView: View {
             }
     }
 
-    /// The long-press menu of a card: move it among the cards, show it as a folder row, open Customize.
+    /// The long-press menu of a card: move it among the cards, show it as a folder row, edit an own folder, open
+    /// Customize.
     @ViewBuilder
     private func cardMenu(for item: VaultListItem, cards: [String]) -> some View {
         let id = item.passYHomeElementId
@@ -362,10 +363,11 @@ private struct SearchableVaultListView: View {
             }
             .accessibilityIdentifier("HomeShowAsRowButton")
         }
+        VaultEditFolderButton(item: item) { store.send(.editFolder($0)) }
         customizeMenuSection
     }
 
-    /// The long-press menu of a type or folder row: show it as a card, open Customize.
+    /// The long-press menu of a type or folder row: show it as a card, edit an own folder, open Customize.
     @ViewBuilder
     private func rowMenu(for item: VaultListItem) -> some View {
         let id = item.passYHomeElementId
@@ -377,6 +379,7 @@ private struct SearchableVaultListView: View {
             }
             .accessibilityIdentifier("HomeShowAsCardButton")
         }
+        VaultEditFolderButton(item: item) { store.send(.editFolder($0)) }
         customizeMenuSection
     }
 

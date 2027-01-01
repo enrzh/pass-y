@@ -211,7 +211,9 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         case .addAccount:
             delegate?.didTapAddAccount()
         case .addFolder:
-            showAddFolder(delegate: context as? AddEditFolderDelegate)
+            showAddEditFolder(nil, delegate: context as? AddEditFolderDelegate)
+        case let .editFolder(id):
+            Task { await showEditFolder(id: id, delegate: context as? AddEditFolderDelegate) }
         case let .addItem(group, newCipherOptions, organizationId, type):
             Task {
                 let hasPremium = await services.vaultRepository.doesActiveAccountHavePremium()
@@ -304,21 +306,41 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
 
     // MARK: Private Methods
 
-    /// Shows the add folder screen.
+    /// Shows the add or edit folder screen.
     ///
-    /// - Parameter delegate: A `AddEditFolderDelegate` that is notified when the user makes a
-    ///     change to folders.
+    /// - Parameters:
+    ///   - folder: The existing folder to edit, or `nil` to add a folder.
+    ///   - delegate: A `AddEditFolderDelegate` that is notified when the user makes a change to folders.
     ///
-    private func showAddFolder(delegate: AddEditFolderDelegate?) {
+    private func showAddEditFolder(_ folder: FolderView?, delegate: AddEditFolderDelegate?) {
         let navigationController = module.makeNavigationController()
         let coordinator = module.makeAddEditFolderCoordinator(stackNavigator: navigationController)
         coordinator.start()
-        coordinator.navigate(to: .addEditFolder(folder: nil), context: delegate)
+        coordinator.navigate(to: .addEditFolder(folder: folder), context: delegate)
 
         stackNavigator?.present(navigationController)
         #if DEBUG
         PassYPerf.endTap()
         #endif
+    }
+
+    /// Loads a folder and shows its edit screen. The folder is loaded by its id because the vault rows only know the
+    /// last part of a nested folder's name ("Child" of "Parent/Child"): saving that name would move the folder.
+    ///
+    /// - Parameters:
+    ///   - id: The id of the folder to edit.
+    ///   - delegate: A `AddEditFolderDelegate` that is notified when the user makes a change to folders.
+    ///
+    private func showEditFolder(id: String, delegate: AddEditFolderDelegate?) async {
+        do {
+            guard let folder = try await services.vaultRepository.fetchFolder(withId: id) else {
+                throw BitwardenError.dataError("The folder to edit was not found.")
+            }
+            showAddEditFolder(folder, delegate: delegate)
+        } catch {
+            services.errorReporter.log(error: error)
+            await showErrorAlert(error: error)
+        }
     }
 
     /// Shows the autofill list screen.

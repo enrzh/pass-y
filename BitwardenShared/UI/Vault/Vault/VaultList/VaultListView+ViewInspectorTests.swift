@@ -335,6 +335,38 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertEqual(processor.dispatchedActions.last, .customizePressed)
     }
 
+    /// The long-press menu of a card offers Edit folder for a folder the user created, not for "No folder" or a type.
+    @MainActor
+    func test_categoryTile_menu_editFolder() throws {
+        let folder = VaultListItem(id: "f1", itemType: .group(.folder(id: "f1", name: "Test Folder"), 1))
+        let noFolder = VaultListItem(id: "none", itemType: .group(.noFolder, 2))
+        let login = VaultListItem(id: "login", itemType: .group(.login, 3))
+        processor.state.loadingState = .data([
+            VaultListSection(id: "Types", items: [login], name: "Types"),
+            VaultListSection(id: "Folders", items: [folder, noFolder], name: "Folders"),
+        ])
+        var preferences = PassYLayoutPreferences.default
+        preferences.setCard("folder:f1", true)
+        preferences.setCard("noFolder", true)
+        subject = VaultListView(
+            store: Store(processor: processor),
+            timeProvider: timeProvider,
+            layoutStore: PassYLayoutStore(appSettingsStore: nil, initial: preferences),
+        )
+        func menu(_ id: String) throws -> InspectableView<ViewType.Menu> {
+            try subject.inspect().find(viewWithAccessibilityIdentifier: "CategoryTile_\(id)").find(ViewType.Menu.self)
+        }
+
+        try menu("folder:f1").find(button: Localizations.editFolder).tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .editFolder(folder))
+
+        for id in ["noFolder", "login"] {
+            let fixed = try menu(id)
+            XCTAssertNoThrow(try fixed.find(button: Localizations.customizeEllipsis))
+            XCTAssertThrowsError(try fixed.find(button: Localizations.editFolder), id)
+        }
+    }
+
     /// Tapping the vault item copy totp button dispatches the `.copyTOTPCode` action.
     @MainActor
     func test_vaultItem_copyTOTPButton_tap() throws {

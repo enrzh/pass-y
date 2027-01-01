@@ -295,8 +295,18 @@ struct VaultGroupView: View {
             if case let .data(sections) = store.state.loadingState {
                 ForEach(sections) { section in
                     Section {
-                        ForEach(section.items) { item in
-                            swipeableRow(for: item)
+                        // Decided per section: folder rows (nested folders) get the "Edit folder" menu.
+                        if section.items.allSatisfy({ $0.editableFolderId != nil }) {
+                            ForEach(section.items) { item in
+                                swipeableRow(for: item)
+                                    .contextMenu {
+                                        VaultEditFolderButton(item: item) { store.send(.editFolder($0)) }
+                                    }
+                            }
+                        } else {
+                            ForEach(section.items) { item in
+                                swipeableRow(for: item)
+                            }
                         }
                     } header: {
                         if itemCountSubtitle == nil, !section.name.isEmpty {

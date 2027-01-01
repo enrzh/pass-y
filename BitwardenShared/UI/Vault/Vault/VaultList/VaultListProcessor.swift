@@ -205,6 +205,9 @@ final class VaultListProcessor: StateProcessor<
         switch action {
         case .addFolder:
             coordinator.navigate(to: .addFolder, context: self)
+        case let .editFolder(item):
+            guard let folderId = item.editableFolderId else { return }
+            coordinator.navigate(to: .editFolder(id: folderId), context: self)
         case let .addItemPressed(type):
             addItem(type: type)
         case .appReviewPromptShown:
@@ -998,11 +1001,11 @@ extension VaultListProcessor: AddEditFolderDelegate {
     }
 
     func folderDeleted() {
-        // No-op: deleting a folder isn't supported from the vault list.
+        state.toast = Toast(title: Localizations.folderDeleted)
     }
 
     func folderEdited() {
-        // No-op: editing a folder isn't supported from the vault list.
+        state.toast = Toast(title: Localizations.folderUpdated)
     }
 }
 
