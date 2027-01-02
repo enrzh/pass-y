@@ -88,6 +88,25 @@ extension Alert {
         )
     }
 
+    /// Returns an alert confirming that one or several items should be archived.
+    ///
+    /// - Parameters:
+    ///   - count: The number of items.
+    ///   - action: The action to perform if the user confirms.
+    /// - Returns: `confirmArchiveItem` for one item, the same alert with the count for several.
+    ///
+    static func confirmArchiveItems(count: Int, action: @escaping () async -> Void) -> Alert {
+        guard count > 1 else { return confirmArchiveItem(action: action) }
+        return Alert(
+            title: Localizations.archiveXItems(count),
+            message: Localizations.onceArchivedTheseItemsWillBeExcludedDescriptionLong,
+            alertActions: [
+                AlertAction(title: Localizations.archive, style: .default) { _, _ in await action() },
+                AlertAction(title: Localizations.cancel, style: .cancel),
+            ],
+        )
+    }
+
     /// Returns an alert confirming cancelling the Credential Exchange export process.
     /// - Parameter action: The action to perform if the user confirms.
     /// - Returns: An alert confirming cancelling the Credential Exchange export process.

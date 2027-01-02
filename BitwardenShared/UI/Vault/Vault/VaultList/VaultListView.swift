@@ -443,6 +443,7 @@ extension VaultListRowCell {
     ///   - moreOptions: Performs one of the item's more-options actions.
     ///   - copyTOTPCode: Copies a TOTP code.
     ///   - deleteItem: Starts the (confirmed) delete of the item (offered for cipher rows only).
+    ///   - trashAction: Recovers or archives an item of the trash, `nil` for no such menu entries.
     ///
     @MainActor
     static func make( // swiftlint:disable:this function_parameter_count
@@ -456,6 +457,7 @@ extension VaultListRowCell {
         moreOptions: @escaping (VaultListItem, MoreOptionsActionKind) async -> Void,
         copyTOTPCode: @escaping (String) -> Void,
         deleteItem: @escaping (VaultListItem) -> Void,
+        trashAction: ((VaultListItem, VaultTrashAction) -> Void)? = nil,
     ) -> VaultListRowCell {
         #if DEBUG
         PassYPerf.rowBuildCount += 1
@@ -488,6 +490,7 @@ extension VaultListRowCell {
             },
             timeProvider: timeProvider,
             onDelete: item.isCipherItem ? { deleteItem(item) } : nil,
+            onTrashAction: trashAction.map { trashAction in { trashAction(item, $0) } },
         )
     }
 
@@ -638,11 +641,11 @@ extension VaultListItem {
         return id
     }
 
-    /// Whether the item is a type card (login, card, trash ...) without items. Folders never count: a folder card is
-    /// the user's own choice.
+    /// Whether the item is a type card (login, card ...) without items ("Hide empty cards"). Folders never count: a
+    /// folder card is the user's own choice, and the built-in folders Archive and Trash are always visible.
     var isEmptyPassYTypeCard: Bool {
         guard case let .group(group, count) = itemType else { return false }
-        return group.isCategoryTile && count == 0
+        return group.isCategoryTile && !group.isBuiltInFolder && count == 0
     }
 
     /// Whether the item is a group row (a type, a folder, a collection) and not an item of the vault.

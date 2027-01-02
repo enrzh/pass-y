@@ -19,7 +19,7 @@ struct CipherBulkOutcome: Equatable {
 
 // MARK: - CipherBulkActions
 
-/// Delete and move for several ciphers, shared by the group list and the home search results.
+/// Delete, move, restore and archive for several ciphers, shared by the group list and the home search results.
 enum CipherBulkActions {
     /// Deletes the ciphers: soft delete (to the trash) or permanent (inside the trash).
     ///
@@ -50,12 +50,72 @@ enum CipherBulkActions {
         return outcome
     }
 
+    /// Recovers the ciphers from the trash.
+    ///
+    /// An archived item keeps its archive date in the trash, so it goes back to the archive.
+    static func restore(
+        ids: [String],
+        repository: VaultRepository,
+        errorReporter: ErrorReporter,
+    ) async -> CipherBulkOutcome {
+        await perform(ids: ids, repository: repository, errorReporter: errorReporter) { _, cipher in
+            try await repository.restoreCipher(cipher)
+        }
+    }
+
+    /// Archives the ciphers. A cipher in the trash is recovered first: the lists show a deleted cipher only in the
+    /// trash, whatever its archive date, and the archive request does not clear the deleted date.
+    ///
+    /// If the archive step fails after the recovery, the cipher is put back into the trash, so a failed item stays
+    /// where it was.
+    static func archive(
+        ids: [String],
+        repository: VaultRepository,
+        errorReporter: ErrorReporter,
+    ) async -> CipherBulkOutcome {
+        await perform(ids: ids, repository: repository, errorReporter: errorReporter) { id, cipher in
+            guard cipher.deletedDate != nil else {
+                if cipher.archivedDate == nil { try await repository.archiveCipher(cipher) }
+                return
+            }
+            try await repository.restoreCipher(cipher)
+            // Archived before it was deleted: recovered, it is in the archive again.
+            guard cipher.archivedDate == nil else { return }
+            do {
+                // Fetched again: the recovery may have changed the stored cipher (its key, its revision date).
+                let restored = try await repository.fetchCipher(withId: id) ?? cipher
+                try await repository.archiveCipher(restored.update(deletedDate: nil))
+            } catch {
+                do {
+                    let current = try await repository.fetchCipher(withId: id) ?? cipher
+                    try await repository.softDeleteCipher(current.update(deletedDate: nil))
+                } catch {
+                    errorReporter.log(error: error)
+                }
+                throw error
+            }
+        }
+    }
+
     /// Moves the ciphers into a folder (`nil` = no folder).
     static func move(
         ids: [String],
         folderId: String?,
         repository: VaultRepository,
         errorReporter: ErrorReporter,
+    ) async -> CipherBulkOutcome {
+        await perform(ids: ids, repository: repository, errorReporter: errorReporter) { _, cipher in
+            try await repository.updateCipher(cipher.update(folderId: folderId))
+        }
+    }
+
+    /// Fetches every cipher and runs the operation on it, each on its own. A cipher that cannot be fetched or whose
+    /// operation throws counts as failed.
+    private static func perform(
+        ids: [String],
+        repository: VaultRepository,
+        errorReporter: ErrorReporter,
+        operation: (_ id: String, _ cipher: CipherView) async throws -> Void,
     ) async -> CipherBulkOutcome {
         var outcome = CipherBulkOutcome()
         for id in ids {
@@ -64,7 +124,7 @@ enum CipherBulkActions {
                     outcome.failedIds.append(id)
                     continue
                 }
-                try await repository.updateCipher(cipher.update(folderId: folderId))
+                try await operation(id, cipher)
                 outcome.succeededIds.append(id)
             } catch {
                 errorReporter.log(error: error)

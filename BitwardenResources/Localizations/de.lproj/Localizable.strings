@@ -1331,3 +1331,16 @@
 "CustomizeRowsBadges" = "Markierungen";
 "CardsFooter" = "Aus: Ordnerzeile in der Liste statt Karte. Es verschwindet nichts.";
 "RecentlyUsed" = "Zuletzt benutzt";
+/* Select mode of a list: selects every item. */
+"SelectAll" = "Alle auswählen";
+/* Select mode of a list: clears the selection. */
+"DeselectAll" = "Alle abwählen";
+/* Menu of an item in the trash. */
+"DeletePermanently" = "Endgültig löschen";
+/* Title of the confirmation for archiving several items; %1$d is the number of items (2 or more). */
+"ArchiveXItems" = "%1$d Einträge archivieren";
+"OnceArchivedTheseItemsWillBeExcludedDescriptionLong" = "Nach der Archivierung werden diese Einträge aus den Suchergebnissen und Auto-Ausfüllen-Vorschlägen ausgeschlossen.";
+/* Error shown when some of the selected items could not be archived; %1$d failed of %2$d. */
+"SomeItemsCouldNotBeArchived" = "%1$d von %2$d Einträgen konnten nicht archiviert werden. Es wurde nichts gelöscht, du kannst es erneut versuchen.";
+/* Error shown when some of the selected items could not be recovered from the trash; %1$d failed of %2$d. They stay selected. */
+"SomeItemsCouldNotBeRestored" = "%1$d von %2$d Einträgen konnten nicht wiederhergestellt werden. Sie bleiben ausgewählt, du kannst es erneut versuchen.";

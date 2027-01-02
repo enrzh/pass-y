@@ -47,7 +47,7 @@ sample with `TEST_RUNNER_PASSY_PROPERTY_SEED=<hex>`.
 | L11 | Card moves (to front, earlier, later, to end): the result is the expected neighbour move, `canMove` is false exactly when nothing changes, identifiers not shown stay stored | **exhaustive** for 0 to 6 cards x every card x 4 moves x 2 stored-order states (224 checks) | `cardMovesExhaustiveForUpToSixCards` |
 | L12 | `setCard`/`setSection` are exact inverses and change nothing else | property-tested (1000) | `switchesAreExactInverses` |
 | L13 | Every type tile has a home element identifier Customize knows (`knownTiles`), none looks like a folder element | **exhaustive** over the 11 type tiles | `homeElementIdentifiersAreKnown` |
-| L14 | "Hide empty cards" drops exactly the type tiles with count 0, never a folder card, never a tile with items | property-tested (500) | `emptyTypeCardFilterDropsOnlyEmptyTiles` |
+| L14 | "Hide empty cards" drops exactly the item type tiles with count 0, never a folder card, never the built-in folders Archive and Trash (they stay visible when empty), never a tile with items | property-tested (500) | `emptyTypeCardFilterDropsOnlyEmptyTiles` |
 | L15 | A layout stored or synced by 1.32.8 (version 2, its five sections in any order, repeats, unknown ids, hidden and collapsed sets) decodes and shows the section added later ("Recently used") exactly once, first, shown and expanded, the old sections in their stored relative order; an app that knows only the 1.32.8 sections ignores the new id in an order written by this version | property-tested (500) | `newSectionAppearsExactlyOnceInOldLayouts` |
 
 A section added later is added to `knownSections` only, without a version bump: a higher `version` makes 1.32.8 treat a
@@ -156,6 +156,7 @@ items through the same coordinator) never does (`VaultCoordinatorTests.test_navi
 | R3 | The same inside the trash, where a delete is permanent | property-tested (200) | `trashListFollowsTheBulkModel` |
 | R4 | The crash when deleting selected rows in the SwiftUI list (`ec9418e9c`: the list is rebuilt when the result changes, edit mode ends late) | **not checkable** here: it is the behaviour of `List` in a window (view code), not of the processor; covered by the UI chain of ui-r7/ui-r8 only | - |
 | R5 | `CipherBulkActions`: ids are processed once and in order, split exactly into succeeded and failed; a cipher that cannot be fetched is failed and never deleted or moved; a throw is logged once and the rest still runs | property-tested (300) | `bulkActionsPartitionTheIds` |
+| R6 | Archiving an item of the trash recovers it first (an item with a deleted date is shown only in the trash); if the archive step fails it goes back to the trash; an item archived before it was deleted is only recovered; nothing is ever deleted permanently on the way | example tests against `MockVaultRepository` | `CipherBulkActionsTests`, `VaultGroupProcessorTests.test_perform_archiveItems_*` |
 
 ### Other
 

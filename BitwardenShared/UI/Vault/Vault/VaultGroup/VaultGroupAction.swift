@@ -34,6 +34,9 @@ enum VaultGroupAction: Equatable, Sendable {
     /// The selection in Select mode changed (item ids).
     case selectionChanged(Set<String>)
 
+    /// "Select All" (`true`) or "Deselect All" (`false`) was pressed in Select mode.
+    case setAllSelected(Bool)
+
     /// Select mode was turned on or off (clears the selection).
     case setSelecting(Bool)
 

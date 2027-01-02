@@ -26,6 +26,9 @@ struct VaultListItemRowView: View {
     /// Optional delete handler; when set the context menu offers "Delete".
     var onDelete: (() -> Void)?
 
+    /// Recovers or archives an item of the trash, `nil` for no such menu entries.
+    var onTrashAction: ((VaultTrashAction) -> Void)?
+
     /// Counts code copies (drives the success haptic).
     @SwiftUI.State private var copyCount = 0
 
@@ -76,10 +79,12 @@ struct VaultListItemRowView: View {
         send: @escaping (VaultListItemRowAction) -> Void,
         timeProvider: (any TimeProvider)? = nil,
         onDelete: (() -> Void)? = nil,
+        onTrashAction: ((VaultTrashAction) -> Void)? = nil,
     ) {
         store = Source(stateProvider: { state }, performEffect: perform, sendAction: send)
         self.timeProvider = timeProvider
         self.onDelete = onDelete
+        self.onTrashAction = onTrashAction
     }
 
     // MARK: View
@@ -174,6 +179,11 @@ struct VaultListItemRowView: View {
         }
         .passYRowButton(identifier: "VaultListItemRowButton", action: press)
         .accessibilityActions {
+            if let onTrashAction {
+                ForEach(state.item.trashActions, id: \.self) { action in
+                    Button(action.localizedName) { onTrashAction(action) }
+                }
+            }
             ForEach(moreOptionsKinds(state), id: \.localizedName) { kind in
                 Button(kind.localizedName) {
                     Task { await store.perform(.accessibilityMoreOptionsActionPressed(kind)) }
@@ -268,6 +278,7 @@ struct VaultListItemRowView: View {
                 item: state.isFromExtension ? nil : state.item,
                 onSelect: { kind in Task { await store.perform(.accessibilityMoreOptionsActionPressed(kind)) } },
                 onDelete: onDelete,
+                onTrashAction: onTrashAction,
             )
         }
     }
@@ -356,6 +367,9 @@ struct VaultListRowCell: View, Equatable {
     /// Optional delete handler.
     let onDelete: (() -> Void)?
 
+    /// Optional handler of the trash actions.
+    var onTrashAction: ((VaultTrashAction) -> Void)?
+
     static func == (lhs: VaultListRowCell, rhs: VaultListRowCell) -> Bool {
         lhs.state == rhs.state
     }
@@ -370,7 +384,35 @@ struct VaultListRowCell: View, Equatable {
             send: send,
             timeProvider: timeProvider,
             onDelete: onDelete,
+            onTrashAction: onTrashAction,
         )
+    }
+}
+
+// MARK: - VaultTrashAction
+
+/// What the menus of an item in the trash offer besides deleting it permanently.
+enum VaultTrashAction: CaseIterable, Equatable {
+    /// Recover the item.
+    case restore
+
+    /// Recover the item into the archive.
+    case archive
+
+    /// The title of the menu entry.
+    var localizedName: String {
+        switch self {
+        case .restore: Localizations.restore
+        case .archive: Localizations.archive
+        }
+    }
+
+    /// The SF Symbol of the action.
+    var passYSymbol: String {
+        switch self {
+        case .restore: "arrow.uturn.backward"
+        case .archive: MoreOptionsActionKind.archive.passYSymbol
+        }
     }
 }
 
@@ -378,7 +420,7 @@ struct VaultListRowCell: View, Equatable {
 
 /// The options of a cipher row as native menu items (SF Symbols), shared by the long-press context menu and the
 /// "More" swipe action: the more-options actions, "Move to folder" (`VaultMoveToFolderMenu`), then a divider and the
-/// destructive Delete.
+/// destructive Delete. An item in the trash starts with Restore and Archive, its Delete is permanent.
 struct VaultItemOptionsMenuContent: View {
     /// The applicable more-options actions, in menu order.
     let kinds: [MoreOptionsActionKind]
@@ -392,7 +434,26 @@ struct VaultItemOptionsMenuContent: View {
     /// Starts the (confirmed) delete of the item, `nil` for no Delete item.
     let onDelete: (() -> Void)?
 
+    /// Recovers or archives an item of the trash, `nil` for no such entries.
+    var onTrashAction: ((VaultTrashAction) -> Void)?
+
+    /// Whether Delete is shown. An item in the trash that cannot be decrypted has no other action.
+    private var showsDelete: Bool {
+        guard let item, item.isInTrash else { return !kinds.isEmpty }
+        return item.canBeDeletedPermanently
+    }
+
     var body: some View {
+        if let onTrashAction, let actions = item?.trashActions, !actions.isEmpty {
+            ForEach(actions, id: \.self) { action in
+                Button {
+                    onTrashAction(action)
+                } label: {
+                    Label(action.localizedName, systemImage: action.passYSymbol)
+                }
+            }
+            Divider()
+        }
         ForEach(kinds, id: \.localizedName) { kind in
             Button {
                 onSelect(kind)
@@ -401,16 +462,42 @@ struct VaultItemOptionsMenuContent: View {
             }
         }
         VaultMoveToFolderMenu(item: item)
-        if let onDelete, !kinds.isEmpty {
+        if let onDelete, showsDelete {
             Divider()
             Button(role: .destructive, action: onDelete) {
-                Label(Localizations.delete, systemImage: "trash")
+                Label(
+                    item?.isInTrash == true ? Localizations.deletePermanently : Localizations.delete,
+                    systemImage: "trash",
+                )
             }
         }
     }
 }
 
 extension VaultListItem {
+    /// Whether this is a cipher in the trash.
+    var isInTrash: Bool {
+        guard case let .cipher(cipherItem, _) = itemType else { return false }
+        return cipherItem.deletedDate != nil
+    }
+
+    /// The trash actions of the item: none outside the trash, for a cipher that failed to decrypt (recovering encrypts
+    /// it again) and for an organization item the user may not recover.
+    var trashActions: [VaultTrashAction] {
+        guard case let .cipher(cipherItem, _) = itemType,
+              isInTrash,
+              !cipherItem.isDecryptionFailure,
+              cipherItem.permissions?.restore ?? true else { return [] }
+        return VaultTrashAction.allCases
+    }
+
+    /// Whether the menus offer to delete an item of the trash permanently (not for an organization item the user may
+    /// not delete).
+    var canBeDeletedPermanently: Bool {
+        guard case let .cipher(cipherItem, _) = itemType, isInTrash else { return false }
+        return cipherItem.permissions?.delete ?? true
+    }
+
     /// The more-options actions of a cipher row; none for groups, codes and ciphers that failed to decrypt.
     func moreOptionsActionKinds(hasPremium: Bool) -> [MoreOptionsActionKind] {
         guard case let .cipher(cipherItem, _) = itemType, !cipherItem.isDecryptionFailure else { return [] }
@@ -439,12 +526,14 @@ extension View {
     ///   - hasPremium: Whether the account has Premium (gates Copy TOTP).
     ///   - delete: Starts the (confirmed) delete of the item, `nil` for no Delete action.
     ///   - perform: Performs one of the item's more-options actions.
+    ///   - trashAction: Recovers or archives an item of the trash, `nil` for no such entries.
     ///
     func vaultRowSwipeActions(
         for item: VaultListItem,
         hasPremium: Bool,
         delete: (() -> Void)?,
         perform: @escaping (MoreOptionsActionKind) -> Void,
+        trashAction: ((VaultTrashAction) -> Void)? = nil,
     ) -> some View {
         passYRowSwipeActions {
             if item.isCipherItem {
@@ -461,6 +550,7 @@ extension View {
                         item: item,
                         onSelect: perform,
                         onDelete: nil,
+                        onTrashAction: trashAction,
                     )
                 } label: {
                     Label(Localizations.moreOptions, systemImage: "ellipsis")

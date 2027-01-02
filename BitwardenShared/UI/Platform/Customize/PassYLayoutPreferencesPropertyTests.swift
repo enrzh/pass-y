@@ -492,7 +492,7 @@ struct PassYLayoutPreferencesPropertyTests {
     }
 
     /// "Hide empty cards" (guards 1.32.1 "The home leaves out type cards without items"): the filter drops exactly the
-    /// category tiles with count 0, never a folder card and never a tile with items.
+    /// item type tiles with count 0, never a folder card, never Archive or Trash and never a tile with items.
     @Test
     func emptyTypeCardFilterDropsOnlyEmptyTiles() async {
         let tiles: [VaultListGroup] = [
@@ -515,7 +515,12 @@ struct PassYLayoutPreferencesPropertyTests {
                 return dropped.allSatisfy { item in
                     if case let .group(group, count) = item.itemType { return group.isCategoryTile && count == 0 }
                     return false
-                } && kept.count + dropped.count == items.count
+                } && dropped.count == items.count(where: { item in
+                    if case let .group(group, count) = item.itemType {
+                        return group.isCategoryTile && count == 0 && group != .archive && group != .trash
+                    }
+                    return false
+                }) && kept.count + dropped.count == items.count
                     && items.filter { item in
                         if case let .group(group, _) = item.itemType { return !group.isCategoryTile }
                         return false

@@ -101,6 +101,100 @@ class VaultGroupViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.dispatchedActions.last, .addItemPressed(.secureNote))
     }
 
+    /// Shows the trash with one item.
+    @MainActor
+    private func setUpTrash() -> VaultListItem {
+        let item = VaultListItem.fixture(cipherListView: .fixture(id: "1", name: "Item", deletedDate: .now))
+        processor.state.group = .trash
+        processor.state.loadingState = .data([VaultListSection(id: "Items", items: [item], name: Localizations.items)])
+        return item
+    }
+
+    /// The long-press menu of an item in the trash: Restore, Archive and Delete permanently, in this order.
+    @MainActor
+    func test_trashItem_contextMenu() throws {
+        let item = setUpTrash()
+        var pressed = [String]()
+        let menu = try VaultItemOptionsMenuContent(
+            kinds: item.moreOptionsActionKinds(hasPremium: true),
+            item: item,
+            onSelect: { pressed.append("\($0)") },
+            onDelete: { pressed.append("delete") },
+            onTrashAction: { pressed.append("\($0)") },
+        ).inspect()
+
+        try menu.find(button: Localizations.restore).tap()
+        try menu.find(button: Localizations.archive).tap()
+        try menu.find(button: Localizations.view).tap()
+        try menu.find(button: Localizations.deletePermanently).tap()
+
+        XCTAssertEqual(pressed, ["restore", "archive", "view", "delete"])
+        XCTAssertThrowsError(try menu.find(button: Localizations.delete))
+    }
+
+    /// The menu handlers of a row in the trash reach the processor (ViewInspector cannot open the context menu itself).
+    @MainActor
+    func test_trashItem_contextMenu_effects() throws {
+        let item = setUpTrash()
+        let row = try subject.inspect().find(VaultListItemRowView.self).actualView()
+        let onTrashAction = try XCTUnwrap(row.onTrashAction)
+
+        onTrashAction(.restore)
+        waitFor(processor.effects.last == .restoreItems([item]))
+        onTrashAction(.archive)
+        waitFor(processor.effects.last == .archiveItems([item]))
+        try XCTUnwrap(row.onDelete)()
+        waitFor(processor.effects.last == .deleteItems([item]))
+    }
+
+    /// Outside the trash the menu has no Restore and a plain Delete.
+    @MainActor
+    func test_item_contextMenu_noTrashActions() throws {
+        let item = VaultListItem.fixture(cipherListView: .fixture(id: "1", name: "Item"))
+        let menu = try VaultItemOptionsMenuContent(
+            kinds: item.moreOptionsActionKinds(hasPremium: true),
+            item: item,
+            onSelect: { _ in },
+            onDelete: {},
+            onTrashAction: { _ in },
+        ).inspect()
+        XCTAssertThrowsError(try menu.find(button: Localizations.restore))
+        XCTAssertThrowsError(try menu.find(button: Localizations.deletePermanently))
+        XCTAssertNoThrow(try menu.find(button: Localizations.delete))
+    }
+
+    /// The Select mode buttons of the trash: Restore, Archive and Delete, no Move; disabled without a selection.
+    @MainActor
+    func test_selectModeButtons_trash() throws {
+        var pressed = [String]()
+        func buttons(selectionIsEmpty: Bool) -> PassYSelectModeButtons {
+            PassYSelectModeButtons(
+                isSelecting: true,
+                selectionIsEmpty: selectionIsEmpty,
+                showsMove: false,
+                folders: [],
+                move: { _ in pressed.append("move") },
+                restore: { pressed.append("restore") },
+                archive: { pressed.append("archive") },
+                delete: { pressed.append("delete") },
+                toggle: { pressed.append("toggle") },
+            )
+        }
+        let identifiers = ["SelectRestoreButton", "SelectArchiveButton", "SelectDeleteButton"]
+        for identifier in identifiers {
+            let enabled = try buttons(selectionIsEmpty: false).inspect()
+                .find(viewWithAccessibilityIdentifier: identifier).button()
+            try enabled.tap()
+            let disabled = try buttons(selectionIsEmpty: true).inspect()
+                .find(viewWithAccessibilityIdentifier: identifier).button()
+            XCTAssertTrue(disabled.isDisabled())
+        }
+        XCTAssertEqual(pressed, ["restore", "archive", "delete"])
+        XCTAssertThrowsError(
+            try buttons(selectionIsEmpty: false).inspect().find(viewWithAccessibilityIdentifier: "SelectMoveButton"),
+        )
+    }
+
     /// Tapping a vault item dispatches the `.itemPressed` effect.
     @MainActor
     func test_vaultItem_tap() throws {

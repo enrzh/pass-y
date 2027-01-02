@@ -1277,6 +1277,224 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeDeleted(1, 3))
     }
 
+    // MARK: Trash
+
+    /// A trash page with the synthetic items "1", "2" and "3".
+    @MainActor
+    private func setUpTrash() -> [VaultListItem] {
+        let items = ["1", "2", "3"].map { id in
+            VaultListItem.fixture(cipherListView: .fixture(id: id, name: "Test \(id)", deletedDate: .now))
+        }
+        subject.state.group = .trash
+        subject.state.loadingState = .data([VaultListSection(id: "Items", items: items, name: "Items")])
+        for id in ["1", "2", "3"] {
+            vaultRepository.fetchCipherResultsById[id] = .success(.fixture(deletedDate: .now, id: id))
+        }
+        subject.receive(.setSelecting(true))
+        return items
+    }
+
+    /// Select All selects every item of the trash, Deselect All none; Select mode stays on.
+    @MainActor
+    func test_receive_setAllSelected() {
+        let items = setUpTrash()
+        XCTAssertFalse(subject.state.isEverythingSelected)
+
+        subject.receive(.setAllSelected(true))
+        XCTAssertEqual(subject.state.selection, Set(items.map(\.id)))
+        XCTAssertTrue(subject.state.isEverythingSelected)
+
+        subject.receive(.selectionChanged(["1", "2"]))
+        XCTAssertFalse(subject.state.isEverythingSelected)
+
+        subject.receive(.setAllSelected(true))
+        subject.receive(.setAllSelected(false))
+        XCTAssertTrue(subject.state.selection.isEmpty)
+        XCTAssertFalse(subject.state.isEverythingSelected)
+        XCTAssertTrue(subject.state.isSelecting)
+    }
+
+    /// Select All leaves out rows that are no ciphers, and nothing is "everything selected" on an empty page.
+    @MainActor
+    func test_receive_setAllSelected_onlyCiphers() {
+        let cipher = VaultListItem.fixture(cipherListView: .fixture(id: "1"))
+        subject.state.loadingState = .data([VaultListSection(
+            id: "Items",
+            items: [cipher, VaultListItem(id: "f1", itemType: .group(.folder(id: "f1", name: "Test"), 1))],
+            name: "Items",
+        )])
+        subject.receive(.setAllSelected(true))
+        XCTAssertEqual(subject.state.selection, ["1"])
+
+        subject.state.loadingState = .data([])
+        XCTAssertFalse(subject.state.isEverythingSelected)
+    }
+
+    /// Select All and Restore recovers every item, ends Select mode and deletes nothing.
+    @MainActor
+    func test_perform_restoreItems_all() async {
+        let items = setUpTrash()
+        subject.receive(.setAllSelected(true))
+
+        await subject.perform(.restoreItems(items))
+
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertEqual(coordinator.loadingOverlaysShown.map(\.title), [Localizations.restoring])
+        XCTAssertFalse(coordinator.isLoadingOverlayShowing)
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["1", "2", "3"])
+        XCTAssertTrue(vaultRepository.deletedCipher.isEmpty)
+        XCTAssertTrue(vaultRepository.archiveCipher.isEmpty)
+        XCTAssertEqual(subject.state.toast?.title, Localizations.itemRestored)
+        XCTAssertFalse(subject.state.isSelecting)
+        XCTAssertTrue(subject.state.selection.isEmpty)
+    }
+
+    /// Restoring one item (long press) only recovers that item.
+    @MainActor
+    func test_perform_restoreItems_single() async {
+        let items = setUpTrash()
+        await subject.perform(.restoreItems([items[1]]))
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["2"])
+        XCTAssertEqual(subject.state.toast?.title, Localizations.itemRestored)
+    }
+
+    /// Items that cannot be recovered are reported and stay selected.
+    @MainActor
+    func test_perform_restoreItems_partialFailure() async {
+        let items = setUpTrash()
+        vaultRepository.fetchCipherResultsById["2"] = .failure(BitwardenTestError.example)
+        subject.receive(.setAllSelected(true))
+
+        await subject.perform(.restoreItems(items))
+
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["1", "3"])
+        XCTAssertEqual(subject.state.selection, ["2"])
+        XCTAssertTrue(subject.state.isSelecting)
+        XCTAssertNil(subject.state.toast)
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeRestored(1, 3))
+    }
+
+    /// Archiving the whole trash asks once, then recovers and archives every item.
+    @MainActor
+    func test_perform_archiveItems_trash_all() async throws {
+        let items = setUpTrash()
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+        subject.receive(.setAllSelected(true))
+
+        await subject.perform(.archiveItems(items))
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert, .confirmArchiveItems(count: 3) {})
+        XCTAssertEqual(alert.title, Localizations.archiveXItems(3))
+        XCTAssertTrue(vaultRepository.restoredCipher.isEmpty)
+
+        try await alert.tapAction(title: Localizations.archive)
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["1", "2", "3"])
+        XCTAssertEqual(vaultRepository.archiveCipher.map(\.id), ["1", "2", "3"])
+        XCTAssertTrue(vaultRepository.archiveCipher.allSatisfy { $0.deletedDate == nil })
+        XCTAssertTrue(vaultRepository.deletedCipher.isEmpty)
+        XCTAssertTrue(vaultRepository.softDeletedCipher.isEmpty)
+        XCTAssertEqual(subject.state.toast?.title, Localizations.itemMovedToArchive)
+        XCTAssertFalse(subject.state.isSelecting)
+        XCTAssertFalse(coordinator.isLoadingOverlayShowing)
+    }
+
+    /// Archiving one item (long press) shows the alert of a single item; cancelling changes nothing.
+    @MainActor
+    func test_perform_archiveItems_single() async throws {
+        let items = setUpTrash()
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+
+        await subject.perform(.archiveItems([items[0]]))
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert, .confirmArchiveItem {})
+        try await alert.tapAction(title: Localizations.cancel)
+        XCTAssertTrue(vaultRepository.restoredCipher.isEmpty)
+        XCTAssertTrue(vaultRepository.archiveCipher.isEmpty)
+
+        try await alert.tapAction(title: Localizations.archive)
+        XCTAssertEqual(vaultRepository.archiveCipher.map(\.id), ["1"])
+    }
+
+    /// Without Premium nothing is recovered or archived, the alert says why.
+    @MainActor
+    func test_perform_archiveItems_noPremium() async {
+        let items = setUpTrash()
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        await subject.perform(.archiveItems(items))
+        XCTAssertEqual(coordinator.alertShown, [.archiveUnavailable()])
+        XCTAssertTrue(vaultRepository.restoredCipher.isEmpty)
+        XCTAssertTrue(vaultRepository.archiveCipher.isEmpty)
+    }
+
+    /// An item whose archive step fails goes back to the trash, is reported and stays selected.
+    @MainActor
+    func test_perform_archiveItems_trash_failureGoesBackToTrash() async throws {
+        let items = setUpTrash()
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+        vaultRepository.archiveCipherResult = .failure(BitwardenTestError.example)
+        subject.receive(.selectionChanged(["1"]))
+
+        await subject.perform(.archiveItems([items[0]]))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.archive)
+
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["1"])
+        XCTAssertEqual(vaultRepository.softDeletedCipher.map(\.id), ["1"])
+        XCTAssertEqual(subject.state.selection, ["1"])
+        XCTAssertTrue(subject.state.isSelecting)
+        XCTAssertNil(subject.state.toast)
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeArchived(1, 1))
+    }
+
+    /// Outside the trash archiving selected items only archives them.
+    @MainActor
+    func test_perform_archiveItems_login() async throws {
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+        vaultRepository.fetchCipherResult = .success(.fixture(id: "1"))
+        await subject.perform(.archiveItems([.fixture(cipherListView: .fixture(id: "1"))]))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.archive)
+        XCTAssertEqual(vaultRepository.archiveCipher.map(\.id), ["1"])
+        XCTAssertTrue(vaultRepository.restoredCipher.isEmpty)
+    }
+
+    /// Select All and Delete deletes every item permanently after the confirmation.
+    @MainActor
+    func test_perform_deleteItems_trash_all() async throws {
+        let items = setUpTrash()
+        subject.receive(.setAllSelected(true))
+
+        await subject.perform(.deleteItems(items))
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert.title, Localizations.doYouReallyWantToPermanentlyDeleteCipher)
+        XCTAssertTrue(vaultRepository.deletedCipher.isEmpty)
+
+        try await alert.tapAction(title: Localizations.yes)
+        XCTAssertEqual(vaultRepository.deletedCipher, ["1", "2", "3"])
+        XCTAssertFalse(subject.state.isSelecting)
+    }
+
+    /// Items that left the page (a sync) leave the selection.
+    @MainActor
+    func test_streamVaultList_prunesSelection() {
+        let items = setUpTrash()
+        subject.receive(.setAllSelected(true))
+        vaultRepository.vaultListSubject.send(VaultListData(
+            sections: [VaultListSection(id: "Items", items: [items[2]], name: "Items")],
+        ))
+        let task = Task { await subject.perform(.appeared) }
+        waitFor(subject.state.loadingState.data?.first?.items.count == 1)
+        task.cancel()
+        XCTAssertEqual(subject.state.selection, ["3"])
+        XCTAssertTrue(subject.state.isSelecting)
+    }
+
+    /// The menu actions of the trash map to the effects of the page.
+    @MainActor
+    func test_trashAction_effect() {
+        let items = setUpTrash()
+        XCTAssertEqual(VaultTrashAction.restore.effect(for: items[0]), .restoreItems([items[0]]))
+        XCTAssertEqual(VaultTrashAction.archive.effect(for: items[0]), .archiveItems([items[0]]))
+    }
+
     /// In the trash a failing permanent delete is reported and stays selected.
     @MainActor
     func test_perform_deleteItems_permanentPartialFailure() async throws {

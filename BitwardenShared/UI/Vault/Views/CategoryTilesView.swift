@@ -238,6 +238,15 @@ extension VaultListGroup {
         }
     }
 
+    /// Whether the group is a built-in folder (Archive, Trash) as opposed to an item type. Built-in folders stay on the
+    /// home when they are empty.
+    var isBuiltInFolder: Bool {
+        switch self {
+        case .archive, .trash: true
+        default: false
+        }
+    }
+
     /// The SF Symbol of the tile.
     var tileSymbol: String {
         switch self {

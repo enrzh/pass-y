@@ -13,6 +13,9 @@ enum VaultGroupEffect: Equatable {
     /// The vault group view appeared on screen.
     case appeared
 
+    /// Archive the given items after a confirmation; items in the trash are recovered into the archive.
+    case archiveItems(_ items: [VaultListItem])
+
     /// Delete (send to trash, or permanently in the trash) the given items after a confirmation.
     case deleteItems(_ items: [VaultListItem])
 
@@ -34,6 +37,9 @@ enum VaultGroupEffect: Equatable {
 
     /// The refresh control was triggered.
     case refresh
+
+    /// Recover the given items from the trash.
+    case restoreItems(_ items: [VaultListItem])
 
     /// Searches based on the keyword.
     case search(String)

@@ -37,6 +37,8 @@ struct VaultGroupView: View {
             // Customize: the device's row and code preferences for the group page and its search results.
             .passYLayoutEnvironment()
             .toolbar { selectToolbar }
+            // "Select All" takes the place of the back button (like Mail).
+            .navigationBarBackButtonHidden(showsSelectAll)
             .passYSearchTarget(
                 id: ObjectIdentifier(store),
                 isPushed: true,
@@ -98,24 +100,50 @@ struct VaultGroupView: View {
         allItems.filter { store.state.selection.contains($0.id) }
     }
 
-    /// Select / Done and, in Select mode, Move and Delete.
+    /// Whether "Select All" / "Deselect All" is shown.
+    private var showsSelectAll: Bool { isSelecting && showsSelectButtons }
+
+    /// Whether the page has a Select mode: it shows ciphers and is not searching.
+    private var showsSelectButtons: Bool {
+        !store.state.isSearching && (store.state.displayedItemCount ?? 0) > 0 && !isCipherlessGroup
+    }
+
+    /// Select / Done and, in Select mode, Select All, Move (in the trash Restore), Archive and Delete.
     @ToolbarContentBuilder private var selectToolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarLeading) {
+            if showsSelectAll {
+                let isEverythingSelected = store.state.isEverythingSelected
+                Button(isEverythingSelected ? Localizations.deselectAll : Localizations.selectAll) {
+                    store.send(.setAllSelected(!isEverythingSelected))
+                }
+                .accessibilityIdentifier("SelectAllButton")
+            }
+        }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
             selectBarContent
         }
     }
 
     @ViewBuilder private var selectBarContent: some View {
-        if !store.state.isSearching, (store.state.displayedItemCount ?? 0) > 0, !isCipherlessGroup {
+        if showsSelectButtons {
+            let isTrash = store.state.group == .trash
             PassYSelectModeButtons(
                 isSelecting: isSelecting,
                 selectionIsEmpty: store.state.selection.isEmpty,
-                moveIsDisabled: store.state.group == .trash,
+                showsMove: !isTrash,
                 folders: store.state.folders,
                 move: { folderId in
                     let items = selectedItems
                     Task { await store.perform(.moveItems(items, folderId: folderId)) }
                 },
+                restore: isTrash ? {
+                    let items = selectedItems
+                    Task { await store.perform(.restoreItems(items)) }
+                } : nil,
+                archive: store.state.canArchiveSelection ? {
+                    let items = selectedItems
+                    Task { await store.perform(.archiveItems(items)) }
+                } : nil,
                 delete: {
                     let items = selectedItems
                     // Select mode stays: the processor ends it after a complete delete, keeps failed items
@@ -357,6 +385,7 @@ struct VaultGroupView: View {
                 hasPremium: store.state.hasPremium,
                 delete: { Task { await store.perform(.deleteItems([item])) } },
                 perform: { kind in Task { await store.perform(.accessibilityMoreOptionsActionPressed(item, kind)) } },
+                trashAction: { action in Task { await store.perform(action.effect(for: item)) } },
             )
     }
 
@@ -380,6 +409,7 @@ struct VaultGroupView: View {
             },
             copyTOTPCode: { [weak store] code in store?.send(.copyTOTPCode(code)) },
             deleteItem: { [weak store] item in Task { await store?.perform(.deleteItems([item])) } },
+            trashAction: { [weak store] item, action in Task { await store?.perform(action.effect(for: item)) } },
         )
         .equatable()
     }
@@ -391,6 +421,16 @@ extension View {
     /// Shows "N Items" under the navigation title (`navigationSubtitle`, like Apple Passwords).
     func passYItemCountSubtitle(_ text: String?) -> some View {
         navigationSubtitle(text ?? "")
+    }
+}
+
+extension VaultTrashAction {
+    /// The effect that performs the action on one item of the trash.
+    func effect(for item: VaultListItem) -> VaultGroupEffect {
+        switch self {
+        case .restore: .restoreItems([item])
+        case .archive: .archiveItems([item])
+        }
     }
 }
 

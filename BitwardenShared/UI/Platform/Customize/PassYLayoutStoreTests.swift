@@ -102,6 +102,37 @@ class PassYLayoutStoreTests: BitwardenTestCase {
         XCTAssertEqual(Set(presets.map { "\($0)" }).count, 4)
     }
 
+    /// The empty built-in folders Archive and Trash stay on the home: as cards with "Hide empty cards" on (the default)
+    /// or off, as rows, and under More when their section is hidden.
+    @MainActor
+    func test_homeArrangement_emptyBuiltInFoldersStayVisible() {
+        let tiles = [
+            VaultListItem(id: "Types.Logins", itemType: .group(.login, 1)),
+            VaultListItem(id: "Types.Identities", itemType: .group(.identity, 0)),
+            VaultListItem(id: "Archive", itemType: .group(.archive, 0)),
+            VaultListItem(id: "Trash", itemType: .group(.trash, 0)),
+        ]
+        var layout = PassYLayoutPreferences.Home()
+        XCTAssertTrue(layout.hidesEmptyCards)
+        XCTAssertEqual(
+            PassYHomeArrangement(tiles: tiles, sections: [], layout: layout).cards.map(\.id),
+            ["Types.Logins", "Archive", "Trash"],
+        )
+
+        layout.hidesEmptyCards = false
+        XCTAssertEqual(PassYHomeArrangement(tiles: tiles, sections: [], layout: layout).cards, tiles)
+
+        layout.hidesEmptyCards = true
+        layout.tileRows = ["archive", "trash"]
+        let rows = PassYHomeArrangement(tiles: tiles, sections: [], layout: layout)
+        XCTAssertEqual(rows.cards.map(\.id), ["Types.Logins"])
+        XCTAssertEqual(rows.sections.flatMap(\.items).map(\.id), ["Archive", "Trash"])
+
+        layout.hiddenSections = [PassYLayoutPreferences.typeRowsSectionId]
+        let hidden = PassYHomeArrangement(tiles: tiles, sections: [], layout: layout)
+        XCTAssertEqual(hidden.more?.items.map(\.id), ["Archive", "Trash"])
+    }
+
     /// The home arrangement: defaults change nothing; switched tiles become rows of the Types section, switched
     /// folders cards (and leave the folder rows); rows of hidden sections move to "More"; unknown folders are ignored.
     @MainActor
@@ -118,9 +149,11 @@ class PassYLayoutStoreTests: BitwardenTestCase {
             VaultListSection(id: "Favorites", items: [], name: "Favorites"),
             VaultListSection(id: "Folders", items: [work, home, noFolder], name: "Folders"),
         ]
-        // By default type cards without items are left out; folder cards and rows are not affected.
-        let calm = PassYHomeArrangement(tiles: tiles, sections: sections, layout: .init())
-        XCTAssertEqual(calm.cards.map(\.id), ["Types.VerificationCodes", "Types.Logins"])
+        // By default type cards without items are left out; the built-in folders (empty Trash), folder cards and rows
+        // are not affected.
+        let emptyCards = VaultListItem(id: "Types.Cards", itemType: .group(.card, 0))
+        let calm = PassYHomeArrangement(tiles: tiles + [emptyCards], sections: sections, layout: .init())
+        XCTAssertEqual(calm.cards.map(\.id), ["Types.VerificationCodes", "Types.Logins", "Trash"])
         XCTAssertEqual(calm.sections, sections)
 
         var everyCard = PassYLayoutPreferences.Home()

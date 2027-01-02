@@ -99,7 +99,7 @@ struct PassYLayoutPreferences: Codable, Equatable, Sendable {
         var cardColors: CardColors = .colorful
 
         /// Whether type cards without items (count 0) are left out of the home, so it only shows what is in use.
-        /// Folder cards are the user's choice and always stay.
+        /// Folder cards are the user's choice and always stay, like the built-in folders Archive and Trash.
         var hidesEmptyCards = true
 
         /// The section identifiers in the user's order (empty: the natural order).

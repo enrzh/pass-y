@@ -1333,3 +1333,16 @@
 "CardsFooter" = "Off: a folder row in the list instead of a card. Nothing disappears.";
 /* Vault home: section with the items the user opened last in the app. */
 "RecentlyUsed" = "Recently used";
+/* Select mode of a list: selects every item. */
+"SelectAll" = "Select All";
+/* Select mode of a list: clears the selection. */
+"DeselectAll" = "Deselect All";
+/* Menu of an item in the trash. */
+"DeletePermanently" = "Delete permanently";
+/* Title of the confirmation for archiving several items; %1$d is the number of items (2 or more). */
+"ArchiveXItems" = "Archive %1$d items";
+"OnceArchivedTheseItemsWillBeExcludedDescriptionLong" = "Once archived, these items will be excluded from search results and autofill suggestions.";
+/* Error shown when some of the selected items could not be archived; %1$d failed of %2$d. */
+"SomeItemsCouldNotBeArchived" = "%1$d of %2$d items could not be archived. Nothing was deleted, you can try again.";
+/* Error shown when some of the selected items could not be recovered from the trash; %1$d failed of %2$d. They stay selected. */
+"SomeItemsCouldNotBeRestored" = "%1$d of %2$d items could not be restored. They stay selected so you can try again.";

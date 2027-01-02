@@ -144,6 +144,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
             }
             await streamVaultList()
             await auxiliary.value
+        case let .archiveItems(items):
+            await archiveItems(items)
         case let .deleteItems(items):
             deleteItems(items)
         case let .moveItems(items, folderId):
@@ -167,6 +169,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
             handleItemTapped(item)
         case .refresh:
             await refreshVaultGroup()
+        case let .restoreItems(items):
+            await restoreItems(items)
         case let .search(text):
             await searchGroup(for: text)
         case .streamOrganizations:
@@ -198,6 +202,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
             coordinator.navigate(to: .editFolder(id: folderId), context: self)
         case let .selectionChanged(selection):
             state.selection = selection
+        case let .setAllSelected(isSelected):
+            state.selection = isSelected ? state.selectableIds : []
         case let .setSelecting(isSelecting):
             state.isSelecting = isSelecting
             state.selection = []
@@ -222,6 +228,62 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     }
 
     // MARK: Private Methods
+
+    /// Asks for confirmation and archives the items (recovered first inside the trash). Not available without Premium.
+    private func archiveItems(_ items: [VaultListItem]) async {
+        let ids = items.compactMap(\.cipherId)
+        guard !ids.isEmpty else { return }
+        guard await services.vaultRepository.doesActiveAccountHavePremium() else {
+            coordinator.showAlert(.archiveUnavailable())
+            return
+        }
+        coordinator.showAlert(.confirmArchiveItems(count: ids.count) { [weak self] in
+            await self?.performArchive(ids)
+        })
+    }
+
+    /// Archives the items without asking; failed items are reported and stay selected.
+    private func performArchive(_ ids: [String]) async {
+        coordinator.showLoadingOverlay(.init(title: Localizations.sendingToArchive))
+        let outcome = await CipherBulkActions.archive(
+            ids: ids,
+            repository: services.vaultRepository,
+            errorReporter: services.errorReporter,
+        )
+        coordinator.hideLoadingOverlay()
+        applyBulkOutcome(outcome)
+        if outcome.isComplete {
+            state.toast = Toast(title: Localizations.itemMovedToArchive)
+        } else {
+            coordinator.showAlert(.defaultAlert(
+                title: Localizations.anErrorHasOccurred,
+                message: Localizations.someItemsCouldNotBeArchived(outcome.failedIds.count, ids.count),
+            ))
+        }
+    }
+
+    /// Recovers the items from the trash. No confirmation: nothing is lost, they can be deleted again. Failed items
+    /// are reported and stay selected.
+    private func restoreItems(_ items: [VaultListItem]) async {
+        let ids = items.compactMap(\.cipherId)
+        guard !ids.isEmpty else { return }
+        coordinator.showLoadingOverlay(.init(title: Localizations.restoring))
+        let outcome = await CipherBulkActions.restore(
+            ids: ids,
+            repository: services.vaultRepository,
+            errorReporter: services.errorReporter,
+        )
+        coordinator.hideLoadingOverlay()
+        applyBulkOutcome(outcome)
+        if outcome.isComplete {
+            state.toast = Toast(title: Localizations.itemRestored)
+        } else {
+            coordinator.showAlert(.defaultAlert(
+                title: Localizations.anErrorHasOccurred,
+                message: Localizations.someItemsCouldNotBeRestored(outcome.failedIds.count, ids.count),
+            ))
+        }
+    }
 
     /// Asks for confirmation and deletes the items: sent to the trash, or permanently inside the trash.
     /// Cancelling the confirmation changes nothing (Select mode and the selection stay).
@@ -470,6 +532,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 // An unchanged list (a repeat visit that opened with the cached rows) is not written again.
                 if state.loadingState != .data(vaultList.sections) {
                     state.loadingState = .data(vaultList.sections)
+                    // Items that left the page (a sync, another device) leave the selection too.
+                    if !state.selection.isEmpty {
+                        state.selection.formIntersection(vaultList.sections.flatMap(\.items).map(\.id))
+                    }
                 }
                 onSectionsLoaded?(vaultList.sections)
             }

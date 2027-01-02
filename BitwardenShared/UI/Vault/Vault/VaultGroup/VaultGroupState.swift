@@ -97,6 +97,20 @@ struct VaultGroupState: Equatable, Sendable {
     /// Is the view searching.
     var isSearching: Bool = false
 
+    /// The ids of the items Select mode can act on (ciphers; no folder or code rows).
+    var selectableIds: Set<String> {
+        Set((loadingState.data ?? []).flatMap(\.items).filter(\.isCipherItem).map(\.id))
+    }
+
+    /// Whether every selectable item is selected ("Deselect All" instead of "Select All").
+    var isEverythingSelected: Bool {
+        let selectableIds = selectableIds
+        return !selectableIds.isEmpty && selectableIds.isSubset(of: selection)
+    }
+
+    /// Whether the selected items can be archived from this page (everywhere but in the archive itself).
+    var canArchiveSelection: Bool { group != .archive }
+
     /// The current loading state.
     var loadingState: LoadingState<[VaultListSection]> = .loading(nil)
 

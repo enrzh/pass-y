@@ -14,15 +14,23 @@ extension View {
     ///   - hasPremium: Whether the account has Premium (gates Copy TOTP).
     ///   - delete: Starts the (confirmed) delete of the item.
     ///   - perform: Performs one of the item's more-options actions.
+    ///   - trashAction: Recovers or archives an item of the trash, `nil` for no such entries.
     ///
     func passYVaultRow(
         _ item: VaultListItem,
         hasPremium: Bool,
         delete: @escaping () -> Void,
         perform: @escaping (MoreOptionsActionKind) -> Void,
+        trashAction: ((VaultTrashAction) -> Void)? = nil,
     ) -> some View {
         listRowInsets(EdgeInsets())
-            .vaultRowSwipeActions(for: item, hasPremium: hasPremium, delete: delete, perform: perform)
+            .vaultRowSwipeActions(
+                for: item,
+                hasPremium: hasPremium,
+                delete: delete,
+                perform: perform,
+                trashAction: trashAction,
+            )
     }
 
     /// The edit mode of a list with a Select mode (group pages, the home's search results). Leaving Select mode in the
@@ -49,22 +57,28 @@ extension View {
 // MARK: - PassYSelectModeButtons
 
 /// The toolbar buttons of a list with a Select mode (Apple Passwords): Select / Done and, in Select mode, Move (a
-/// folder menu) and Delete. Used by the group pages and the home's search results.
+/// folder menu), Restore (trash), Archive and Delete. Used by the group pages and the home's search results.
 struct PassYSelectModeButtons: View {
     /// Whether Select mode is on.
     let isSelecting: Bool
 
-    /// Whether no item is selected (Move and Delete are disabled).
+    /// Whether no item is selected (the actions are disabled).
     let selectionIsEmpty: Bool
 
-    /// Whether moving is not possible at all (e.g. the trash).
-    var moveIsDisabled = false
+    /// Whether Move is offered (not in the trash).
+    var showsMove = true
 
     /// The folders offered by Move.
     let folders: [FolderView]
 
     /// Moves the selected items to the folder (`nil`: no folder).
     let move: (_ folderId: String?) -> Void
+
+    /// Recovers the selected items, `nil` outside the trash.
+    var restore: (() -> Void)?
+
+    /// Archives the selected items (with confirmation), `nil` for no such button.
+    var archive: (() -> Void)?
 
     /// Deletes the selected items (with confirmation).
     let delete: () -> Void
@@ -74,17 +88,37 @@ struct PassYSelectModeButtons: View {
 
     var body: some View {
         if isSelecting {
-            Menu {
-                Button(Localizations.folderNone) { move(nil) }
-                ForEach(folders, id: \.id) { folder in
-                    Button(folder.name) { move(folder.id) }
+            if showsMove {
+                Menu {
+                    Button(Localizations.folderNone) { move(nil) }
+                    ForEach(folders, id: \.id) { folder in
+                        Button(folder.name) { move(folder.id) }
+                    }
+                } label: {
+                    Image(systemName: "folder")
                 }
-            } label: {
-                Image(systemName: "folder")
+                .disabled(selectionIsEmpty)
+                .accessibilityLabel(Localizations.move)
+                .accessibilityIdentifier("SelectMoveButton")
             }
-            .disabled(selectionIsEmpty || moveIsDisabled)
-            .accessibilityLabel(Localizations.move)
-            .accessibilityIdentifier("SelectMoveButton")
+
+            if let restore {
+                Button(action: restore) {
+                    Image(systemName: VaultTrashAction.restore.passYSymbol)
+                }
+                .disabled(selectionIsEmpty)
+                .accessibilityLabel(Localizations.restore)
+                .accessibilityIdentifier("SelectRestoreButton")
+            }
+
+            if let archive {
+                Button(action: archive) {
+                    Image(systemName: VaultTrashAction.archive.passYSymbol)
+                }
+                .disabled(selectionIsEmpty)
+                .accessibilityLabel(Localizations.archive)
+                .accessibilityIdentifier("SelectArchiveButton")
+            }
 
             Button(role: .destructive, action: delete) {
                 Image(systemName: "trash")
