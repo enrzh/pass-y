@@ -475,6 +475,16 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
         XCTAssertEqual(preparedData.totpItemsCount, 1)
     }
 
+    /// `incrementTOTPCount(cipher:)` does not generate a code when TOTP is authorized but the cipher has no TOTP key.
+    func test_incrementTOTPCount_authorizedWithoutTOTPKey() async {
+        let cipher = CipherListView.fixture(type: .login(.fixture(totp: nil)))
+        totpService.isTotpAuthorizedResult = true
+        let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
+
+        XCTAssertEqual(preparedData.totpItemsCount, 0)
+        XCTAssertNil(clientService.mockVault.generateTOTPCodeCipherParam)
+    }
+
     /// `incrementTOTPCount(cipher:)` does not increment the TOTP items count when cipher does not have TOTP.
     func test_incrementTOTPCount_doesNotIncrementWhenCipherHasNoTOTP() async {
         let cipher = CipherListView.fixture(type: .login(.fixture(totp: nil)))

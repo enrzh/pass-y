@@ -368,6 +368,8 @@ class DefaultVaultListPreparedDataBuilder: VaultListPreparedDataBuilder { // swi
     }
 
     func incrementTOTPCount(cipher: CipherListView) async -> VaultListPreparedDataBuilder {
+        // Most ciphers have no TOTP key: skip the premium lookup and the SDK call for them.
+        guard cipher.type.loginListView?.totp != nil else { return self }
         guard await totpService.isTotpAuthorized(for: cipher) else { return self }
 
         // Ensure the TOTP key is valid by generating a TOTP code. The count shouldn't be
