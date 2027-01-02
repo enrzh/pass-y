@@ -2423,6 +2423,17 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
     // MARK: ui-r7: search results Select mode, delete and move
 
+    /// An organization item without the delete permission is never deleted from the search results.
+    @MainActor
+    func test_perform_deleteItems_noPermission() async {
+        let item = VaultListItem.fixture(cipherListView: .fixture(
+            id: "1", organizationId: "org", permissions: CipherPermissions(delete: false, restore: false),
+        ))
+        await subject.perform(.deleteItems([item]))
+        XCTAssertEqual(coordinator.alertShown.map(\.message), [Localizations.someItemsCouldNotBeDeleted(1, 1)])
+        XCTAssertTrue(vaultRepository.softDeletedCipher.isEmpty)
+    }
+
     /// `perform(.deleteItems)` asks for confirmation, then soft deletes and toasts.
     @MainActor
     func test_perform_deleteItems_softDeletes() async throws {

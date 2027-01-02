@@ -17,6 +17,33 @@ struct CipherBulkOutcome: Equatable {
     var isComplete: Bool { failedIds.isEmpty }
 }
 
+// MARK: - CipherBulkSelection
+
+/// The ciphers of a bulk action, split by what the user may do with them. Denied ciphers are never sent to the
+/// repository; they count as failed, so they are reported and stay selected.
+struct CipherBulkSelection: Equatable {
+    /// The ids the action runs on.
+    let allowedIds: [String]
+
+    /// The ids the user lacks the permission for.
+    let deniedIds: [String]
+
+    /// The number of ciphers.
+    var count: Int { allowedIds.count + deniedIds.count }
+
+    /// Splits the cipher rows of `items`; other rows (groups, codes) are left out.
+    init(_ items: [VaultListItem], allowed: (VaultListItem) -> Bool) {
+        let ciphers = items.filter { $0.cipherId != nil }
+        allowedIds = ciphers.filter(allowed).compactMap(\.cipherId)
+        deniedIds = ciphers.filter { !allowed($0) }.compactMap(\.cipherId)
+    }
+
+    /// The outcome of the action with the denied ids added as failed.
+    func merged(_ outcome: CipherBulkOutcome) -> CipherBulkOutcome {
+        CipherBulkOutcome(succeededIds: outcome.succeededIds, failedIds: outcome.failedIds + deniedIds)
+    }
+}
+
 // MARK: - CipherBulkActions
 
 /// Delete, move, restore and archive for several ciphers, shared by the group list and the home search results.

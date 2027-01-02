@@ -2,6 +2,7 @@
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
+import BitwardenSdk
 import ViewInspector
 import XCTest
 
@@ -145,6 +146,80 @@ class VaultGroupViewTests: BitwardenTestCase {
         waitFor(processor.effects.last == .archiveItems([item]))
         try XCTUnwrap(row.onDelete)()
         waitFor(processor.effects.last == .deleteItems([item]))
+    }
+
+    /// The swipe buttons of an item and what they report.
+    @MainActor
+    private func swipeActions(
+        for item: VaultListItem,
+        pressed: @escaping (String) -> Void = { _ in },
+    ) -> VaultRowSwipeActionsContent {
+        VaultRowSwipeActionsContent(
+            item: item,
+            hasPremium: true,
+            delete: { pressed("delete") },
+            perform: { pressed("\($0)") },
+            trashAction: { pressed("\($0)") },
+        )
+    }
+
+    /// The swipe actions in the trash: Delete, and a More menu with the entries of the long-press menu.
+    @MainActor
+    func test_trashItem_swipeActions() throws {
+        var pressed = [String]()
+        let content = try swipeActions(for: setUpTrash()) { pressed.append($0) }.inspect()
+        let more = try content.find(ViewType.Menu.self)
+        try more.find(button: Localizations.restore).tap()
+        try more.find(button: Localizations.archive).tap()
+        try more.find(button: Localizations.deletePermanently).tap()
+        try content.find(button: Localizations.delete).tap()
+        XCTAssertEqual(pressed, ["restore", "archive", "delete", "delete"])
+    }
+
+    /// Without the delete permission neither the swipe button, the More menu nor the long-press handler offers a delete,
+    /// in and outside the trash; without the restore permission there is no Restore and no Archive in the trash.
+    @MainActor
+    func test_swipeActions_permissions() throws {
+        for deletedDate in [nil, Date.now] {
+            let item = VaultListItem.fixture(cipherListView: .fixture(
+                id: "1",
+                name: "Item",
+                permissions: CipherPermissions(delete: false, restore: false),
+                deletedDate: deletedDate,
+            ))
+            let content = try swipeActions(for: item).inspect()
+            XCTAssertThrowsError(try content.find(button: Localizations.delete))
+            XCTAssertThrowsError(try content.find(button: Localizations.deletePermanently))
+            XCTAssertThrowsError(try content.find(button: Localizations.restore))
+            if deletedDate != nil { XCTAssertThrowsError(try content.find(button: Localizations.archive)) }
+
+            processor.state.loadingState = .data([VaultListSection(id: "Items", items: [item], name: "Items")])
+            XCTAssertNil(try subject.inspect().find(VaultListItemRowView.self).actualView().onDelete)
+        }
+    }
+
+    /// Outside the trash the More menu has no delete of its own (the swipe button is beside it).
+    @MainActor
+    func test_item_swipeActions() throws {
+        let content = try swipeActions(for: .fixture(cipherListView: .fixture(id: "1", name: "Item"))).inspect()
+        XCTAssertNoThrow(try content.find(button: Localizations.delete))
+        XCTAssertThrowsError(try content.find(ViewType.Menu.self).find(button: Localizations.delete))
+        XCTAssertThrowsError(try content.find(button: Localizations.deletePermanently))
+    }
+
+    /// The Select mode buttons are disabled for a selection the user has no permission for.
+    @MainActor
+    func test_selectModeButtons_permissions() throws {
+        let buttons = PassYSelectModeButtons(
+            isSelecting: true, selectionIsEmpty: false, canDelete: false, canRestore: false, canArchive: false,
+            folders: [], move: { _ in }, restore: {}, archive: {}, delete: {}, toggle: {},
+        )
+        for identifier in ["SelectRestoreButton", "SelectArchiveButton", "SelectDeleteButton"] {
+            XCTAssertTrue(
+                try buttons.inspect().find(viewWithAccessibilityIdentifier: identifier).button().isDisabled(),
+                identifier,
+            )
+        }
     }
 
     /// Outside the trash the menu has no Restore and a plain Delete.

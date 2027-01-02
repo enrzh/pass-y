@@ -8,6 +8,7 @@ in the working tree; they stay in git history (`git log --stat -- Docs/screensho
 
 - Trash: Select mode has Select All / Deselect All and recovers, archives or permanently deletes the selected items. Archive is also in Select mode of the other item pages (not in the archive itself).
 - Trash: the long-press menu (and the More swipe menu) of an item has Restore, Archive and Delete permanently. Archive recovers the item into the archive.
+- Organization items: Delete, Restore and Archive follow your permissions everywhere (menus, swipe actions, Select mode). Items you may not change are left alone and reported.
 - Home: Archive and Trash stay visible when they are empty, also with "Hide empty cards" on.
 
 ## v1.33.4 (build 30) - edit folders from the vault

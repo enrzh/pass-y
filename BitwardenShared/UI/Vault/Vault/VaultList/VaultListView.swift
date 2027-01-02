@@ -489,7 +489,7 @@ extension VaultListRowCell {
                 }
             },
             timeProvider: timeProvider,
-            onDelete: item.isCipherItem ? { deleteItem(item) } : nil,
+            onDelete: item.canBeDeleted ? { deleteItem(item) } : nil,
             onTrashAction: trashAction.map { trashAction in { trashAction(item, $0) } },
         )
     }
@@ -883,6 +883,7 @@ struct VaultListView: View {
                 PassYSelectModeButtons(
                     isSelecting: store.state.isSelecting,
                     selectionIsEmpty: store.state.selection.isEmpty,
+                    canDelete: store.state.isSelecting && selectedSearchItems.contains(where: \.canBeDeleted),
                     folders: store.state.folders,
                     move: { folderId in
                         let items = selectedSearchItems

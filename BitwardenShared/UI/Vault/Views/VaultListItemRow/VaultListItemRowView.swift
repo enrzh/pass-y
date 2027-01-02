@@ -439,8 +439,8 @@ struct VaultItemOptionsMenuContent: View {
 
     /// Whether Delete is shown. An item in the trash that cannot be decrypted has no other action.
     private var showsDelete: Bool {
-        guard let item, item.isInTrash else { return !kinds.isEmpty }
-        return item.canBeDeletedPermanently
+        guard let item else { return !kinds.isEmpty }
+        return item.canBeDeleted && (item.isInTrash || !kinds.isEmpty)
     }
 
     var body: some View {
@@ -481,21 +481,41 @@ extension VaultListItem {
         return cipherItem.deletedDate != nil
     }
 
-    /// The trash actions of the item: none outside the trash, for a cipher that failed to decrypt (recovering encrypts
-    /// it again) and for an organization item the user may not recover.
-    var trashActions: [VaultTrashAction] {
-        guard case let .cipher(cipherItem, _) = itemType,
-              isInTrash,
-              !cipherItem.isDecryptionFailure,
-              cipherItem.permissions?.restore ?? true else { return [] }
-        return VaultTrashAction.allCases
+    /// Whether the user may delete the item: a cipher, and for an organization item only with the delete permission.
+    /// Menus, swipe actions and Select mode all use this rule (`canBeRestored`, `canBeArchived` likewise).
+    var canBeDeleted: Bool {
+        guard case let .cipher(cipherItem, _) = itemType else { return false }
+        return cipherItem.permissions?.delete ?? true
     }
 
-    /// Whether the menus offer to delete an item of the trash permanently (not for an organization item the user may
-    /// not delete).
-    var canBeDeletedPermanently: Bool {
-        guard case let .cipher(cipherItem, _) = itemType, isInTrash else { return false }
-        return cipherItem.permissions?.delete ?? true
+    /// Whether the menus offer to delete the item permanently: it is in the trash and the user may delete it.
+    var canBeDeletedPermanently: Bool { isInTrash && canBeDeleted }
+
+    /// Whether the user may recover the item: it is in the trash, can be decrypted (recovering encrypts it again) and,
+    /// for an organization item, the user has the restore permission.
+    var canBeRestored: Bool {
+        guard case let .cipher(cipherItem, _) = itemType, isInTrash, !cipherItem.isDecryptionFailure else { return false }
+        return cipherItem.permissions?.restore ?? true
+    }
+
+    /// Whether the user may archive the item: it can be decrypted and changed, and it is not archived yet or is in the
+    /// trash and can be recovered.
+    var canBeArchived: Bool {
+        guard case let .cipher(cipherItem, _) = itemType,
+              !cipherItem.isDecryptionFailure,
+              cipherItem.canBeModified else { return false }
+        return isInTrash ? canBeRestored : cipherItem.canBeArchived
+    }
+
+    /// The trash actions of the item: what the user may do with it, none outside the trash.
+    var trashActions: [VaultTrashAction] {
+        guard isInTrash else { return [] }
+        return VaultTrashAction.allCases.filter { action in
+            switch action {
+            case .restore: canBeRestored
+            case .archive: canBeArchived
+            }
+        }
     }
 
     /// The more-options actions of a cipher row; none for groups, codes and ciphers that failed to decrypt.
@@ -536,28 +556,59 @@ extension View {
         trashAction: ((VaultTrashAction) -> Void)? = nil,
     ) -> some View {
         passYRowSwipeActions {
-            if item.isCipherItem {
-                if let delete {
-                    Button(action: delete) {
-                        Label(Localizations.delete, systemImage: "trash")
-                            .labelStyle(.iconOnly)
-                    }
-                    .tint(.red)
-                }
-                Menu {
-                    VaultItemOptionsMenuContent(
-                        kinds: item.moreOptionsActionKinds(hasPremium: hasPremium),
-                        item: item,
-                        onSelect: perform,
-                        onDelete: nil,
-                        onTrashAction: trashAction,
-                    )
-                } label: {
-                    Label(Localizations.moreOptions, systemImage: "ellipsis")
+            VaultRowSwipeActionsContent(
+                item: item,
+                hasPremium: hasPremium,
+                delete: delete,
+                perform: perform,
+                trashAction: trashAction,
+            )
+        }
+    }
+}
+
+// MARK: - VaultRowSwipeActionsContent
+
+/// The buttons of `vaultRowSwipeActions`: Delete (only if the user may delete the item) and the More menu. In the trash
+/// More also has "Delete permanently", like the long-press menu.
+struct VaultRowSwipeActionsContent: View {
+    /// The row's item.
+    let item: VaultListItem
+
+    /// Whether the account has Premium (gates Copy TOTP).
+    let hasPremium: Bool
+
+    /// Starts the (confirmed) delete of the item, `nil` for no Delete action.
+    let delete: (() -> Void)?
+
+    /// Performs one of the item's more-options actions.
+    let perform: (MoreOptionsActionKind) -> Void
+
+    /// Recovers or archives an item of the trash, `nil` for no such entries.
+    let trashAction: ((VaultTrashAction) -> Void)?
+
+    var body: some View {
+        if item.isCipherItem {
+            if let delete, item.canBeDeleted {
+                Button(action: delete) {
+                    Label(Localizations.delete, systemImage: "trash")
                         .labelStyle(.iconOnly)
                 }
-                .tint(.gray)
+                .tint(.red)
             }
+            Menu {
+                VaultItemOptionsMenuContent(
+                    kinds: item.moreOptionsActionKinds(hasPremium: hasPremium),
+                    item: item,
+                    onSelect: perform,
+                    onDelete: item.isInTrash ? delete : nil,
+                    onTrashAction: trashAction,
+                )
+            } label: {
+                Label(Localizations.moreOptions, systemImage: "ellipsis")
+                    .labelStyle(.iconOnly)
+            }
+            .tint(.gray)
         }
     }
 }

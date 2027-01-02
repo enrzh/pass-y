@@ -293,7 +293,7 @@ extension CipherListView {
             if copyableFields.contains(.passportPassportNumber) { kinds.append(.copyPassportNumber) }
         }
 
-        if canBeArchived { kinds.append(.archive) }
+        if canBeArchived, canBeModified { kinds.append(.archive) }
         if canBeUnarchived { kinds.append(.unarchive) }
         return kinds
     }

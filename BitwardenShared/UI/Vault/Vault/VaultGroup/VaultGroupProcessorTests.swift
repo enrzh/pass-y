@@ -1472,6 +1472,134 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertFalse(subject.state.isSelecting)
     }
 
+    /// The list as the stream delivers it with the given items.
+    @MainActor
+    private func sendList(_ items: [VaultListItem]) async {
+        vaultRepository.vaultListSubject.send(VaultListData(
+            sections: items.isEmpty ? [] : [VaultListSection(id: "Items", items: items, name: "Items")],
+        ))
+        for _ in 0 ..< 500 where subject.state.loadingState.data?.flatMap(\.items) != items {
+            try? await Task.sleep(nanoseconds: 2_000_000)
+        }
+        XCTAssertEqual(subject.state.loadingState.data?.flatMap(\.items), items)
+    }
+
+    /// The list refreshes between the recovery and the failed archive request (without the item) and after the
+    /// rollback (with it): the item is still selected, an item another device deleted meanwhile is not.
+    @MainActor
+    func test_perform_archiveItems_trash_refreshDuringRollbackKeepsSelection() async throws {
+        let items = setUpTrash()
+        vaultRepository.vaultListSubject.send(VaultListData(
+            sections: [VaultListSection(id: "Items", items: items, name: "Items")],
+        ))
+        let stream = Task { await subject.perform(.appeared) }
+        defer { stream.cancel() }
+        subject.receive(.selectionChanged(["1", "2"]))
+        vaultRepository.archiveCipherResult = .failure(BitwardenTestError.example)
+        vaultRepository.archiveCipherHandler = { await self.sendList([items[2]]) }
+        vaultRepository.softDeleteCipherHandler = { await self.sendList([items[0], items[2]]) }
+
+        await subject.perform(.archiveItems([items[0]]))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.archive)
+
+        XCTAssertEqual(vaultRepository.softDeletedCipher.map(\.id), ["1"])
+        XCTAssertEqual(subject.state.selection, ["1"])
+        XCTAssertTrue(subject.state.isSelecting)
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeArchived(1, 1))
+    }
+
+    /// The same when the lists of the recovery and the rollback arrive only after the action has ended; a later
+    /// successful try ends Select mode.
+    @MainActor
+    func test_perform_archiveItems_trash_lateRefreshAfterRollbackKeepsSelection() async throws {
+        let items = setUpTrash()
+        vaultRepository.vaultListSubject.send(VaultListData(
+            sections: [VaultListSection(id: "Items", items: items, name: "Items")],
+        ))
+        let stream = Task { await subject.perform(.appeared) }
+        defer { stream.cancel() }
+        subject.receive(.selectionChanged(["1"]))
+        vaultRepository.archiveCipherResult = .failure(BitwardenTestError.example)
+        await subject.perform(.archiveItems([items[0]]))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.archive)
+
+        await sendList([items[1], items[2]])
+        await sendList(items)
+        XCTAssertEqual(subject.state.selection, ["1"])
+        XCTAssertTrue(subject.state.isSelecting)
+
+        vaultRepository.archiveCipherResult = .success(())
+        await subject.perform(.archiveItems([items[0]]))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.archive)
+        XCTAssertTrue(subject.state.selection.isEmpty)
+        XCTAssertFalse(subject.state.isSelecting)
+    }
+
+    /// Three organization items in the trash: everything allowed ("1"), no delete ("2"), no restore ("3").
+    @MainActor
+    private func setUpTrashWithPermissions() -> [VaultListItem] {
+        let all = setUpTrash()
+        let permissions = [(true, true), (false, true), (true, false)]
+        let items = zip(all, permissions).map { item, permission in
+            VaultListItem.fixture(cipherListView: .fixture(
+                id: item.id,
+                organizationId: "org",
+                edit: true,
+                permissions: CipherPermissions(delete: permission.0, restore: permission.1),
+                deletedDate: .now,
+            ))
+        }
+        subject.state.loadingState = .data([VaultListSection(id: "Items", items: items, name: "Items")])
+        subject.receive(.setAllSelected(true))
+        return items
+    }
+
+    /// Select All and Delete deletes only what the user may delete; the rest is reported and stays selected.
+    @MainActor
+    func test_perform_deleteItems_trash_permissions() async throws {
+        let items = setUpTrashWithPermissions()
+        await subject.perform(.deleteItems(items))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.yes)
+        XCTAssertEqual(vaultRepository.deletedCipher, ["1", "3"])
+        XCTAssertEqual(subject.state.selection, ["2"])
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeDeleted(1, 3))
+
+        // Nothing allowed: no question, no request.
+        coordinator.alertShown = []
+        await subject.perform(.deleteItems([items[1]]))
+        XCTAssertEqual(coordinator.alertShown.map(\.message), [Localizations.someItemsCouldNotBeDeleted(1, 1)])
+        XCTAssertEqual(vaultRepository.deletedCipher, ["1", "3"])
+    }
+
+    /// Restore skips the items the user may not recover.
+    @MainActor
+    func test_perform_restoreItems_permissions() async {
+        let items = setUpTrashWithPermissions()
+        await subject.perform(.restoreItems(items))
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["1", "2"])
+        XCTAssertEqual(subject.state.selection, ["3"])
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeRestored(1, 3))
+
+        await subject.perform(.restoreItems([items[2]]))
+        XCTAssertEqual(vaultRepository.restoredCipher.count, 2)
+    }
+
+    /// Archive skips the items the user may not recover from the trash.
+    @MainActor
+    func test_perform_archiveItems_permissions() async throws {
+        let items = setUpTrashWithPermissions()
+        await subject.perform(.archiveItems(items))
+        let alert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(alert, .confirmArchiveItems(count: 2) {})
+        try await alert.tapAction(title: Localizations.archive)
+        XCTAssertEqual(vaultRepository.archiveCipher.map(\.id), ["1", "2"])
+        XCTAssertEqual(subject.state.selection, ["3"])
+
+        await subject.perform(.archiveItems([items[2]]))
+        XCTAssertEqual(vaultRepository.restoredCipher.count, 2)
+        XCTAssertEqual(coordinator.alertShown.last?.message, Localizations.someItemsCouldNotBeArchived(1, 1))
+    }
+
     /// Items that left the page (a sync) leave the selection.
     @MainActor
     func test_streamVaultList_prunesSelection() {

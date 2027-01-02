@@ -750,29 +750,36 @@ extension VaultListProcessor {
 
     /// Asks for confirmation and sends the search results to the trash. Cancelling changes nothing.
     private func deleteItems(_ items: [VaultListItem]) {
+        let selection = CipherBulkSelection(items, allowed: \.canBeDeleted)
+        guard !selection.allowedIds.isEmpty || selection.deniedIds.isEmpty else {
+            coordinator.showAlert(.defaultAlert(
+                title: Localizations.anErrorHasOccurred,
+                message: Localizations.someItemsCouldNotBeDeleted(selection.count, selection.count),
+            ))
+            return
+        }
         coordinator.showAlert(.deleteCipherConfirmation(isSoftDelete: true) { [weak self] in
-            await self?.performDelete(items)
+            await self?.performDelete(selection)
         })
     }
 
     /// Deletes without asking; failed items are reported (never toasted as deleted) and stay selected.
-    private func performDelete(_ items: [VaultListItem]) async {
-        let ids = items.compactMap(\.cipherId)
+    private func performDelete(_ selection: CipherBulkSelection) async {
         // Only non-cipher rows (groups, TOTP rows): nothing was deleted, so no success toast.
-        guard !ids.isEmpty else { return }
-        let outcome = await CipherBulkActions.delete(
-            ids: ids,
+        guard !selection.allowedIds.isEmpty else { return }
+        let outcome = await selection.merged(CipherBulkActions.delete(
+            ids: selection.allowedIds,
             permanent: false,
             repository: services.vaultRepository,
             errorReporter: services.errorReporter,
-        )
+        ))
         applyBulkOutcome(outcome)
         if outcome.isComplete {
             state.toast = Toast(title: Localizations.itemSoftDeleted)
         } else {
             coordinator.showAlert(.defaultAlert(
                 title: Localizations.anErrorHasOccurred,
-                message: Localizations.someItemsCouldNotBeDeleted(outcome.failedIds.count, ids.count),
+                message: Localizations.someItemsCouldNotBeDeleted(outcome.failedIds.count, selection.count),
             ))
         }
     }

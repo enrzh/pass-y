@@ -37,6 +37,11 @@ extension CipherListView {
         archivedDate == nil && deletedDate == nil
     }
 
+    /// Whether the user may change this cipher: an own item, or an organization item with edit permission.
+    var canBeModified: Bool {
+        organizationId == nil || edit
+    }
+
     /// Whether this cipher can be unarchived. Mirrors `CipherView.canBeUnarchived`.
     var canBeUnarchived: Bool {
         archivedDate != nil && deletedDate == nil

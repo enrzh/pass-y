@@ -48,6 +48,36 @@ struct VaultTrashActionTests {
         #expect(!noDelete.canBeDeletedPermanently)
     }
 
+    /// A read-only organization item can neither be archived nor, without the permission, be deleted, in and outside the
+    /// trash; the long-press menu follows the same rule. An own item always can.
+    @Test
+    func permissions_readOnlyOrganizationItem() {
+        func item(organizationId: String?, edit: Bool, delete: Bool, deletedDate: Date?) -> VaultListItem {
+            .fixture(cipherListView: .fixture(
+                id: "1",
+                organizationId: organizationId,
+                edit: edit,
+                permissions: CipherPermissions(delete: delete, restore: true),
+                deletedDate: deletedDate,
+            ))
+        }
+        let readOnly = item(organizationId: "org", edit: false, delete: false, deletedDate: nil)
+        #expect(!readOnly.canBeArchived)
+        #expect(!readOnly.canBeDeleted)
+        #expect(!readOnly.moreOptionsActionKinds(hasPremium: true).contains(.archive))
+
+        #expect(item(organizationId: "org", edit: false, delete: false, deletedDate: .now).trashActions == [.restore])
+
+        for own in [
+            item(organizationId: nil, edit: false, delete: true, deletedDate: nil),
+            item(organizationId: "org", edit: true, delete: true, deletedDate: nil),
+        ] {
+            #expect(own.canBeArchived)
+            #expect(own.canBeDeleted)
+            #expect(own.moreOptionsActionKinds(hasPremium: true).contains(.archive))
+        }
+    }
+
     /// An item that cannot be decrypted can only be deleted.
     @Test
     func trashActions_decryptionFailure() {

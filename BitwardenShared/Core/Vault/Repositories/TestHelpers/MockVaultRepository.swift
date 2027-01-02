@@ -16,6 +16,8 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     var addCipherResult: Result<CipherView, Error> = .success(.fixture())
 
     var archiveCipher = [CipherView]()
+    /// Runs inside `archiveCipher` before its result (e.g. a list refresh while the request is under way).
+    var archiveCipherHandler: (() async -> Void)?
     var archiveCipherResult: Result<Void, Error> = .success(())
 
     var bulkShareCiphersCiphers = [[CipherView]]()
@@ -127,6 +129,8 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     var shareCipherResult: Result<Void, Error> = .success(())
 
     var softDeletedCipher = [CipherView]()
+    /// Runs inside `softDeleteCipher` before its result.
+    var softDeleteCipherHandler: (() async -> Void)?
     var softDeleteCipherResult: Result<Void, Error> = .success(())
 
     var timeProvider: TimeProvider = MockTimeProvider(.currentTime)
@@ -176,6 +180,7 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
 
     func archiveCipher(_ cipher: CipherView) async throws {
         archiveCipher.append(cipher)
+        await archiveCipherHandler?()
         try archiveCipherResult.get()
     }
 
@@ -354,6 +359,7 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
 
     func softDeleteCipher(_ cipher: CipherView) async throws {
         softDeletedCipher.append(cipher)
+        await softDeleteCipherHandler?()
         try softDeleteCipherResult.get()
     }
 

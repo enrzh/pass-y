@@ -127,9 +127,13 @@ struct VaultGroupView: View {
     @ViewBuilder private var selectBarContent: some View {
         if showsSelectButtons {
             let isTrash = store.state.group == .trash
+            let selected = isSelecting ? selectedItems : []
             PassYSelectModeButtons(
                 isSelecting: isSelecting,
                 selectionIsEmpty: store.state.selection.isEmpty,
+                canDelete: selected.contains(where: \.canBeDeleted),
+                canRestore: selected.contains(where: \.canBeRestored),
+                canArchive: selected.contains(where: \.canBeArchived),
                 showsMove: !isTrash,
                 folders: store.state.folders,
                 move: { folderId in

@@ -62,6 +62,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     /// first layout starts scrolled under the navigation bar, which collapsed the large title (measured).
     private var initialSections: [VaultListSection]?
 
+    /// Selected items an archive works on or failed for. Such an item leaves the trash for a moment (recovered, then
+    /// put back), so a list without it does not end its selection, also when that list arrives after the action.
+    private var retainedSelection = Set<String>()
+
     var vaultRepository: VaultRepository {
         services.vaultRepository
     }
@@ -207,6 +211,7 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         case let .setSelecting(isSelecting):
             state.isSelecting = isSelecting
             state.selection = []
+            retainedSelection = []
         case let .searchStateChanged(isSearching):
             if !isSearching {
                 state.searchText = ""
@@ -231,57 +236,64 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
 
     /// Asks for confirmation and archives the items (recovered first inside the trash). Not available without Premium.
     private func archiveItems(_ items: [VaultListItem]) async {
-        let ids = items.compactMap(\.cipherId)
-        guard !ids.isEmpty else { return }
+        let selection = CipherBulkSelection(items, allowed: \.canBeArchived)
+        guard selection.count > 0 else { return }
         guard await services.vaultRepository.doesActiveAccountHavePremium() else {
             coordinator.showAlert(.archiveUnavailable())
             return
         }
-        coordinator.showAlert(.confirmArchiveItems(count: ids.count) { [weak self] in
-            await self?.performArchive(ids)
+        guard !selection.allowedIds.isEmpty else {
+            showBulkFailure(Localizations.someItemsCouldNotBeArchived(selection.count, selection.count))
+            return
+        }
+        coordinator.showAlert(.confirmArchiveItems(count: selection.allowedIds.count) { [weak self] in
+            await self?.performArchive(selection)
         })
     }
 
     /// Archives the items without asking; failed items are reported and stay selected.
-    private func performArchive(_ ids: [String]) async {
+    private func performArchive(_ selection: CipherBulkSelection) async {
+        let selected = state.selection.intersection(selection.allowedIds)
+        retainedSelection.formUnion(selected)
         coordinator.showLoadingOverlay(.init(title: Localizations.sendingToArchive))
-        let outcome = await CipherBulkActions.archive(
-            ids: ids,
+        let outcome = await selection.merged(CipherBulkActions.archive(
+            ids: selection.allowedIds,
             repository: services.vaultRepository,
             errorReporter: services.errorReporter,
-        )
+        ))
         coordinator.hideLoadingOverlay()
+        retainedSelection.subtract(outcome.succeededIds)
+        // The list view may have dropped a row's selection while the item was gone.
+        if state.isSelecting { state.selection.formUnion(selected.intersection(outcome.failedIds)) }
         applyBulkOutcome(outcome)
         if outcome.isComplete {
             state.toast = Toast(title: Localizations.itemMovedToArchive)
         } else {
-            coordinator.showAlert(.defaultAlert(
-                title: Localizations.anErrorHasOccurred,
-                message: Localizations.someItemsCouldNotBeArchived(outcome.failedIds.count, ids.count),
-            ))
+            showBulkFailure(Localizations.someItemsCouldNotBeArchived(outcome.failedIds.count, selection.count))
         }
     }
 
     /// Recovers the items from the trash. No confirmation: nothing is lost, they can be deleted again. Failed items
     /// are reported and stay selected.
     private func restoreItems(_ items: [VaultListItem]) async {
-        let ids = items.compactMap(\.cipherId)
-        guard !ids.isEmpty else { return }
+        let selection = CipherBulkSelection(items, allowed: \.canBeRestored)
+        guard selection.count > 0 else { return }
+        guard !selection.allowedIds.isEmpty else {
+            showBulkFailure(Localizations.someItemsCouldNotBeRestored(selection.count, selection.count))
+            return
+        }
         coordinator.showLoadingOverlay(.init(title: Localizations.restoring))
-        let outcome = await CipherBulkActions.restore(
-            ids: ids,
+        let outcome = await selection.merged(CipherBulkActions.restore(
+            ids: selection.allowedIds,
             repository: services.vaultRepository,
             errorReporter: services.errorReporter,
-        )
+        ))
         coordinator.hideLoadingOverlay()
         applyBulkOutcome(outcome)
         if outcome.isComplete {
             state.toast = Toast(title: Localizations.itemRestored)
         } else {
-            coordinator.showAlert(.defaultAlert(
-                title: Localizations.anErrorHasOccurred,
-                message: Localizations.someItemsCouldNotBeRestored(outcome.failedIds.count, ids.count),
-            ))
+            showBulkFailure(Localizations.someItemsCouldNotBeRestored(outcome.failedIds.count, selection.count))
         }
     }
 
@@ -289,31 +301,32 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     /// Cancelling the confirmation changes nothing (Select mode and the selection stay).
     private func deleteItems(_ items: [VaultListItem]) {
         let permanent = state.group == .trash
+        let selection = CipherBulkSelection(items, allowed: \.canBeDeleted)
+        guard !selection.allowedIds.isEmpty || selection.deniedIds.isEmpty else {
+            showBulkFailure(Localizations.someItemsCouldNotBeDeleted(selection.count, selection.count))
+            return
+        }
         coordinator.showAlert(.deleteCipherConfirmation(isSoftDelete: !permanent) { [weak self] in
-            await self?.performDelete(items, permanent: permanent)
+            await self?.performDelete(selection, permanent: permanent)
         })
     }
 
     /// Deletes the items without asking. Every item is tried on its own; items that failed (also a cipher
     /// that cannot be fetched) are reported, never toasted as deleted, and stay selected.
-    private func performDelete(_ items: [VaultListItem], permanent: Bool) async {
-        let ids = items.compactMap(\.cipherId)
+    private func performDelete(_ selection: CipherBulkSelection, permanent: Bool) async {
         // Only non-cipher rows (groups, TOTP rows): nothing was deleted, so no success toast.
-        guard !ids.isEmpty else { return }
-        let outcome = await CipherBulkActions.delete(
-            ids: ids,
+        guard !selection.allowedIds.isEmpty else { return }
+        let outcome = await selection.merged(CipherBulkActions.delete(
+            ids: selection.allowedIds,
             permanent: permanent,
             repository: services.vaultRepository,
             errorReporter: services.errorReporter,
-        )
+        ))
         applyBulkOutcome(outcome)
         if outcome.isComplete {
             state.toast = Toast(title: permanent ? Localizations.itemDeleted : Localizations.itemSoftDeleted)
         } else {
-            coordinator.showAlert(.defaultAlert(
-                title: Localizations.anErrorHasOccurred,
-                message: Localizations.someItemsCouldNotBeDeleted(outcome.failedIds.count, ids.count),
-            ))
+            showBulkFailure(Localizations.someItemsCouldNotBeDeleted(outcome.failedIds.count, selection.count))
         }
     }
 
@@ -335,11 +348,20 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         }
     }
 
+    /// Reports the items of a bulk action that failed or that the user lacks the permission for.
+    private func showBulkFailure(_ message: String) {
+        coordinator.showAlert(.defaultAlert(title: Localizations.anErrorHasOccurred, message: message))
+    }
+
     /// Updates the Select mode state after a bulk action: processed items leave the selection, failed items
     /// stay selected (and visible, they were not removed); Select mode ends only if nothing failed.
     private func applyBulkOutcome(_ outcome: CipherBulkOutcome) {
         state.selection.subtract(outcome.succeededIds)
-        if outcome.isComplete, state.selection.isEmpty {
+        // A retained item that is not on the page (it could not be put back into the trash) does not keep Select mode on.
+        let leftPage = state.loadingState.data == nil ? [] : retainedSelection.subtracting(state.selectableIds)
+        if outcome.isComplete, state.selection.isSubset(of: leftPage) {
+            state.selection = []
+            retainedSelection = []
             state.isSelecting = false
         }
     }
@@ -534,7 +556,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                     state.loadingState = .data(vaultList.sections)
                     // Items that left the page (a sync, another device) leave the selection too.
                     if !state.selection.isEmpty {
-                        state.selection.formIntersection(vaultList.sections.flatMap(\.items).map(\.id))
+                        let visible = Set(vaultList.sections.flatMap(\.items).map(\.id))
+                        state.selection.formIntersection(visible.union(retainedSelection))
                     }
                 }
                 onSectionsLoaded?(vaultList.sections)

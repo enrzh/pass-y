@@ -65,6 +65,15 @@ struct PassYSelectModeButtons: View {
     /// Whether no item is selected (the actions are disabled).
     let selectionIsEmpty: Bool
 
+    /// Whether the user may delete one of the selected items.
+    var canDelete = true
+
+    /// Whether the user may recover one of the selected items.
+    var canRestore = true
+
+    /// Whether the user may archive one of the selected items.
+    var canArchive = true
+
     /// Whether Move is offered (not in the trash).
     var showsMove = true
 
@@ -106,7 +115,7 @@ struct PassYSelectModeButtons: View {
                 Button(action: restore) {
                     Image(systemName: VaultTrashAction.restore.passYSymbol)
                 }
-                .disabled(selectionIsEmpty)
+                .disabled(selectionIsEmpty || !canRestore)
                 .accessibilityLabel(Localizations.restore)
                 .accessibilityIdentifier("SelectRestoreButton")
             }
@@ -115,7 +124,7 @@ struct PassYSelectModeButtons: View {
                 Button(action: archive) {
                     Image(systemName: VaultTrashAction.archive.passYSymbol)
                 }
-                .disabled(selectionIsEmpty)
+                .disabled(selectionIsEmpty || !canArchive)
                 .accessibilityLabel(Localizations.archive)
                 .accessibilityIdentifier("SelectArchiveButton")
             }
@@ -123,7 +132,7 @@ struct PassYSelectModeButtons: View {
             Button(role: .destructive, action: delete) {
                 Image(systemName: "trash")
             }
-            .disabled(selectionIsEmpty)
+            .disabled(selectionIsEmpty || !canDelete)
             .accessibilityLabel(Localizations.delete)
             .accessibilityIdentifier("SelectDeleteButton")
         }
