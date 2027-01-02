@@ -1314,11 +1314,16 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     /// `onFetchSyncSucceeded(userId:)` clear the unlock user pins when it has performed sync after login
     /// A replaced vault schedules the offline copy and the encrypted backup (independent of the rest of the sync).
     @MainActor
-    func test_didReplaceVaultData_schedulesMirrors() async {
+    func test_didReplaceVaultData_schedulesMirrors() async throws {
+        // The initial background and foreground events of `init` schedule the mirrors too: let them finish first.
+        try await waitForAsync { self.didEnterBackgroundCalled == 1 && self.willEnterForegroundCalled == 1 }
+        let initialUpdateCount = offlineCopyService.scheduleUpdateCount
+        let initialBackupCount = encryptedBackupService.scheduleAutomaticBackupCount
+
         await subject.didReplaceVaultData(userId: "1")
 
-        XCTAssertEqual(offlineCopyService.scheduleUpdateCount, 1)
-        XCTAssertEqual(encryptedBackupService.scheduleAutomaticBackupCount, 1)
+        XCTAssertEqual(offlineCopyService.scheduleUpdateCount, initialUpdateCount + 1)
+        XCTAssertEqual(encryptedBackupService.scheduleAutomaticBackupCount, initialBackupCount + 1)
     }
 
     /// for the first time and `.removeUnlockWithPin` policy is enabled.
