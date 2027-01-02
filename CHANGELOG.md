@@ -4,7 +4,7 @@ Condensed history, newest first. Versions are git tags (`git tag -l 'v1.*'`); ea
 validator whose verdict is linked (all in [Docs/verdicts](Docs/verdicts/README.md)). Screenshots of older rounds are no longer
 in the working tree; they stay in git history (`git log --stat -- Docs/screenshots`).
 
-## Unreleased
+## v1.33.5 (build 31) - manage several trash items at once
 
 - Trash: Select mode has Select All / Deselect All and recovers, archives or permanently deletes the selected items. Archive is also in Select mode of the other item pages (not in the archive itself).
 - Trash: the long-press menu (and the More swipe menu) of an item has Restore, Archive and Delete permanently. Archive recovers the item into the archive.
