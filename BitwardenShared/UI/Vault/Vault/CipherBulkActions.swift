@@ -13,6 +13,9 @@ struct CipherBulkOutcome: Equatable {
     /// The ids that failed (cipher not found or the repository threw).
     var failedIds = [String]()
 
+    /// The failed ids of an archive that were recovered from the trash and could not go back: they are in the vault.
+    var leftTrashIds = [String]()
+
     /// Whether every id was processed.
     var isComplete: Bool { failedIds.isEmpty }
 }
@@ -40,7 +43,9 @@ struct CipherBulkSelection: Equatable {
 
     /// The outcome of the action with the denied ids added as failed.
     func merged(_ outcome: CipherBulkOutcome) -> CipherBulkOutcome {
-        CipherBulkOutcome(succeededIds: outcome.succeededIds, failedIds: outcome.failedIds + deniedIds)
+        var merged = outcome
+        merged.failedIds += deniedIds
+        return merged
     }
 }
 
@@ -94,13 +99,15 @@ enum CipherBulkActions {
     /// trash, whatever its archive date, and the archive request does not clear the deleted date.
     ///
     /// If the archive step fails after the recovery, the cipher is put back into the trash, so a failed item stays
-    /// where it was.
+    /// where it was. Without the delete permission (or if that fails too) it stays in the vault and is listed in
+    /// `leftTrashIds`.
     static func archive(
         ids: [String],
         repository: VaultRepository,
         errorReporter: ErrorReporter,
     ) async -> CipherBulkOutcome {
-        await perform(ids: ids, repository: repository, errorReporter: errorReporter) { id, cipher in
+        var leftTrashIds = [String]()
+        var outcome = await perform(ids: ids, repository: repository, errorReporter: errorReporter) { id, cipher in
             guard cipher.deletedDate != nil else {
                 if cipher.archivedDate == nil { try await repository.archiveCipher(cipher) }
                 return
@@ -113,15 +120,22 @@ enum CipherBulkActions {
                 let restored = try await repository.fetchCipher(withId: id) ?? cipher
                 try await repository.archiveCipher(restored.update(deletedDate: nil))
             } catch {
+                guard cipher.permissions?.delete ?? true else {
+                    leftTrashIds.append(id)
+                    throw error
+                }
                 do {
                     let current = try await repository.fetchCipher(withId: id) ?? cipher
                     try await repository.softDeleteCipher(current.update(deletedDate: nil))
                 } catch {
                     errorReporter.log(error: error)
+                    leftTrashIds.append(id)
                 }
                 throw error
             }
         }
+        outcome.leftTrashIds = leftTrashIds
+        return outcome
     }
 
     /// Moves the ciphers into a folder (`nil` = no folder).

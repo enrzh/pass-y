@@ -57,9 +57,27 @@ struct CipherBulkActionsTests {
         repository.archiveCipherResult = .failure(BitwardenTestError.example)
         repository.softDeleteCipherResult = .failure(BitwardenTestError.example)
         let outcome = await CipherBulkActions.archive(ids: ["1"], repository: repository, errorReporter: errorReporter)
-        #expect(outcome == CipherBulkOutcome(succeededIds: [], failedIds: ["1"]))
+        #expect(outcome == CipherBulkOutcome(succeededIds: [], failedIds: ["1"], leftTrashIds: ["1"]))
         #expect(errorReporter.errors.count == 2)
         #expect(repository.deletedCipher.isEmpty)
+    }
+
+    /// Without the delete permission a recovered item whose archive step fails is never sent to the trash again; the
+    /// outcome says that it is in the vault.
+    @Test
+    func archive_archiveFails_noDeletePermission() async {
+        repository.fetchCipherResult = .success(.fixture(
+            deletedDate: .now,
+            id: "1",
+            organizationId: "org",
+            permissions: CipherPermissions(delete: false, restore: true),
+        ))
+        repository.archiveCipherResult = .failure(BitwardenTestError.example)
+        let outcome = await CipherBulkActions.archive(ids: ["1"], repository: repository, errorReporter: errorReporter)
+        #expect(outcome == CipherBulkOutcome(succeededIds: [], failedIds: ["1"], leftTrashIds: ["1"]))
+        #expect(repository.restoredCipher.count == 1)
+        #expect(repository.softDeletedCipher.isEmpty)
+        #expect(errorReporter.errors.count == 1)
     }
 
     /// Every item is tried on its own; an item that cannot be fetched is failed.

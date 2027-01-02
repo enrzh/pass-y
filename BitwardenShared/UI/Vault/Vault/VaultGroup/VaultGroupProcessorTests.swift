@@ -1571,6 +1571,34 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertEqual(vaultRepository.deletedCipher, ["1", "3"])
     }
 
+    /// A failed archive of an item without the delete permission: the alert says that it is in the vault now, it leaves
+    /// the selection and Select mode ends.
+    @MainActor
+    func test_perform_archiveItems_trash_failureWithoutDeletePermission() async throws {
+        let items = setUpTrashWithPermissions()
+        vaultRepository.fetchCipherResultsById["2"] = .success(.fixture(
+            deletedDate: .now,
+            id: "2",
+            organizationId: "org",
+            permissions: CipherPermissions(delete: false, restore: true),
+        ))
+        vaultRepository.archiveCipherResult = .failure(BitwardenTestError.example)
+        subject.receive(.selectionChanged(["2"]))
+
+        await subject.perform(.archiveItems([items[1]]))
+        try await XCTUnwrap(coordinator.alertShown.last).tapAction(title: Localizations.archive)
+
+        XCTAssertEqual(vaultRepository.restoredCipher.map(\.id), ["2"])
+        XCTAssertTrue(vaultRepository.softDeletedCipher.isEmpty)
+        XCTAssertEqual(
+            coordinator.alertShown.last?.message,
+            Localizations.someItemsWereRestoredButNotArchived(1, 1),
+        )
+        XCTAssertNil(subject.state.toast)
+        XCTAssertTrue(subject.state.selection.isEmpty)
+        XCTAssertFalse(subject.state.isSelecting)
+    }
+
     /// Restore skips the items the user may not recover.
     @MainActor
     func test_perform_restoreItems_permissions() async {

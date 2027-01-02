@@ -1344,3 +1344,5 @@
 "SomeItemsCouldNotBeArchived" = "%1$d von %2$d Einträgen konnten nicht archiviert werden. Es wurde nichts gelöscht, du kannst es erneut versuchen.";
 /* Error shown when some of the selected items could not be recovered from the trash; %1$d failed of %2$d. They stay selected. */
 "SomeItemsCouldNotBeRestored" = "%1$d von %2$d Einträgen konnten nicht wiederhergestellt werden. Sie bleiben ausgewählt, du kannst es erneut versuchen.";
+/* Error shown when items of the trash were recovered but the archive step failed and they could not go back to the trash; %1$d of %2$d. */
+"SomeItemsWereRestoredButNotArchived" = "%1$d von %2$d Einträgen wurden wiederhergestellt, konnten aber nicht archiviert werden. Sie liegen jetzt im Tresor.";

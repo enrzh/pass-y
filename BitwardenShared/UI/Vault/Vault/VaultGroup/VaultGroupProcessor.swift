@@ -251,7 +251,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         })
     }
 
-    /// Archives the items without asking; failed items are reported and stay selected.
+    /// Archives the items without asking; failed items are reported and stay selected, except those that are in the
+    /// vault now (recovered, but neither archived nor put back into the trash).
     private func performArchive(_ selection: CipherBulkSelection) async {
         let selected = state.selection.intersection(selection.allowedIds)
         retainedSelection.formUnion(selected)
@@ -262,14 +263,22 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
             errorReporter: services.errorReporter,
         ))
         coordinator.hideLoadingOverlay()
-        retainedSelection.subtract(outcome.succeededIds)
+        retainedSelection.subtract(outcome.succeededIds + outcome.leftTrashIds)
+        state.selection.subtract(outcome.leftTrashIds)
+        let failedIds = outcome.failedIds.filter { !outcome.leftTrashIds.contains($0) }
         // The list view may have dropped a row's selection while the item was gone.
-        if state.isSelecting { state.selection.formUnion(selected.intersection(outcome.failedIds)) }
-        applyBulkOutcome(outcome)
+        if state.isSelecting { state.selection.formUnion(selected.intersection(failedIds)) }
+        applyBulkOutcome(CipherBulkOutcome(succeededIds: outcome.succeededIds, failedIds: failedIds))
         if outcome.isComplete {
             state.toast = Toast(title: Localizations.itemMovedToArchive)
         } else {
-            showBulkFailure(Localizations.someItemsCouldNotBeArchived(outcome.failedIds.count, selection.count))
+            let leftTrash = outcome.leftTrashIds.count
+            showBulkFailure([
+                failedIds.isEmpty
+                    ? nil : Localizations.someItemsCouldNotBeArchived(failedIds.count, selection.count),
+                leftTrash == 0
+                    ? nil : Localizations.someItemsWereRestoredButNotArchived(leftTrash, selection.count),
+            ].compactMap(\.self).joined(separator: "\n\n"))
         }
     }
 

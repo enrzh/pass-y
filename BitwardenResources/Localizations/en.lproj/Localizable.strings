@@ -1346,3 +1346,5 @@
 "SomeItemsCouldNotBeArchived" = "%1$d of %2$d items could not be archived. Nothing was deleted, you can try again.";
 /* Error shown when some of the selected items could not be recovered from the trash; %1$d failed of %2$d. They stay selected. */
 "SomeItemsCouldNotBeRestored" = "%1$d of %2$d items could not be restored. They stay selected so you can try again.";
+/* Error shown when items of the trash were recovered but the archive step failed and they could not go back to the trash; %1$d of %2$d. */
+"SomeItemsWereRestoredButNotArchived" = "%1$d of %2$d items were restored but could not be archived. They are in your vault now.";
